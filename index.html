@@ -1156,7 +1156,7 @@ for(const [id,name] of Object.entries(readableNames)){
 const nursery=series.push('宝宝羊')-1
 for(const [name,rank,baby,wool,hat,mood,keepsake,habits,quote,story] of [
  ['宝宝羊',0,'soother','w','curl','shy','桃子奶嘴','要抱抱 认声音 爱贴脸 睡觉握拳','我松手了，你不许走。','它睡着了，还攥着一根手指。换成小熊的爪子试试？眼睛立刻睁开了一条缝。'],
- ['掉袜子羊',0,'sock','soda','tuft','wink','半双袜子','踢被子 爱蹬腿 脚怕痒 光脚派','出门两只，回家一只。','家里攒了七只左脚袜。今天推车一收，另外七只从车篷里掉了下来。'],
+ ['掉袜子羊',0,'sock','soda','tuft','wink','半双袜子','踢被子 爱蹬腿 脚怕痒 光脚派','出门两只，回家一只。','家里攒了七只左脚袜。今天推车一收，车篷里掉出六只右脚袜。还差一只呢？'],
  ['吐泡泡羊',0,'bubble','tea','fluff','chew','一串泡泡','爱吹气 学鱼叫 自带伴奏 见水就笑','噗。刚学会的，再来一遍。','大人凑过来听它说第一个字。它很认真地给每个人吹了一个泡泡。'],
  ['干饭宝宝羊',0,'spoon','honey','bangs','happy','胡萝卜勺','护碗 爱抢勺 喂你一口 吃饭点头','啊——这口是给你的。','一勺饭颤颤巍巍地送到爸爸嘴边。爸爸还没张嘴，它先替爸爸张了。'],
  ['不困羊',0,'pillow','lilac','split','sleepy','星星枕','越哄越醒 沾枕就睡 要拍背 偷偷睁眼','我就闭一只眼，另一只陪你。','故事才讲到很久以前，讲故事的先睡着了。它伸出小蹄子，轻轻拍了拍那张脸。'],
@@ -4280,10 +4280,13 @@ const market={key:'market',ids:['找茬羊','卖瓜羊'].map(sheepId),title:'这
 const dazed=sheepId('眩晕瘫坐羊')
 const deskMates=[...coders,dazed]
 const overtime={key:'overtime',ids:[sheepId('AI羊'),coders[0]],title:'我就改一行',line:'改完了。你先起来看看？',hint:'写代码写晕了？找个会接话的智能搭子。',encounter:true}
-const discoveries=[...iceRecipes,market,overtime]
-const encounterOrder=[iceRecipes[2],iceRecipes[1],market,overtime,iceRecipes[0]]
+// 旧卡「袜子失踪案，我负全责」的后续。发现前不占席，也不增加完成要求。
+const lostSock={key:'lost-sock',ids:['掉袜子羊','黑洞羊'].map(sheepId),title:'失物招领',line:'第七只右脚袜，终于回家了。',encounter:true,secret:true}
+const discoveries=[...iceRecipes,market,overtime,lostSock]
+const encounterOrder=[iceRecipes[2],iceRecipes[1],market,overtime,iceRecipes[0],lostSock]
 const participants=new Set([267,tiboId,...deskMates,...discoveries.flatMap(m=>m.ids)])
 moments.push(...discoveries)
+const milestones=moments.filter(m=>!m.secret)
 function recipeIds(m){
  if(m.preview)return m.ids
  if(m.key==='overtime'){
@@ -4300,7 +4303,7 @@ function momentCount(m){
 }
 const complete=m=>m.encounter?!!state.discoveries?.includes(m.key):momentCount(m)===m.ids.length
 function updateMoments(){
- $('#moments').innerHTML=art('ribbon')+'<span>收集册 <small>'+moments.filter(complete).length+'/'+moments.length+'</small></span>'
+ $('#moments').innerHTML=art('ribbon')+'<span>收集册 <small>'+milestones.filter(complete).length+'/'+milestones.length+'</small></span>'
 }
 let nextMeeting=0
 function meetNeighbors(actors,t,dragged=null){
@@ -4381,6 +4384,7 @@ function memoryBook(scroll=0,query=''){
  const item=(id,icon)=>btn('member',icon,'plain','data-n="'+id+'" aria-label="'+catalog[id].name+'"')
  const rows=moments.map((m,i)=>{
    const done=complete(m),n=momentCount(m)
+   if(m.secret&&!done)return ''
    if(m.encounter){
      const found=done||n===m.ids.length
      const hint=found?'在草地上让它们靠近，来做客的羊也能参加。':m.hint
@@ -4396,7 +4400,7 @@ function memoryBook(scroll=0,query=''){
    '<div class="memoryCast">'+(m.key==='allstars'?[]:m.ids).map((id,j)=>concealed(catalog[id])?'<span class="unknownSeat">?</span>':item(id,art(id,countOf(id)>=(m.ids.slice(0,j+1).filter(v=>v===id).length)?'':'shadow'))).join('')+'</div>'+
    '<p class="sub">'+(done?m.line:task)+'</p></div>'
  }).join('')
- modal('memories','收集册',searchControl('memorySearch','搜羊名、昵称或系列')+'<div class="scroll"><div id="memoryHits" class="grid" hidden></div><div id="pages">'+teamSheet(goatTeam,'GOAT 山羊队',10)+teamSheet(memeTeam,'今晚开黑',11)+nurseryBook()+collectionSheets()+'<h3>相遇小剧场　'+moments.filter(complete).length+' / '+moments.length+'</h3>'+rows+'</div></div>',btn('book','图鉴')+btn('close','回羊圈','primary'))
+ modal('memories','收集册',searchControl('memorySearch','搜羊名、昵称或系列')+'<div class="scroll"><div id="memoryHits" class="grid" hidden></div><div id="pages">'+teamSheet(goatTeam,'GOAT 山羊队',10)+teamSheet(memeTeam,'今晚开黑',11)+nurseryBook()+collectionSheets()+'<h3>相遇小剧场　'+milestones.filter(complete).length+' / '+milestones.length+'</h3>'+rows+'</div></div>',btn('book','图鉴')+btn('close','回羊圈','primary'))
  const input=$('#memorySearch')
  if(input){
    input.value=query
@@ -4535,7 +4539,7 @@ function showMoment(t){
  }
  if(m.key!=='table'){
    ctx.drawImage(landscape,0,0)
-   const night=['sky','offline','refill','overtime'].includes(m.key),parade=['parade','loot','allstars'].includes(m.key)
+   const night=['sky','offline','refill','overtime','lost-sock'].includes(m.key),parade=['parade','loot','allstars'].includes(m.key)
    if(night){
      const sky=ctx.createLinearGradient(0,0,0,264)
      sky.addColorStop(0,'#161735f5');sky.addColorStop(.68,'#3820499e');sky.addColorStop(1,'#4220529e')
@@ -4550,7 +4554,9 @@ function showMoment(t){
        for(let j=0;j<30;j++)r(x+j,y-j*.4,2,1,'#fff4d6aa')
        star(Math.round(x),Math.round(y),cream,2)
      }
-     if(m.key==='overtime'){
+     if(m.key==='lost-sock'){
+       sockOrbit(reduced?.88:p)
+     }else if(m.key==='overtime'){
        drawPatch(p,m.preview?m.cameo:state.resetCameo)
      }else if(m.key==='refill'||m.key==='offline'){
        const fill=m.key==='refill'?Math.min(1,p*2):Math.max(0,1-p*2)
@@ -4599,7 +4605,7 @@ function showMoment(t){
      const step=Math.min(300/cast.length,m.encounter?100-19*Math.sin(Math.PI*p)**6:80)
      const offset=(i-(cast.length-1)/2)*step
      const stunned=m.key==='overtime'&&i===1&&p>.46
-     const lift=reduced||stunned||m.key==='market'?0:Math.round(Math.abs(Math.sin(p*25+i))*10)
+     const lift=reduced||stunned||m.key==='market'||m.key==='lost-sock'?0:Math.round(Math.abs(Math.sin(p*25+i))*10)
      if(m.key!=='wealth')e(x+offset,y-4,25,4,'#40243845')
      ctx.save();ctx.translate(x+offset,y-lift)
      if(i===cast.length-1&&(night||m.encounter)&&catalog[id].group!==10)ctx.scale(-1,1)
@@ -4614,6 +4620,13 @@ function showMoment(t){
      ctx.restore()
    })
    let caption=m.line
+   if(m.key==='lost-sock'){
+     if(!reduced&&p<.65)caption=p<.32?'七只左脚袜，六只右脚袜。':'黑洞羊悄悄打了个嗝。'
+     if(reduced||p>=.65){
+       const step=Math.min(100,100-19*Math.sin(Math.PI*p)**6)
+       returnedSock(Math.round(160-step/2+10),184,.7)
+     }
+   }
    if(m.key==='market'&&!reduced&&p<.62)caption=p<.28?'你这瓜，保熟吗？':'你是来买瓜的，还是来找茬的？'
    if(m.key==='overtime'){
      if(!reduced&&p<.58)caption=p<.24?'放心，我就改一行。':'正在修改第 '+Math.floor(1+(p-.24)*304)+' 个文件…'
@@ -4712,6 +4725,42 @@ function drawPatch(p,cameo){
    ctx.drawImage(sheep(catalog[tiboId],9),211,48,58,55)
    ctxLabel('已重置',241,108)
  }else if(ready)ctxLabel('完成  +104  −1',160,116)
+}
+
+// 这只袜子只画在回忆层，离场后仍保留原来的单袜造型。
+function returnedSock(x,y,k){
+ const {ctx,box,r}=ground
+ ctx.save()
+ ctx.translate(x,y);ctx.scale(k,k)
+ box(-8,-8,14,16,'#ff7765')
+ box(-8,-1,20,10,'#ff7765')
+ r(-7,-4,12,8,'#ff7765');r(-8,-6,14,3,cream)
+ r(7,1,5,6,'#ffe784')
+ ctx.restore()
+}
+function sockOrbit(p){
+ const {ctx,e,star}=ground
+ const release=Math.min(1,Math.max(0,(p-.32)/.33))
+ const pulse=Math.sin(Math.PI*release)
+ ctx.save();ctx.translate(160,79);ctx.rotate(-.22)
+ e(0,0,32,9,'#ffe396');e(0,0,30,7,'#ae6c90')
+ e(0,0,18,17,'#ffad5a');e(0,0,16,15,'#1a1032')
+ for(let i=0;i<5;i++){
+   const a=p*10+i*Math.PI*.4
+   star(Math.round(32*Math.cos(a)),Math.round(10*Math.sin(a)),cream,1)
+ }
+ ctx.restore()
+ if(p<.32){
+   const a=p*19
+   returnedSock(160+Math.round(37*Math.cos(a)),79+Math.round(16*Math.sin(a)),.6)
+ }else if(p<.65){
+   const x=160-35*release,y=79+105*release-55*pulse
+   ctx.save();ctx.translate(x,y);ctx.rotate(release*2*Math.PI)
+   returnedSock(0,0,.7+.49*pulse)
+   ctx.restore()
+ }else if(p<.85){
+   for(const x of [102,143])star(x,176-(p-.65)*65,cream,2)
+ }
 }
 
 ;
