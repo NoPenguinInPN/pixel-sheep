@@ -2486,7 +2486,7 @@ const teamKits={
 function drawGoat(s,pose=0,free=false){
     const key=s.mark,[shirt,trim,mood]=teamKits[key]
     const motion=framePlan[pose]||{},kick=motion.beat||motion.joy
-    const base=makeRig(catalog[0],pose,{mood,fringe:'tuft'})
+    const base=makeRig(catalog[0],pose,{mood,fringe:['CLAY','DAWN'].includes(key)?'round':'tuft'})
     const cv=surface(308,294),{g,rect:r,shape,stroke,spot,spark,group}=brush(cv)
     const faceY=motion.head||0
     function horn(x,y,k){
@@ -2498,9 +2498,10 @@ function drawGoat(s,pose=0,free=false){
       },k)
     }
 
-    horn(225,Math.max(65,61-faceY),1.03)
+    const helmet=key==='RACING'||key==='SCARLET'
+    if(!helmet)horn(225,Math.max(65,61-faceY),1.03)
     g.drawImage(base,0,0)
-    horn(96,75,1.05)
+    if(!helmet)horn(96,75,1.05)
     if(motion.back)return cv
     // 下摆顺着原有身体收进去，保留卷卷羊的蹄子、脸颊和原本的耳朵。
     group(0,0,()=>{
@@ -2545,22 +2546,19 @@ function drawGoat(s,pose=0,free=false){
         if(kick)spark(32,49,.6,gold)
       }
       if(key==='CHASE'){
-        shape([116,49,116,19,136,19,136,32,145,32,145,22,153,22,153,14,166,14,166,29,182,29,182,19,198,19,198,52,191,52,191,67,122,67,122,49],gold,plum,7)
-        r(128,52,56,7,'#fff89b');spot(150,36,15,18,red)
+        shape([128,26,142,26,142,36,157,36,157,27,166,27,166,15,182,15,182,27,191,27,191,36,206,36,206,26,220,26,220,54,213,54,213,70,135,70,135,54,128,54],gold,plum,7)
+        r(140,57,68,6,'#fff89b');spot(166,35,16,17,red)
       }
       if(key==='DRIBBLE'){
         for(const [x,y] of [[118,57],[133,72],[127,92],[104,92],[97,70]])spot(x-10,y-10,23,24,'#ec5473')
         spot(106,69,18,17,gold);if(kick)spark(63,55,.8,pink)
       }
-      if(key==='FLIGHT'){
-        shape([122,73,122,54,137,54,137,32,148,32,148,22,162,22,162,34,193,34,193,46,202,46,202,66,180,66,180,77,165,77,165,87,151,87,151,69],'#543040')
-        stroke([145,49,169,49,169,55,185,55],'#ab7154',7)
-      }
       if(key==='DAWN'||key==='CLAY'){
-        shape([102,90,237,90,237,114,104,114],shirt,plum,6)
-        r(109,96,121,6,trim)
-        stroke([103,96,81,96,81,115,64,115],shirt,13)
-        if(key==='DAWN')for(const x of [155,173])r(x,102,8,8,trim)
+        stroke([95,99,74,99,74,114,58,114],plum,17)
+        stroke([95,99,74,99,74,114,58,114],shirt,7)
+        shape([86,95,104,95,104,89,244,89,244,95,262,95,262,115,244,115,244,111,104,111,104,115,86,115],shirt,plum,6)
+        r(104,94,140,5,trim)
+        if(key==='DAWN')for(const x of [161,179])r(x,101,8,7,trim)
       }
       if(key==='MID'){
         for(const x of [138,214])stroke([x-23,122,x+22,122,x+22,151,x+14,151,x+14,156,x-17,156,x-17,151,x-23,151,x-23,122],plum,6)
@@ -2569,16 +2567,16 @@ function drawGoat(s,pose=0,free=false){
         spot(36,113,42,55,plum);spot(43,120,28,39,'#dd364f');r(50,130,8,18,trim)
       }
       if(key==='RACING'||key==='SCARLET'){
-        shape([96,118,96,76,118,76,118,55,135,55,135,42,192,42,192,55,214,55,214,68,226,68,226,86,240,86,240,116],shirt)
-        r(100,91,136,15,plum);r(130,94,91,5,white)
-        if(key==='SCARLET'){
-          shape([159,53,181,53,165,68,180,68,150,101,158,78,145,78],gold,null)
-          for(const [x,y] of [[32,60],[57,40]])spot(x,y+(kick?10:0),11,21,'#58b7e1')
-        }else{
-          spark(141,70,.67,white);spark(183,61,.42,trim);spark(199,76,.46,white)
-          r(24,71,7,62,plum)
-          for(let i=0;i<4;i++)for(let j=0;j<3;j++)r(23+10*i,65+j*10,10,10,(i+j)%2?white:plum)
-        }
+        // 全盔与额毛互斥，左右角从壳顶外侧露出。面罩下沿避开眼睛。
+        const scarlet=key==='SCARLET'
+        shape([69,145,69,89,80,89,80,65,96,65,96,49,113,49,113,33,135,33,135,23,210,23,210,33,232,33,232,48,248,48,248,65,263,65,263,88,273,88,273,146,262,146,262,169,246,169,246,180,231,180,231,165,240,165,240,116,108,116,108,165,119,165,119,180,102,180,102,169,85,169,85,145],shirt,plum,8)
+        stroke([102,78,102,65,119,65,119,50,142,50,142,40,169,40],scarlet?'#ff8a5b':'#819bc1',8)
+        shape([92,91,105,91,105,83,241,83,241,91,255,91,255,108,243,108,243,113,105,113,105,108,92,108],'#292039',plum,6)
+        r(108,90,130,5,trim);r(115,100,31,5,white);r(151,100,11,5,white)
+        for(const x of [88,256]){spot(x-9,117,18,20,plum);spot(x-5,121,10,10,trim)}
+        if(scarlet)shape([178,33,204,33,183,51,202,51,161,79,170,60,153,60],gold,null)
+        else{spark(175,59,.92,white);spark(204,45,.49,trim);spark(220,67,.45,white)}
+        horn(85,57-faceY,.72);horn(242,57-faceY,.72)
       }
     })
     if(key==='SNOOKER'){
