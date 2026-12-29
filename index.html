@@ -569,18 +569,40 @@ footer button.plain{font-size:12px}
 .traitCue{max-width:78%;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.entryArt,.hopArt,.skillArt{display:none}}
 
+.findBar{display:flex;align-items:center;gap:9px;position:relative;background:#ffedbc;padding:5px 10px;z-index:2}
+#yardSearch{width:0;flex:1;border:1px solid #dba264;border-radius:9px;background:#fffaf0;min-height:29px;padding:3px 9px;font-size:16px}
+#yardSearch::placeholder{font-size:13px;color:#906450}
+#fortuneCount{color:#992a32;font-size:13px;white-space:nowrap}
+#yardHits{position:absolute;left:7px;right:7px;top:100%;background:#fff9e8;border:2px solid var(--dark);border-radius:10px;box-shadow:0 4px 0 #55142d44;max-height:min(215px,36svh);overflow:auto;overscroll-behavior:contain}
+#yardHits button{width:100%;padding:5px 10px;min-height:40px;border-radius:0;border-bottom:1px solid #eed3ad}
+#yardHits .pixel{width:36px}
+#yardHits span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#yardHits small{color:var(--brown)}
+.modal.albumPage{height:min(94svh,900px)}
+.albumPage>.scroll{flex:1;overflow-anchor:none}
+.multi .packActions,.reveal>.actions{display:grid;grid-template-columns:1fr 1.14fr 1fr}
+.multi .packActions [data-do=chainAuto]{grid-column:2;grid-row:1}
+.multi .packActions [data-do=unseal]{grid-column:1;grid-row:1}
+.multi .packActions.continued [data-do=unseal]{grid-column:3}
+.multi .packActions button,.reveal>.actions button{padding-inline:1px;font-size:clamp(12px,3.8vw,15px)}
+#field{-webkit-touch-callout:none;user-select:none}
+
+@media(max-width:365px){
+ .shop .packPicker{gap:0}
+ .shop .packPicker .plain{min-width:25px;padding-inline:3px}
+ .shop .packPicker #packName{min-width:6em}
+ .findBar{padding-block:3px}
+}
+
 #screen{min-width:0}
 .photoPaper{width:100%;aspect-ratio:3/4;position:relative}
 .groupFilm{width:min(100%,41.25svh);position:relative;overflow:hidden;background:#ffc98e;border:2px solid #54243b;border-radius:11px;margin:0 auto 4px;aspect-ratio:3/4;max-height:55svh;box-shadow:0 3px #dda868}
 .groupFilm canvas{display:block;width:100%;height:100%;cursor:pointer;image-rendering:auto}
-.groupFilm.zoomed{overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain}
-.groupFilm.zoomed canvas{max-width:none;touch-action:pan-x pan-y}
 .groupFilm .finder{position:absolute;transform:translate(-50%,-50%);border:2px dashed #ba2b3c;outline:2px solid #fffaed;border-radius:50%;pointer-events:none}
 .groupFilm .finder[hidden]{display:none}
 .groupTabs{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#84422b;font-size:14px}
 .groupTabs select{margin-left:5px;padding:6px;background:#fff9da;font-size:16px}
-.groupTabs button[aria-expanded=true]{background:#892b3d;color:#fff2c3}
-#castMain,#castExtras{display:flex;gap:6px;flex:1;min-width:0}
+#castMain{display:flex;gap:6px;flex:1;min-width:0}
 .groupStatus{font-size:13px;text-align:center;line-height:1.6;color:#80402d;margin:8px 0 0}
 .groupList{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .groupList button{display:flex;flex-direction:column;gap:1px;min-width:0;padding:4px;font-size:12px;box-shadow:none;position:relative;line-height:1.4;overflow-wrap:anywhere;border-color:#deb687;background:#fffbed}
@@ -632,10 +654,11 @@ footer button.plain{font-size:12px}
 <main>
   <section class="yard panel">
     <div class="yardBar"><strong id="yardTitle"></strong><button id="yardCount" class="plain" data-do="yardFilter" aria-label="筛选羊圈"></button><span id="yardSwitch" hidden><button data-do="prevYard" class="plain" aria-label="往上逛">▲</button><button data-do="nextYard" class="plain" aria-label="往下逛">▼</button></span><button class="plain" id="arrange" data-do="arrange" hidden>布置</button><button class="plain" data-do="studio">试衣间</button><button class="plain" data-do="photo">拍合照</button></div>
-    <canvas id="field" width="320" height="264" aria-label="羊圈，点小羊看详情"></canvas>
+    <div class="findBar"><input type="search" id="yardSearch" placeholder="搜羊名、昵称或好友" aria-label="在羊圈找羊" autocomplete="off"><strong id="fortuneCount"></strong><div id="yardHits" hidden></div></div>
+    <canvas id="field" width="320" height="264" aria-label="羊圈，点羊看详情，长按拖动"></canvas>
     <div id="editBar" hidden>
       <div class="spread"><button data-do="roster" class="small gold">选羊</button><button id="roam" data-do="roam" class="small"></button><button data-do="undoLayout" class="plain">撤销布置</button></div>
-      <p>拖到空地摆好，拖到另一只羊身上换位</p>
+      <p>靠近可触发彩蛋，正中重叠才换位</p>
     </div>
   </section>
   <section class="shop panel">
@@ -3452,7 +3475,7 @@ function setYard(){
  count.classList.toggle('active',filtered)
  count.disabled=editing||(!ids.length&&!guestRows.length&&!filtered)
  count.setAttribute('aria-label','筛选羊圈，'+count.textContent)
- field.style.touchAction=yardMax||editing?'none':'pan-y'
+ field.style.touchAction=yardMax||editing||ids.length?'none':'pan-y'
  $('#yardSwitch').hidden=!yardMax
  $('#arrange').hidden=!ids.length
  $('[data-do=photo]').hidden=!show.length&&!guestRows.length
@@ -3582,6 +3605,16 @@ function drawField(t){
    const y=a.y-(pose===1?1:0)-Math.round(10*Math.sin(hop*Math.PI)+beatLift)
    e(a.x,a.y-1,14,2,'#32885686')
    ctx.save();ctx.translate(a.x,y)
+   // 偶尔点头或轻弹，停止拖动和播放彩蛋时才恢复。
+   const rank=catalog[a.id].rank
+   if(rank>=3&&!reduced&&!editing&&!moving&&!showcase&&!hop&&!walk){
+     const f=(phase%(rank===4?7:9))/.78
+     if(f<1){
+       const hopBeat=Math.sin(f*Math.PI)
+       ctx.translate(0,-hopBeat*(rank===4?4:2))
+       ctx.rotate(Math.sin(f*2*Math.PI)*.055)
+     }
+   }
    // 队服号码和重置徽章需要始终正读。
    if(a.flip&&catalog[a.id].group!==10)ctx.scale(-1,1)
    const info=state.book[a.id]
@@ -3596,7 +3629,19 @@ function drawField(t){
      inkSprite(ctx,sprite,-22,-39,44,42,hop?'halo':'trim')
    }else drawResident(ctx,actor,t<coastUntil?0:pose)
    ctx.restore()
-   if(catalog[a.id].rank>=3&&phase%2<.84)star(a.x+15,y-29,white,phase%2<.45?2:1)
+   if(!reduced&&!editing&&!moving&&!showcase){
+     const tier=catalog[a.id].rank,legend=tier===4
+     const beat=phase%(legend?7:9)
+     if(tier>=3&&beat<1.3){
+       const f=beat/1.3
+       const spark=(d,h,c)=>star(a.x+d,Math.round(y-h-f*10),c,f>.25&&f<.78?2:1)
+       spark(15,19,legend?gold:cream)
+       if(legend){
+         spark(-13,9,cream)
+         if(f>.22&&f<.86)star(a.x-18,Math.round(y-26+Math.sin(f*6)*4),gold,2)
+       }
+     }
+   }
    if((actor.mood==='sleepy'||a.id===12)&&phase%5<2.3){
      let dy=Math.floor(phase%5*2)
      ground.stamp('wwww/...w/..w./.w../wwww',a.x+10,y-29-dy,{w:white})
@@ -3612,7 +3657,11 @@ function drawField(t){
      const x=a.x+(a.x>280?-22:12)
      const top=Math.round(y)-12
      ground.stamp('..dddd../.dggggd./drdrrdrd/drrggrrd/drrggrrd/drrrrrrd/drrggrrd/drrggrrd/drrrrrrd/.dddddd.',x,top,{d:wine,r:red,g:gold})
-     if(!reduced&&phase%3<.75)star(x+4,top-3-Math.round(phase%3*5),cream,2)
+     if(!reduced&&phase%4<1.2){
+       const rise=Math.round(phase%4*7)
+       star(x+4,top-3-rise,gold,2)
+       if(rise>3)star(x-1,top-rise+1,cream,1)
+     }
    }
    if(a.v)guestBadge(ctx,a.v,a.x,y-41)
    else if(state.hearts.includes(a.id))ground.stamp('rr.rr/rrrrr/.rrr./..r..',a.x-2,y-40,{r:red})
@@ -3663,7 +3712,7 @@ function meadow(ids,visits){
  // 长羊圈多留几条弧形走道，不使用行列编号作为站位。
  for(const id of target){
    const p=points[id]
-   if(!goodSpot(p)||tableZone(...p)||anchors.some(a=>Math.hypot(a.x-p[0],(a.y-p[1])*1.12)<35)){pending.push(id);continue}
+   if(!goodSpot(p)||tableZone(...p)||anchors.some(a=>Math.hypot(a.x-p[0],(a.y-p[1])*1.12)<18)){pending.push(id);continue}
    anchors.push({id,x:p[0],y:p[1]})
    floor=Math.max(floor,p[1])
  }
@@ -3784,8 +3833,9 @@ function hitSheep(x,y,actors=residents){
  return actors.filter(a=>performance.now()>=(a.showAt||0)&&Math.abs(x-a.x)<21&&y<=a.y+2&&y>a.y-39)
  .sort((a,b)=>b.y-a.y)[0]
 }
-function grabSheep(e){
- const [x,y]=fieldPoint(e),a=hitSheep(x,y)
+let settleAt=0,comboTimer
+function grabSheep(e,actor){
+ const [x,y]=fieldPoint(e),a=actor||hitSheep(x,y)
  if(!a)return
  if(a.i<4){toast('四只麻将羊一起开桌，可在「选羊」里收起');return}
  moving={a,dx:a.x-x,dy:a.y-y,cursorY:y-yardOffset}
@@ -3806,25 +3856,57 @@ function updateEdge(){
  yardOffset=offset
 }
 function dropSheep(cancel){
- const {a,active}=moving
+ const {a,active,quick}=moving
  moving=null
  if(active&&!cancel&&!tableZone(a.x,a.y)){
-   const near=residents.filter(b=>a!==b&&b.i>=4&&Math.hypot(a.x-b.homeX,(a.y-b.homeY)*1.12)<35)
+   const other=residents.filter(b=>a!==b&&b.i>=4)
    const spots=spotsFor()
-   if(near.length===1){
-     const b=near[0]
-     spots[b.id]=[a.homeX,a.homeY];spots[a.id]=[b.homeX,b.homeY]
+   const hit=other.find(b=>Math.hypot(a.x-b.x,(a.y-b.y)*1.12)<9)
+   if(hit){
+     spots[hit.id]=[a.homeX,a.homeY];spots[a.id]=[hit.homeX,hit.homeY]
      toast('两只羊换了位置')
-   }else if(!near.length)spots[a.id]=[a.x,a.y]
-   else toast('这里有点挤，试试旁边的草地')
-   meetNeighbors(yardActors,performance.now(),a)
-   sound('step')
+   }else{
+     // 接近时往最近的空隙挪一点，保留原有羊群的站位。
+     const free=(x,y)=>x>=22&&x<=298&&y>=85&&y<=Math.min(228+meadowEnd,maxSpotY)&&!tableZone(x,y)&&
+       other.every(b=>Math.hypot(x-b.homeX,(y-b.homeY)*1.12)>=18)
+     let point=null
+     for(let r=0;r<=32&&!point;r+=2){
+       for(let i=0;i<16;i++){
+         const x=Math.round(a.x+Math.cos(i*Math.PI/8)*r),y=Math.round(a.y+Math.sin(i*Math.PI/8)*r)
+         if(free(x,y)){point=[x,y];break}
+       }
+     }
+     if(!point){toast('这里挤满了，试试旁边的草地');setYard();return}
+     spots[a.id]=point
+   }
+   const now=performance.now()
+   settleAt=now+4800
+   nextMeeting=now+1450
+   if(quick)save()
+   setYard()
+   const landed=residents.find(b=>b.id===a.id)
+   if(landed){
+     const drink=[266,267,268,269,290,291].includes(a.id)
+     if(drink){
+       clearTimeout(comboTimer)
+       const check=()=>{
+         if(!layer.hidden||!residents.includes(landed)||moving)return
+         meetNeighbors(yardActors,performance.now(),landed)
+         drawField(performance.now())
+       }
+       const completeMix=yardActors.some(lead=>[266,267].includes(lead.id)&&[268,269,290].every(id=>
+         yardActors.some(b=>b.id===id&&Math.hypot(lead.x-b.x,(lead.y-b.y)*1.12)<76)))
+       if(completeMix)check()
+       else comboTimer=setTimeout(check,1250)
+     }else meetNeighbors(yardActors,now,landed)
+   }
+   sound('step');drawField(now);return
  }else if(!cancel)toast(active?'牌桌边要留出座位':'按住小羊，拖到草地上')
  setYard();drawField(performance.now())
 }
 function wander(a,t){
  if(a.i<4||moving?.a===a)return false
- if(editing||reduced||!garden().roam||t<a.showAt){a.x=a.homeX;a.y=a.homeY;return false}
+ if(editing||reduced||t<settleAt||!garden().roam||t<a.showAt){a.x=a.homeX;a.y=a.homeY;return false}
  const period=5300+(a.id*157)%5100
  const cycle=t/period+a.phase
  const turn=Math.floor(cycle),f=cycle-turn
@@ -3955,7 +4037,7 @@ function updateMoments(){
 let nextMeeting=0
 function meetNeighbors(actors,t,dragged=null){
  if(!dragged){
-   if(t<nextMeeting||arrivals.length||editing||showcase||waiting.length)return
+   if(moving||t<nextMeeting||arrivals.length||editing||showcase||waiting.length)return
    nextMeeting=t+450
  }
  const nearby=actors.filter(a=>participants.has(a.id)&&!(a.showAt>t)&&(!a.v||present(a.v))&&(dragged||a.y>yardOffset+30&&a.y<yardOffset+258))
@@ -4863,8 +4945,8 @@ function preparePack(n=1,continueAuto=false){
  '<b>'+(multi?'第 '+(done+1)+' / 5 包':'一包五张')+'</b>'+'<span>左右换包</span>'+'</div>'+
  (multi?packSteps(done):'')+
  '<h2 class="packPicker">'+btn('prevPack','‹','plain','aria-label="上一个主题"')+pack.name+btn('nextPack','›','plain','aria-label="下一个主题"')+'</h2><p>'+pack.desc+'</p><div id="rip" class="pouch">'+paperCanvas()+'</div>'+
- '<div id="torn"></div><div class="actions packActions">'+btn('unseal',multi?'撕这一包':'直接撕开',multi?'':'gold')+
- (multi?btn('chainAuto',auto?'暂停连开':done?'自动开完':'自动连开五包','gold'):'')+'</div></section>')
+ '<div id="torn"></div><div class="actions packActions'+(done?' continued':'')+'">'+btn('unseal',done?'下一包 ›':multi?'撕这一包':'直接撕开',multi?'':'gold')+
+ (multi?btn('chainAuto',auto?'暂停连开':done?'继续连开':'自动连开','gold'):'')+'</div></section>')
  paintTear()
  if(lifted&&!reduced){
    const r=$('#rip').getBoundingClientRect()
@@ -6051,7 +6133,8 @@ function supply(){
  onDuty=state.luck<=3?dutySheep(Date.now()):null
  const remain=Math.max(0,300-Math.floor((Date.now()-state.bell)/1000))
  const mins=Math.floor(remain/60),secs=String(remain%60).padStart(2,'0')
- $('#supply').textContent=state.seek?'寻羊铃亮了 · 优先遇见新羊':state.luck?'福包 × '+state.luck+' · 优先开出 SR+':'一包 5 只 · 免费畅开'
+ $('#fortuneCount').textContent='福包 '+state.luck+' / 6'
+ $('#supply').textContent=state.seek?'寻羊铃亮了 · 优先遇见新羊':state.luck?'下包自动使用 · 保底 SR+':'一包 5 只 · 免费畅开'
  $('#guarantee').textContent=state.dry>=15?'至多 '+(droughtLimit-state.dry)+' 包必出 UR 角色':state.packs===0?'首包必出 SR 或以上':state.luck===6?'福包已满 · 每十包必出 SSR+':mins+':'+secs+(onDuty?' 后补 2 包 · 快手 +1':' 后补 '+refill+' 个福包')
 }
 function compact(x){return x>=1e8?(x/1e8).toFixed(2)+'亿':x>=1e4?(x/1e4).toFixed(1)+'万':String(x)}
@@ -6371,6 +6454,7 @@ function gallery(scroll=0){
  '<div class="row"><input id="query" placeholder="搜羊名、昵称或特质" aria-label="搜索图鉴"><select id="group" aria-label="选择系列"><option value="-1">全部系列</option>'+series.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')+'</select></div>'+
  '<div class="row"><div class="chips">'+['全部','已收','未收','喜欢'].map(x=>btn('filter',x,filter.mode===x?'selected':'','data-mode="'+x+'"')).join('')+'</div><select id="rank" aria-label="选择稀有度"><option value="-1">全阶</option>'+ranks.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select></div>'+
  '<div class="scroll"><div class="spread"><b>花色手册</b>'+btn('memories','收集册 ›','small')+'</div><p class="sub">造型收藏　'+Object.values(state.book).reduce((n,x)=>n+Object.keys(x.looks).length,0)+' / '+money(totalLooks-catalog.length+visibleCount())+'　·　点 N、R 查看 48 种花色</p><div id="collection" class="grid"></div></div>','',true)
+ $('#collection').closest('.modal').classList.add('albumPage')
  $('#query').value=filter.q;$('#group').value=filter.group;$('#rank').value=filter.rank
  function update(){
    filter.q=$('#query').value;filter.group=Number($('#group').value);filter.rank=Number($('#rank').value)
@@ -6386,6 +6470,9 @@ function gallery(scroll=0){
    $('#collection').innerHTML=matches.map(s=>thumb(matchedCard(s.id,filter.q),'entry',s.id,!state.book[s.id])).join('')||'<div class="empty">这里还没有羊</div>'
    $('.scroll').scrollTop=0
    paintPreviews($('#collection'))
+ }
+ for(const tab of document.querySelectorAll('[data-do=filter]')){
+   tab.setAttribute('aria-pressed',tab.dataset.mode===filter.mode)
  }
  $('#query').oninput=update;$('#group').onchange=update;$('#rank').onchange=update
  update();$('.scroll').scrollTop=scroll
@@ -9146,9 +9233,24 @@ function poster(c=null,pair=null){
  if(single)bindNotes(c)
 }
 const invites=[['三缺一','mahjong'],['财神到','fortune'],['全家福','flock'],['拆年包','pack'],['满格了','tibo']]
-let inviteDraft='',doorDraft=''
+let inviteDraft='',doorDraft='',inviteReturn=null
+function cameraHome(fromVisit=false){
+ const exit=fromVisit?()=>visit():close
+ if(fromVisit&&$('#giftCode'))inviteDraft=$('#giftCode').value
+ exportSrc=photoCard()
+ const invite=edition==='static'&&location.hostname==='nopenguininpn.github.io'
+ const any=Object.keys(state.book).length||guestList().some(present)
+ modal('cameraHome','拍合照',
+   '<div class="scroll"><img class="print" src="'+exportSrc+'" alt="刚拍下的羊圈">'+
+   '<p class="sub center">全家福可以选羊、换场景，邀朋友一起拍。</p></div>',
+   btn('family','全家福','gold')+(invite?btn('inviteChoice','邀请卡','','data-n="0"'):'')+btn('download','保存图片','primary'))
+ returnButton(exit)
+ const back=()=>cameraHome(fromVisit)
+ $('[data-do=family]').onclick=()=>any?groupCamera(back):openDinner(null,back)
+ inviteReturn=back
+}
 function invitation(i=0){
- if(activeView==='visit')inviteDraft=$('#giftCode').value
+ if(activeView==='visit'){inviteDraft=$('#giftCode').value;inviteReturn=null}
  const [name,file]=invites[i]
  modal('invitation','邀请好友试玩','<div class="scroll"><div class="inviteChoices">'+
    invites.map(([label],j)=>btn('inviteChoice',label,'small '+(j===i?'selected':''),'data-n="'+j+'"')).join('')+
@@ -9233,13 +9335,15 @@ function visit(code='',ticket='',message='',name=''){
  const mail=live?btn('inbox','串门信箱 ›','small'):''
  const keypad=toy?'<div class="keypad">'+Array.from('1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ').map(k=>btn('key',k,'small','data-key="'+k+'"')).join('')+btn('erase','退格','small')+'</div>':''
  const online=edition==='static'&&location.hostname==='nopenguininpn.github.io'
- const invite=online?btn('inviteChoice','邀请好友试玩 ›','plain small','data-n="0"'):''
+ const invite=btn('camera','拍合照 ›','small gold')
+ let prior=false
+ try{prior=!!localStorage.getItem(photoKey)}catch{}
  const guests=guestList().length?btn('visitorBook','串门簿 · '+guestList().filter(present).length+' 只做客','plain small'):''
  modal('visit','好友串门','<div class="scroll"><div class="spread"><h3>谁来敲门啦？</h3>'+mail+'</div>'+
    '<p class="sub">'+(toy?'依次点选 8 位串门码，带话码再点第 9 位。':'粘贴串门码或链接，也可以只输入后面 8 位。')+'</p>'+
    '<div class="row doorInput"><input id="giftCode" '+(toy?'readonly':'')+' placeholder="MIE-XXXXXX-XX" autocomplete="off" maxlength="512" aria-label="串门码">'+btn('preview','打开','small')+'</div>'+keypad+
-   (toy?'':'<div class="line"></div><div class="spread"><h3>一起拍团圆照</h3>'+btn('dinner','去拍照 ›','small gold')+'</div><p class="sub">给朋友发张图，扫码加羊，接着拍。</p>')+
-   '<div class="spread doorExtras">'+guests+invite+'</div></div>',(Object.keys(state.book).length?btn('outgoing','选一只羊去串门','primary'):btn('firstTrip','先开一包去串门','primary')))
+   guests+(toy?'':'<div class="line"></div><div class="spread"><h3>全家福与邀请卡</h3>'+invite+'</div>'+
+     (prior?btn('dinner','继续上次的全家福','plain small'):'<p class="sub">把拍好的全家福发给朋友，扫码就能加入。</p>'))+'</div>',(Object.keys(state.book).length?btn('outgoing','选一只羊去串门','primary'):btn('firstTrip','先开一包去串门','primary')))
  const field=$('#giftCode')
  field.value=code||(toy?'':doorDraft||'MIE-')
  const sync=()=>{
@@ -9295,7 +9399,7 @@ function acceptGift(){
 }
 function help(){
  modal('help','玩法与存档','<div class="scroll"><h3>第一包，直接撕！</h3>'+
- '<p>横撕年包，中途松手可以续撕。点卡翻背，慢拖看下一张卡边，左滑前进、右滑回看。左右都能换包、撕包。连开中点「结束连开」，会在当前包读完后停止。选「自动连开五包」会逐包拆开和翻牌，点暂停或碰一下牌就能接手。山羊队包每包至少一只 SSR 或 UR 山羊，开黑包优先匹配同阶队友。Tibo 羊固定携带专属 UR 特质 GOAT。点包名更换主题，牧场包偏向 N 阶草原与山间，年夜饭包偏向 R 阶饭桌与亲友，上班包偏向 N 阶小镇和 R 阶上班搭子。街坊包偏向村口、年货和开黑搭子，汽水包偏向小卖部、心动、运动艺术和理化生，放映包里有短剧、鬼畜、弹幕和表情包夜市。对应品阶有 80% 机会从主题系列抽取，其余从同阶全池抽。街坊、汽水、放映包抽到主题内的 N、R、SR 时，优先选这包还没出现的羊。</p>'+
+ '<p>长按小羊直接移动，拖到另一只正中才交换。横撕年包，中途松手可以续撕。点卡翻背，慢拖看下一张卡边，左滑前进、右滑回看。左右都能换包、撕包。连开中点「结束连开」，会在当前包读完后停止。选「自动连开五包」会逐包拆开和翻牌，点暂停或碰一下牌就能接手。山羊队包每包至少一只 SSR 或 UR 山羊，开黑包优先匹配同阶队友。Tibo 羊固定携带专属 UR 特质 GOAT。点包名更换主题，牧场包偏向 N 阶草原与山间，年夜饭包偏向 R 阶饭桌与亲友，上班包偏向 N 阶小镇和 R 阶上班搭子。街坊包偏向村口、年货和开黑搭子，汽水包偏向小卖部、心动、运动艺术和理化生，放映包里有短剧、鬼畜、弹幕和表情包夜市。对应品阶有 80% 机会从主题系列抽取，其余从同阶全池抽。街坊、汽水、放映包抽到主题内的 N、R、SR 时，优先选这包还没出现的羊。</p>'+
  '<div class="note">五分钟补两包福包，最多存六包，自动优先用。首包与福包至少一只 SR 及以上，每第十包至少一只 SSR 及以上。其余每包至少一只 R 及以上。连续 19 包没有 UR 角色，第 20 包必出。普通包不限量。</div>'+
  '<h3>普通羊也有机会抽中 UR 特质</h3>'+
  '<p class="sub">每次先抽角色，再抽个性、外观和特质。基础角色概率 N 53.5%、R 30%、SR 12%、SSR 3.5%、UR 1%。新抽的羊至少带一个特质，SR 有 35% 机会带两个，SSR 和 UR 必有两个。N、R 羊也各有 1%、2% 的机会带 UR 特质。角色保底与特质分开计算。</p>'+
@@ -9435,7 +9539,7 @@ function shuffleDesign(){
 
 ;
 // 384 × 512 构图单位。背景用整数像素画，羊与文字直接绘入目标分辨率。
-function reunionScene(dinner,large){
+function reunionScene(dinner,large,count=8){
  const cv=surface(384,512),g=cv.getContext('2d')
  let seed=23456
  const rand=n=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296*n)|0
@@ -9517,9 +9621,8 @@ function reunionScene(dinner,large){
      if(i%3===0)oval(x+dx,y-1,3,3,'#ec4541')
    }
  }
- if(dinner){
-   const k=large?.685:1
-   g.save();g.translate(192,large?285:290);g.scale(k,k)
+ if(dinner)for(const {x,y,k} of tableGroups(count)){
+   g.save();g.translate(x,y);g.scale(k,k)
    oval(0,17,100,65,ice);oval(0,10,99,65,'#662039');oval(0,5,98,64,'#ad2638')
    oval(0,0,100,64,'#6c2233');oval(0,0,97,62,'#ffa73c');oval(0,0,94,59,'#cf3231');oval(0,0,90,56,'#f44a30')
    for(let j=0;j<28;j++){
@@ -9587,29 +9690,78 @@ function meadowBackdrop(g,w,h,n){
  g.restore()
 }
 
-// 以 384×512 为底，桌心 (192,290)。先按人数分配四边，再把空凳留在前排。
-function tablePlan(count,spare){
- const total=count
- const places=[]
- const row=(xs,y,w)=>xs.forEach(x=>places.push({x,y,w}))
- const xs=n=>[[ ],[192],[122,262],[88,192,296],[61,149,235,323]][n]
- const back=[0,1,1,2,2,2,2,3,3,3,3,4,4][total]
- const sides=total>8?2:total>=5?1:0
- const front=total-back-2*sides
- row(xs(back),total<5?159:151,back===4?88:back===3?102:119)
- if(sides===1)row([49,335],282,93)
- if(sides===2){row([49,335],237,81);row([49,335],324,81)}
- if(front===1)row([192],419,118)
- else if(front===3)row([101,192,283],422,86)
- else if(front===2&&total>=6)row([131,253],422,106)
- else if(front)row(xs(front),422,front===4?89:113)
- if(spare&&count<12){
-   if(count===1)row([192],412,82)
-   else if(count<=4)row([331],280,82)
-   else if(count===5)row([314],412,76)
-   else row([349],416,63)
+// 每桌至多十二只。人数变化时重新分桌，把相邻两桌的人数差控制在一只以内。
+function tableGroups(count){
+ const n=Math.ceil(count/12)
+ const layout=n===1?[[192,283,1]]:n===2?[[192,187,.62],[192,380,.62]]:
+   n===3?[[192,187,.61],[99,381,.51],[285,381,.51]]:
+   [[99,193,.51],[285,193,.51],[99,381,.51],[285,381,.51]]
+ return layout.map(([x,y,k],i)=>({x,y,k,n:Math.floor(count/layout.length)+Number(i<count%layout.length)}))
+}
+function tablePlan(count){
+ // 按椭圆弧长平分一周。直接平分角度会挤到桌子两端。
+ const ring=[],steps=256
+ let length=0
+ for(let i=0;i<=steps;i++){
+   const a=2*Math.PI*i/steps,x=Math.sin(a)*141,y=-Math.cos(a)*115
+   if(i)length+=Math.hypot(x-ring[i-1].x,y-ring[i-1].y)
+   ring.push({x,y,length})
  }
- return places
+ return tableGroups(count).flatMap(({x,y,k,n})=>{
+   const w=k*(n<=8?98:98-(n-8)*7.5)
+   return Array.from({length:n},(_,i)=>{
+     const target=length*(i+(n%2?0:.5))/n
+     const hi=ring.findIndex(p=>p.length>=target),a=ring[Math.max(0,hi-1)],b=ring[hi]
+     const f=(target-a.length)/(b.length-a.length||1)
+     return {x:x+k*(a.x+f*(b.x-a.x)),y:y+k*(a.y+f*(b.y-a.y)),w}
+   })
+ })
+}
+
+const photoEffects=['原色','金箔','飘雪','梅花','三缺一','财神到','拆年包','满格了']
+function finishPhoto(cv,effect){
+ if(!effect)return
+ const g=cv.getContext('2d')
+ g.save()
+ g.scale(cv.width/384,cv.height/512)
+ const square=(x,y,w,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,w)}
+ if(effect>=4){
+   // 把邀请卡图案做成相框，保留玩家在画面里的羊。
+   for(const x of [5,363])for(const y of [72,234,420]){
+     g.save();g.translate(x,y)
+     const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
+     const dark='#58283e',red='#d43535',gold='#ffbe36',light='#fff7d9'
+     if(effect===4){
+       rect(0,0,16,23,dark);rect(1,2,14,20,'#247963');rect(1,1,14,18,light)
+       for(let j=0;j<3;j++)rect(4,4+j*5,8,2,[red,'#227356','#366da4'][j])
+     }else if(effect===5){
+       square(3,-4,10,'#cd6627');square(4,-3,8,gold)
+       for(let j=0;j<8;j++)rect(-2+j,3+j,20-j*2,2,j===0?light:j===7?dark:gold)
+     }else if(effect===6){
+       rect(0,0,16,21,dark);rect(1,1,14,19,red);rect(1,6,14,1,gold);square(6,5,4,gold)
+     }else{
+       rect(5,-2,6,3,light);rect(1,0,14,23,light);rect(2,1,12,21,dark)
+       for(let j=0;j<4;j++)rect(4,2+j*5,8,4,'#52edb4')
+     }
+     g.restore()
+   }
+   g.restore();return
+ }
+ // 限在画面边缘，给中间的脸和菜留出空间。
+ for(let i=0;i<56;i++){
+   const x=i%2?5+(i*13)%23:378-(i*11)%23,y=15+(i*107)%476
+   if(effect===1){
+     square(x,y,3,'#dc842c');square(x,y-1,2,'#ffe779')
+     if(i%4<2){g.fillStyle='#fff7bf';g.fillRect(x-3,y,8,1);g.fillRect(x,y-3,1,8)}
+   }else if(effect===2){
+     square(x,y,i%3+1,'#fff')
+     if(i%5===0)for(let d=-3;d<=3;d++){square(x+d,y,1,'white');square(x,y+d,1,'white')}
+   }else if(i%3===0){
+     for(let j=0;j<5;j++)square(x+4*Math.sin(j*1.257),y+4*Math.cos(j*1.257),4,j%2?'#f77184':'#ffb4af')
+     square(x,y,3,'#ffd569')
+   }
+ }
+ g.restore()
 }
 
 ;
@@ -9929,7 +10081,7 @@ function frameBackground(g,n,style){
    return
  }
  g.imageSmoothingEnabled=false
- g.drawImage(reunionScene(style==='饭桌',false),0,0)
+ g.drawImage(reunionScene(style==='饭桌',false,n),0,0)
  g.textAlign='center';g.font='900 24px "Songti SC",STSong,serif'
  for(const i of [2,0]){
    g.fillStyle=i?'#641d3b':'#fff4c1'
@@ -9986,58 +10138,53 @@ async function render(target,list,style,width,watch,animate=false){
  if(!g.getImageData(4,4,1,1).data[3])throw Error('画布超过设备上限')
  return plan
 }
-function groupCamera(){
+function groupCamera(back=close){
  const all=actors()
  let list=all.filter(a=>a.inView)
- if(!all.length){poster();return}
+ if(!all.length){openDinner(null,back);return}
  if(!list.length)list=all.slice(0,1)
- let unique=false
- let style=list.length===1?'雪地':list.length<=12?'饭桌':'草地'
+ let unique=false,effect=0
+ let style=list.length===1?'雪地':list.length<=48?'饭桌':'草地'
  const saved=readSaved().filter(row=>all.some(a=>a.key===row.key))
  function pose(animate=false,alert=''){
    list=list.filter(validNow)
    if(!list.length){close();toast('来客已经回家了');return}
-   if(list.length>12&&style!=='雪地')style='草地'
+   if(list.length>12&&scenicStyles.includes(style))style='饭桌'
+   if(list.length>48&&style==='饭桌')style='草地'
    const n=list.length
-   const scenes=n<=12?['饭桌','草地','雪地',...scenicStyles]:['草地','雪地']
-   modal('groupCamera','合照 · '+n+' 只',
+   const scenes=n<=12?['饭桌','草地','雪地',...scenicStyles]:n<=48?['饭桌','草地','雪地']:['草地','雪地']
+   modal('groupCamera','全家福 · '+n+' 只',
      '<div class="groupTabs"><label>场景 <select id="castScene" aria-label="合照场景">'+
      scenes.map(s=>'<option'+(s===style?' selected':'')+'>'+s+'</option>').join('')+'</select></label>'+
-     '<button id="castTools" aria-expanded="false" class="small">更多工具</button></div>'+
+     '<label>装饰 <select id="castEffect" aria-label="照片装饰">'+photoEffects.map((label,i)=>'<option value="'+i+'"'+(i===effect?' selected':'')+'>'+label+'</option>').join('')+'</select></label></div>'+
      '<div class="scroll"><div class="groupFilm"><div class="photoPaper"><canvas id="groupImage" aria-label="合照预览，点两只小羊可换位"></canvas><i class="finder" hidden></i></div></div>'+
      '<p class="groupStatus" role="status">小羊集合中…</p></div>',
-     '<div id="castMain">'+stripButton('pickCast','选羊','')+(!toy&&n<=maxGuests?stripButton('passPhoto','邀请好友','gold'):'')+stripButton('saveCast','保存高清图','primary')+'</div>'+
-     '<div id="castExtras" hidden>'+stripButton('sameScene','原景留影','')+stripButton('seeNear','放大看','gold')+stripButton('rememberCast','记住阵容','primary')+'</div>')
+     '<div id="castMain">'+stripButton('pickCast','选羊','')+(!toy&&n<maxGuests?stripButton('passPhoto','邀好友入镜','gold'):'')+stripButton('saveCast','保存高清图','primary')+'</div>')
+   returnButton(back)
    const cv=byKey('groupImage'),film=$('.groupFilm'),finder=$('.finder'),msg=$('.groupStatus')
    const valid=()=>cv.isConnected
-   let plan=[],selected=-1,busy=false,big=false,version=0
-   const print=byKey('saveCast'),zoom=byKey('seeNear')
+   let plan=[],selected=-1,busy=false,version=0
+   const print=byKey('saveCast')
    const status=t=>{if(valid())msg.textContent=t}
-   const ready=()=>status(n>maxGuests?'选到 30 只以内就能邀请好友。':n===1?'点「选羊」加伙伴，或换个场景。':'点两只羊交换位置，只改变这张照片。')
+   const ready=()=>status(n===1?'点「选羊」加伙伴，或换个场景。':'点两只羊交换位置，只改变这张照片。')
    async function draw(){
      const token=++version
      const live=()=>valid()&&version===token
-     print.disabled=zoom.disabled=true;plan=[]
+     print.disabled=true;plan=[]
      try{
-       const result=await render(cv,list,style,big?1536:768,live,animate)
+       const result=await render(cv,list,style,768,live,animate)
        if(!live()||!result)return
-       plan=result;animate=false
+       finishPhoto(cv,effect);plan=result;animate=false
        if(alert){status(alert);alert=''}else ready()
-       print.disabled=zoom.disabled=false
+       print.disabled=false
      }catch{
        if(!live())return
        status('预览失败，可以减少入镜的小羊再试。')
      }
    }
    draw()
-   const tools=byKey('castTools'),scene=byKey('castScene')
-   function toggleTools(show){
-     byKey('castMain').hidden=show
-     byKey('castExtras').hidden=!show
-     tools.textContent=show?'返回拍照':'更多工具'
-     tools.setAttribute('aria-expanded',show)
-   }
-   tools.onclick=()=>{if(!busy)toggleTools(byKey('castExtras').hidden)}
+   const scene=byKey('castScene'),decoration=byKey('castEffect')
+   decoration.onchange=()=>{effect=Number(decoration.value);pose()}
    scene.onchange=()=>{style=scene.value;pose()}
    cv.onclick=e=>{
      if(!plan.length||busy)return
@@ -10060,39 +10207,16 @@ function groupCamera(){
        finder.hidden=true;selected=-1;alert='换好啦，只在照片里换位。';draw()
      }
    }
-   zoom.onclick=()=>{
-     big=!big;selected=-1;finder.hidden=true
-     const w=film.clientWidth
-     if(big)film.style.height=film.offsetHeight+'px'
-     film.classList.toggle('zoomed',big)
-     cv.parentNode.style.width=big?Math.round(w*(n>100?3.8:n>30?3:1.9))+'px':''
-     film.scrollTo(0,0)
-     if(!big)film.style.height=''
-     zoom.textContent=big?'看全景':'放大看'
-     alert=big?'拖动查看细节，点两只羊交换位置。':''
-     draw()
-   }
    if(byKey('passPhoto'))byKey('passPhoto').onclick=()=>{
      if(busy)return
      if(!list.every(validNow)){pose(false,'有来客回家了，已更新照片。');return}
-     openDinner({style,cards:list.map(a=>a.card)},()=>pose())
+     openDinner({style,effect,cards:list.map(a=>a.card)},()=>pose())
    }
    byKey('pickCast').onclick=()=>{if(!busy)choose()}
-   byKey('sameScene').onclick=()=>{if(!busy){poster();shareBack=()=>pose();returnButton(shareBack)}}
-   byKey('rememberCast').onclick=()=>{
-     toggleTools(false)
-     const own=list.filter(a=>!a.visit).map(a=>({key:a.key,look:a.card.look}))
-     if(!own.length){status('来客不存入常用阵容。');return}
-     try{
-       localStorage.setItem(albumKey,JSON.stringify(own))
-       saved.splice(0,saved.length,...own)
-       status('记住了 '+own.length+' 只自家羊，可在「选羊」中调出。')
-     }catch{status('无法保存阵容，可以先保存图片。')}
-   }
    print.onclick=async()=>{
      if(busy||!valid())return
      if(!list.every(validNow)){pose(false,'有来客回家了，已更新照片。');return}
-     busy=true;scene.disabled=tools.disabled=print.disabled=zoom.disabled=true
+     busy=true;scene.disabled=decoration.disabled=print.disabled=true
      const widths=[...new Set([sizes(n),1536,960])]
      status('正在生成高清图…')
      try{
@@ -10105,6 +10229,7 @@ function groupCamera(){
              return valid()
            })
            if(!result||!valid())return
+           finishPhoto(output,effect)
            const blob=await new Promise(resolve=>output.toBlob(resolve,'image/png'))
            if(!valid())return
            if(!list.every(validNow)){pose(false,'有来客回家了，已更新照片。');return}
@@ -10126,7 +10251,7 @@ function groupCamera(){
          finally{output.width=output.height=1}
        }
        status('设备暂时无法生成图片，试试减少人数。')
-     }finally{busy=false;scene.disabled=tools.disabled=print.disabled=zoom.disabled=false}
+     }finally{busy=false;scene.disabled=decoration.disabled=print.disabled=false}
    }
  }
 
@@ -10296,6 +10421,11 @@ function groupCamera(){
        original.card=a.card
        return original
      })
+     const own=list.filter(a=>!a.visit).map(a=>({key:a.key,look:a.card.look}))
+     if(own.length)try{
+       localStorage.setItem(albumKey,JSON.stringify(own))
+       saved.splice(0,saved.length,...own)
+     }catch{}
      pose(true)
    }
    render()
@@ -10437,12 +10567,12 @@ const photoScenes=['饭桌','摩天轮','专列','影院','草地','雪地']
 const maxGuests=30
 const photoKey=storeKey+'.picture.v2'
 const photoShape=({id,look=0,persona=0})=>({id,look,persona})
-function photoCode(cards,style){
+function photoCode(cards,style,effect=0){
  const scene=photoScenes.indexOf(style)
  if(scene<0||!cards.length||cards.length>maxGuests)throw Error('请选 1 到 30 只羊')
  // 三位 base64 数字编码一个 18 位造型，不依赖卡池总数和排序。
  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
- return 'photo1-'+scene+cards.map(c=>{
+ return 'photo1-'+(effect?'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnop'[6*(effect-1)+scene]:scene)+cards.map(c=>{
    const n=(c.id*48+(c.look||0))*4+(c.persona||0)
    if(n>=262144)throw Error('请升级合照版本')
    return alphabet[n>>12]+alphabet[n>>6&63]+alphabet[n&63]
@@ -10454,7 +10584,7 @@ function readPhoto(token){
    const d=createDinner({decode,cleanNote}).read(token)
    return {style:'饭桌',cards:(d.seats||[d.guest]).map(s=>photoShape(decode(s[1])))}
  }
- if(!/^photo1-[0-5](?:[\w-]{3}){1,30}$/.test(token))throw Error('合照没读全，请重新扫码')
+ if(!/^photo1-[0-5A-Za-p](?:[\w-]{3}){1,30}$/.test(token))throw Error('合照没读全，请重新扫码')
  const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
  const cards=[]
  for(let i=8;i<token.length;i+=3){
@@ -10463,11 +10593,12 @@ function readPhoto(token){
    if(!catalog[id]||catalog[id].rank>=2&&look%48)throw Error('暂时无法显示这个造型')
    cards.push({id,look:look%48,persona:n%4})
  }
- return {style:photoScenes[+token[7]],cards}
+ const i='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnop'.indexOf(token[7])
+ return i<0?{style:photoScenes[+token[7]],cards}:{style:photoScenes[i%6],effect:1+Math.floor(i/6),cards}
 }
-function pictureLink(cards,style){
+function pictureLink(cards,style,effect=0){
  const root=live?baseLink():'https://nopenguininpn.github.io/pixel-sheep/'
- return root+'#'+photoCode(cards,style)
+ return root+'#'+photoCode(cards,style,effect)
 }
 function pictureFooter(photo,link,n){
  const cv=surface(1536,2448),g=cv.getContext('2d')
@@ -10508,7 +10639,7 @@ function openDinner(shot=null,exit=()=>visit(),incoming=false){
    }catch{}
  }
  let cards=shot?shot.cards.map(photoShape):selected?[photoShape(selected)]:[]
- let style=shot?.style||'饭桌',undo=null
+ let style=shot?.style||'饭桌',effect=shot?.effect||0,undo=null
  function frame(title,body,tools,back){
    modal('dinner',title,'<div class="scroll feast" id="meal">'+body+'</div>',tools)
    returnButton(back)
@@ -10527,7 +10658,7 @@ function openDinner(shot=null,exit=()=>visit(),incoming=false){
    }catch{}
  }
  function persist(){
-   try{localStorage.setItem(photoKey,photoCode(cards,style))}
+   try{localStorage.setItem(photoKey,photoCode(cards,style,effect))}
    catch{toast('请保存图片，当前浏览器无法记住合照')}
  }
  function pick(fresh=false){
@@ -10593,7 +10724,7 @@ function openDinner(shot=null,exit=()=>visit(),incoming=false){
      undo={cards,style,incoming,prior}
      incoming=false
      cards=(fresh?[]:cards).concat([...chosen.values()])
-     if(cards.length>12&&!['雪地','草地'].includes(style))style='草地'
+     if(cards.length>12&&['专列','影院','摩天轮'].includes(style))style='饭桌'
      persist();preview()
    }
  }
@@ -10603,11 +10734,11 @@ function openDinner(shot=null,exit=()=>visit(),incoming=false){
      $('#meal').nextElementSibling.querySelector('button').onclick=()=>{resumeAfterPack(()=>openDinner(null,exit))}
      return
    }
-   if(cards.length>12&&!['雪地','草地'].includes(style))style='草地'
+   if(cards.length>12&&['专列','影院','摩天轮'].includes(style))style='饭桌'
    const full=cards.length===maxGuests,later=continued()
-   const options=(cards.length<=12?photoScenes:['草地','雪地']).map(s=>'<option '+(s===style?'selected':'')+'>'+s+'</option>').join('')
+   const options=(cards.length<=12?photoScenes:['饭桌','草地','雪地']).map(s=>'<option '+(s===style?'selected':'')+'>'+s+'</option>').join('')
    const canPick=!!choices.length
-   frame('好友合照 · '+cards.length+' 只',
+   frame('全家福 · '+cards.length+' 只',
      '<div class="spread photoTop"><select aria-label="选择合照场景" id="mealScene">'+options+'</select>'+
      (later?'<button id="laterPhoto" class="plain">看 '+later.cards.length+' 只合照</button>':undo?'<button id="undoPhoto" class="plain">撤回上次选羊</button>':canPick&&!incoming?'<button id="newPhoto" class="plain">重新选羊</button>':'')+'</div>'+
      '<div class="pictureFrame"><p class="sub">正在排座位…</p></div>'+
@@ -10631,13 +10762,14 @@ function openDinner(shot=null,exit=()=>visit(),incoming=false){
    if($('#newPhoto'))$('#newPhoto').onclick=()=>pick(true)
    if(!full)$('#addSeat').onclick=()=>{
      if(canPick){pick();return}
-     resumeAfterPack(()=>openDinner({style,cards},exit,true))
+     resumeAfterPack(()=>openDinner({style,effect,cards},exit,true))
      preparePack()
    }
    const cv=surface(1)
-   const link=pictureLink(cards,style)
+   const link=pictureLink(cards,style,effect)
    groupCamera.render(cv,cards.map(card=>({card})),style,1536,()=>paper.isConnected).then(plan=>{
      if(!paper.isConnected||!plan)return
+     finishPhoto(cv,effect)
      const result=pictureFooter(cv,link,cards.length)
      const img=new Image()
      img.alt='好友合照 · '+cards.length+' 只，扫码查看或加入'
@@ -10667,7 +10799,7 @@ const actions={
  renameSheep,guestInfo,visitorBook,yardFilter:openYardFilter,
  showMatches:()=>applyYardFilter(readYardFilter()),
  clearMatches:()=>applyYardFilter(null),
- inviteChoice:invitation,leaveInvite:()=>{visit();$('#giftCode').value=inviteDraft},
+ inviteChoice:invitation,leaveInvite:()=>{if(inviteReturn){inviteReturn();return}visit();$('#giftCode').value=inviteDraft},
  saveInvite:i=>download('invites/'+invites[i][1]+'.png','像素小羊_'+invites[i][0]+'.png'),
  arrange:editYard,undoLayout,roster:()=>{rosterMode='全部';roster(0,'')},
  rosterFilter:(_,el)=>{rosterMode=el.dataset.mode;roster()},
@@ -10691,7 +10823,15 @@ const actions={
  prevYard:()=>panYard(yardOffset-175),nextYard:()=>panYard(yardOffset+175),
  result:i=>{const y=$('.scroll').scrollTop;inspect(state.last[i],()=>recap(y))},
  entry:id=>{const y=$('.scroll').scrollTop;inspect(matchedCard(id,filter.q),()=>gallery(y))},
- filter:(_,el)=>{filter.mode=el.dataset.mode;gallery()},
+ filter:(_,el)=>{
+   if(filter.mode===el.dataset.mode)return
+   filter.mode=el.dataset.mode
+   for(const tab of el.parentElement.querySelectorAll('button')){
+     tab.classList.toggle('selected',tab===el)
+     tab.setAttribute('aria-pressed',tab===el)
+   }
+   $('#query').oninput()
+ },
  back:()=>backTo(),peak:()=>inspect(state.peak,wallet),
  likeHere:(_,el)=>{
    const card=state.last[state.pending]
@@ -10713,7 +10853,7 @@ const actions={
  top:()=>inspect(state.book[current.id].top,backTo),
  latest:()=>inspect(state.book[current.id].latest,backTo),
  look:n=>{const y=$('.scroll').scrollTop;inspect(state.book[current.id].looks[n],backTo);$('.scroll').scrollTop=y},
- dinner:()=>openDinner(),photo:groupCamera,poster:()=>poster(current),
+ dinner:()=>openDinner(),photo:()=>cameraHome(),camera:()=>cameraHome(true),poster:()=>poster(current),
  returnDetail:()=>inspect(current,backTo),shareBack:()=>shareBack(),
  copy:async(_,el)=>{
    const code=el.dataset.code
@@ -10757,7 +10897,7 @@ document.addEventListener('pointerdown',e=>{
  const target=e.target.closest('#field,#packet,#rip,.flip,.packPicker')
  if(!target||!e.isPrimary||e.button!==0||target.dataset.leaving)return
  if(activeView==='tear')return
- if(target.id==='rip'&&auto){auto=false;clearTimeout(autoTimer);$('[data-do=chainAuto]').textContent='自动开完';paintTear()}
+ if(target.id==='rip'&&auto){auto=false;clearTimeout(autoTimer);$('[data-do=chainAuto]').textContent='继续连开';paintTear()}
  if(target.classList.contains('flip')){
    pauseDeck()
    if(finishEntrance){finishEntrance();return}
@@ -10768,7 +10908,21 @@ document.addEventListener('pointerdown',e=>{
  }
  if((target.id==='packet'||target.id==='rip')&&!tear)direction=0
  drag={target,x:e.clientX,y:e.clientY,t:e.timeStamp,base:tear,offset:yardOffset,w:target.offsetWidth}
- if(target===field&&editing)grabSheep(e)
+ if(target===field){
+   clearTimeout(effectTimer)
+   if(editing)grabSheep(e)
+   else if(!yardFilter&&!arrivals.length){
+     const press=drag,[px,py]=fieldPoint(e),a=hitSheep(px,py,yardActors)
+     if(a&&!a.v&&!a.custom&&a.i>=4){
+       if(showcase?.m.encounter)showcase=null
+       if(!showcase)press.hold=setTimeout(()=>{
+         if(drag!==press||press.moved||!layer.hidden||!residents.includes(a))return
+         grabSheep(e,a)
+         if(moving){a.lift=0;moving.quick=true;drawField(performance.now());sound('step')}
+       },360)
+     }
+   }
+ }
  if(target.id==='packet'&&batchSize!==1){tear=direction=drag.base=0;batchSize=1}
  target.style.transition='none';target.setPointerCapture(e.pointerId)
 })
@@ -10778,7 +10932,15 @@ document.addEventListener('pointermove',e=>{
  if(drag.swipe)return
  if(Math.abs(dx)+Math.abs(dy)<5&&!drag.moved)return
  drag.moved=true
- if(target===field){if(moving){moveSheep(e);drawField(performance.now());return}if(yardMax)panYard(offset-dy*264/field.clientHeight);return}
+ if(target===field){
+   if(moving){moveSheep(e);drawField(performance.now());return}
+   if(yardMax)panYard(offset-dy*264/field.clientHeight)
+   else if(!editing&&e.pointerType==='touch'){
+     window.scrollBy(0,(drag.lastY??y)-e.clientY)
+     drag.lastY=e.clientY
+   }
+   return
+ }
  if(target.classList.contains('flip')){
    const travel=dx>0&&!state.pending?dx*.14:dx
    peekEdge(travel,w)
@@ -10808,6 +10970,7 @@ document.addEventListener('pointermove',e=>{
 })
 function finishDrag(e){
  if(!drag||!e.isPrimary)return
+ clearTimeout(drag.hold)
  const {target,x,y,w,t,moved,swipe}=drag
  drag=null
  if(!target.isConnected)return
@@ -10820,7 +10983,10 @@ function finishDrag(e){
    return
  }
  if(moved)noClickUntil=performance.now()+150
- if(target===field){if(moving)dropSheep(cancel);return}
+ if(target===field){
+   if(moving){noClickUntil=performance.now()+250;dropSheep(cancel)}
+   return
+ }
  if(target.classList.contains('flip')){
    if(moved&&!cancel&&(dist>w*.36||dist>55&&dist/(e.timeStamp-t)>.64)&&(dx<0||state.pending)){
      releaseCard(dx<0);return
@@ -10912,6 +11078,63 @@ window.addEventListener('hashchange',()=>{
 })
 
 })
+
+// 在院内直接查找，不重排羊圈，也能点开已收起的羊。
+function bindYardSearch(){
+ const input=$('#yardSearch'),hits=$('#yardHits')
+ if(!input)return
+ const hide=()=>{hits.hidden=true;hits.replaceChildren()}
+ function render(){
+   const q=input.value.trim().toLowerCase()
+   hide()
+   if(!q)return
+   const entries=[]
+   for(const id of Object.keys(state.book).map(Number)){
+     if(!named(id,q))continue
+     const c=matchedCard(id,q)
+     entries.push({c,label:nickname(c),hint:visibleHere(id)?'在院里':'已收起',open:()=>inspect(c)})
+   }
+   guestList().forEach((v,i)=>{
+     if(!present(v))return
+     const c=decode(v.code),label=guestLabel(v)
+     if((catalog[c.id].name+' '+label).toLowerCase().includes(q))
+       entries.push({c,label,hint:'来客',open:()=>guestInfo(i)})
+   })
+   let count=0
+   function append(){
+     const page=entries.slice(count,count+12)
+     for(const {c,label,hint,open} of page){
+       const b=document.createElement('button')
+       b.className='plain'
+       b.innerHTML=art(c)+'<span></span><small></small>'
+       b.querySelector('span').textContent=(label?label+' · ':'')+catalog[c.id].name
+       b.querySelector('small').textContent=hint
+       b.onclick=()=>{hide();input.blur();open()}
+       hits.append(b)
+     }
+     count+=page.length
+     if(count<entries.length){
+       const more=document.createElement('button')
+       more.className='plain';more.textContent='再看一些 · 共 '+entries.length+' 只'
+       more.onclick=()=>{more.remove();append()};hits.append(more)
+     }
+   }
+   if(!entries.length){
+     const book=document.createElement('button')
+     book.className='plain';book.textContent='院里没找到，去图鉴搜 ›'
+     book.onclick=()=>{hide();input.blur();Object.assign(filter,{q,mode:'全部',group:-1,rank:-1});gallery()}
+     hits.append(book)
+   }else append()
+   hits.hidden=false;hits.scrollTop=0
+ }
+ input.oninput=input.onfocus=render
+ input.onkeydown=e=>{
+   if(e.key==='Escape')hide()
+   if(e.key==='Enter'&&!e.isComposing&&!hits.hidden)hits.querySelector('button')?.click()
+ }
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.findBar'))hide()})
+}
+bindYardSearch()
 </script>
 </body>
 </html>
