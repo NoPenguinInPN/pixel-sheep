@@ -3051,33 +3051,41 @@ const packs=[
  {name:'上班包',cover:101,hue:232,desc:'偏爱小镇和上班搭子',groups:[2,5]},
  {name:'山羊队包',cover:201,hue:151,featured:10,desc:'每包至少一只 SSR 或 UR 山羊'},
  {name:'开黑包',cover:memeTeam[0].id,hue:235,featured:11,desc:'偏爱开黑系列 · SR 以上优先出现'},
- {name:'街坊包',cover:231,hue:350,groups:[12,13,14,15,16,17],desc:'村口相遇 · 年货、代码和开黑搭子'},
- {name:'汽水包',cover:268,hue:183,groups:[18,19,20,21],desc:'偏爱小卖部、心动、运动艺术和理化生'},
- {name:'放映包',cover:304,hue:275,groups:[22,23,24,25],desc:'短剧 · 鬼畜 · 弹幕 · 表情包夜市'}
+ {name:'街坊包',varied:true,cover:231,hue:350,groups:[12,13,14,15,16,17],desc:'村口相遇 · 年货、代码和开黑搭子'},
+ {name:'汽水包',varied:true,cover:268,hue:183,groups:[18,19,20,21],desc:'偏爱小卖部、心动、运动艺术和理化生'},
+ {name:'放映包',varied:true,cover:304,hue:275,groups:[22,23,24,25],desc:'短剧 · 鬼畜 · 弹幕 · 表情包夜市'}
 ]
+// 先排好五个位置，再抽具体的羊。开黑队没有 UR，队员要从其余位置选。
+function packGrades(rolls,pack,lucky,dry,featured){
+ const grades=rolls.slice()
+ const floor=pack%10===0?3:pack===1||lucky?2:1
+ if(!grades.some(r=>r>=floor))grades[4]=floor
+ if(dry>=droughtLimit-1&&!grades.includes(4))grades[4]=4
+ if(featured===10&&!grades.some(r=>r>=3))grades[4]=3
+ if(featured===11&&!grades.some(r=>r===2||r===3)){
+   // 全包自然抽到 UR 时保留五张。其他情况只提升最后一个低阶位。
+   for(let i=4;i>=0;i--)if(grades[i]<2){grades[i]=2;break}
+ }
+ return grades
+}
 function openPack(state,theme=0){
  const pack=state.packs+1
  const lucky=state.luck>0
  if(lucky)state.luck--
  const cards=[]
- for(let i=0;i<5;i++){
-   let rank=weighted(rates)
-   if(i===4){
-     const floor=pack%10===0?3:pack===1||lucky?2:1
-     if(!cards.some(c=>catalog[c.id].rank>=floor))rank=Math.max(rank,floor)
-     if((state.dry||0)>=droughtLimit-1&&!cards.some(c=>catalog[c.id].rank===4))rank=4
-   }
-   const group=packs[theme]?.groups
-   const focus=group?pools[rank].filter(s=>group.includes(s.group)):[]
-   const featured=packs[theme]?.featured
+ const {groups,featured,varied}=packs[theme]||{}
+ const grades=packGrades(Array.from({length:5},()=>weighted(rates)),pack,lucky,state.dry,featured)
+ for(const rank of grades){
+   const focus=groups?pools[rank].filter(s=>groups.includes(s.group)):[]
    const needed=featured!==undefined&&!cards.some(c=>catalog[c.id].group===featured)
-   // 开黑系列没有 UR。旱期保底时，提前一张给队员留位。
-   const reserve=featured===11&&i===3&&state.dry>=droughtLimit-1
-   if(needed&&(i===4||reserve))rank=Math.max(featured===10?3:2,rank)
    const team=needed&&rank>=2?pools[rank].filter(s=>s.group===featured):[]
    const candidates=team.length?team:focus.length&&Math.random()<.8?focus:pools[rank]
    const unseen=state.seek?candidates.filter(x=>!state.book[x.id]):[]
-   const s=pick(unseen.length?unseen:candidates)
+   // 仅小主题池的 N 到 SR 优先选本包还没见到的羊。寻羊铃先选候选，跨包仍可收集花色。
+   const eligible=unseen.length?unseen:candidates
+   const different=varied&&rank<=2&&candidates===focus?
+     eligible.filter(s=>!cards.some(c=>c.id===s.id)):[]
+   const s=pick(different.length?different:eligible)
    if(unseen.length)state.seek=false
    cards.push(newCard(s))
  }
@@ -9287,7 +9295,7 @@ function acceptGift(){
 }
 function help(){
  modal('help','玩法与存档','<div class="scroll"><h3>第一包，直接撕！</h3>'+
- '<p>横撕年包，中途松手可以续撕。点卡翻背，慢拖看下一张卡边，左滑前进、右滑回看。左右都能换包、撕包。连开中点「结束连开」，会在当前包读完后停止。选「自动连开五包」会逐包拆开和翻牌，点暂停或碰一下牌就能接手。山羊队包每包至少一只 SSR 或 UR 山羊，开黑包优先匹配同阶队友。Tibo 羊固定携带专属 UR 特质 GOAT。点包名更换主题，牧场包偏向 N 阶草原与山间，年夜饭包偏向 R 阶饭桌与亲友，上班包偏向 N 阶小镇和 R 阶上班搭子。街坊包偏向村口、年货和开黑搭子，汽水包偏向小卖部、心动、运动艺术和理化生，放映包里有短剧、鬼畜、弹幕和表情包夜市。对应品阶有 80% 机会从主题系列抽取，其余从同阶全池抽。</p>'+
+ '<p>横撕年包，中途松手可以续撕。点卡翻背，慢拖看下一张卡边，左滑前进、右滑回看。左右都能换包、撕包。连开中点「结束连开」，会在当前包读完后停止。选「自动连开五包」会逐包拆开和翻牌，点暂停或碰一下牌就能接手。山羊队包每包至少一只 SSR 或 UR 山羊，开黑包优先匹配同阶队友。Tibo 羊固定携带专属 UR 特质 GOAT。点包名更换主题，牧场包偏向 N 阶草原与山间，年夜饭包偏向 R 阶饭桌与亲友，上班包偏向 N 阶小镇和 R 阶上班搭子。街坊包偏向村口、年货和开黑搭子，汽水包偏向小卖部、心动、运动艺术和理化生，放映包里有短剧、鬼畜、弹幕和表情包夜市。对应品阶有 80% 机会从主题系列抽取，其余从同阶全池抽。街坊、汽水、放映包抽到主题内的 N、R、SR 时，优先选这包还没出现的羊。</p>'+
  '<div class="note">五分钟补两包福包，最多存六包，自动优先用。首包与福包至少一只 SR 及以上，每第十包至少一只 SSR 及以上。其余每包至少一只 R 及以上。连续 19 包没有 UR 角色，第 20 包必出。普通包不限量。</div>'+
  '<h3>普通羊也有机会抽中 UR 特质</h3>'+
  '<p class="sub">每次先抽角色，再抽个性、外观和特质。基础角色概率 N 53.5%、R 30%、SR 12%、SSR 3.5%、UR 1%。新抽的羊至少带一个特质，SR 有 35% 机会带两个，SSR 和 UR 必有两个。N、R 羊也各有 1%、2% 的机会带 UR 特质。角色保底与特质分开计算。</p>'+
