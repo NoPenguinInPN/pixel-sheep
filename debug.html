@@ -48,11 +48,11 @@ iframe{width:100%;height:min(844px,calc(100svh - 110px));min-height:570px;displa
 @media(max-width:1100px){#cast{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:620px){#cast{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:940px){#art{grid-template-columns:1fr}#controls{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:720px){#play{grid-template-columns:1fr}#play section{grid-row:1}iframe{height:705px}#pick button{font-size:12px;padding:5px}#pick{gap:5px}#play{gap:10px}.wrap{padding:10px}header{padding:10px}h1{font-size:19px}.pane{padding:12px}#controls{grid-template-columns:repeat(2,1fr)}#trio{gap:3px}.stage span{font-size:11px;padding:2px 5px}#strips{gap:8px}#stageTools{margin-top:8px}.tabs button{font-size:13px;padding:6px}.row{gap:6px}}
+@media(max-width:720px){#play{grid-template-columns:1fr}#play section{grid-row:2}#pick button{font-size:12px;padding:5px}#pick{gap:5px}#play{gap:10px}.wrap{padding:10px}header{padding:10px}h1{font-size:19px}.pane{padding:12px}#controls{grid-template-columns:repeat(2,1fr)}#trio{gap:3px}.stage span{font-size:11px;padding:2px 5px}#strips{gap:8px}#stageTools{margin-top:8px}.tabs button{font-size:13px;padding:6px}.row{gap:6px}}
 #audition{margin:12px 0;padding:10px;border-radius:9px;background:#ffefcd}
 #scrub{flex:1}#audition summary{cursor:pointer}#audition .row{margin-top:10px}
 #frameText{font-size:13px}#audition button{font-size:13px;padding:6px 8px}
-@media(max-width:720px){#play{grid-template-columns:minmax(0,1fr)}#game{max-width:100%;height:min(740px,95svh)}#play section{min-width:0}#play select{max-width:100%}}
+@media(max-width:720px){#play{grid-template-columns:minmax(0,1fr)}#game{max-width:100%;height:clamp(520px,calc(100svh - 124px),740px);min-height:0}#play section{min-width:0}#play select{max-width:100%}}
 #comparisons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin:18px 0}
 #comparisons div{border-radius:10px;overflow:hidden;text-align:center;padding:10px;background:#302b48;color:white}
 #comparisons canvas{display:block;margin:auto;width:100%;max-width:308px}
@@ -3367,6 +3367,7 @@ function setup(){
  for(const s of [...pools[4],...goatTeam.filter(s=>s.id!==tiboId)]){
    makeButton(s.rank===4?'#urCast':'#goatCast',s.name,()=>{
      el('#game').contentWindow.screening?.(s.id)
+     showPreview()
    })
  }
  const preview={traits:'powers',soda:'freeze',mix:'mix',market:'market',overtime:'overtime',neighbors:'neighbors',photo:'photo'}[location.hash.slice(1)]
@@ -3480,11 +3481,19 @@ function tab(id){
  if(id==='play'&&!playing){el('#game').srcdoc=gamePage;playing=true}
  window.scrollTo(0,0)
 }
+function showPreview(){
+ if(!matchMedia('(max-width:720px)').matches)return
+ requestAnimationFrame(()=>{
+   const frame=el('#game'),box=frame.getBoundingClientRect()
+   if(box.top<0||box.bottom>innerHeight)frame.scrollIntoView({block:'center'})
+ })
+}
 function runTest(action){
  const app=el('#game').contentWindow
  if(!app?.debugScenario){el('#msg').textContent='游戏还在加载，请稍后再点。';return}
  if(action==='clear'&&!confirm('只清空调试台中的测试进度？'))return
  el('#msg').textContent=app.debugScenario(action,Number(el('#forced').value))
+ showPreview()
 }
 
 function setMode(next){
