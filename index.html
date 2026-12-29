@@ -475,6 +475,8 @@ footer button.plain{font-size:12px}
 
 .teamSheet{background:linear-gradient(150deg,#27223c,#444672);border-radius:15px;padding:12px;margin-bottom:18px;color:#fff2cf}
 .teamSheet+.teamSheet{background:linear-gradient(130deg,#174840,#347e68)}
+.teamSheet.nursery{background:linear-gradient(155deg,#563652,#8a4561)}
+@media(min-width:370px){.teamSheet.nursery .lineup{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .teamSheet .small{color:#432237;padding:5px 8px}
 .teamSheet h3{font-size:15px}
 .lineup{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 4px;margin-top:12px}
@@ -1149,6 +1151,28 @@ for(const [id,name] of Object.entries(readableNames)){
  const s=catalog[id]
  s.alias=s.name
  s.name=name
+}
+// 和普通幼羊共用体型。收藏编号只追加，个性由原来的四档 persona 决定。
+const nursery=series.push('宝宝羊')-1
+for(const [name,rank,baby,wool,hat,mood,keepsake,habits,quote,story] of [
+ ['宝宝羊',0,'soother','w','curl','shy','桃子奶嘴','要抱抱 认声音 爱贴脸 睡觉握拳','我松手了，你不许走。','它睡着了，还攥着一根手指。换成小熊的爪子试试？眼睛立刻睁开了一条缝。'],
+ ['掉袜子羊',0,'sock','soda','tuft','wink','半双袜子','踢被子 爱蹬腿 脚怕痒 光脚派','出门两只，回家一只。','家里攒了七只左脚袜。今天推车一收，另外七只从车篷里掉了下来。'],
+ ['吐泡泡羊',0,'bubble','tea','fluff','chew','一串泡泡','爱吹气 学鱼叫 自带伴奏 见水就笑','噗。刚学会的，再来一遍。','大人凑过来听它说第一个字。它很认真地给每个人吹了一个泡泡。'],
+ ['干饭宝宝羊',0,'spoon','honey','bangs','happy','胡萝卜勺','护碗 爱抢勺 喂你一口 吃饭点头','啊——这口是给你的。','一勺饭颤颤巍巍地送到爸爸嘴边。爸爸还没张嘴，它先替爸爸张了。'],
+ ['不困羊',0,'pillow','lilac','split','sleepy','星星枕','越哄越醒 沾枕就睡 要拍背 偷偷睁眼','我就闭一只眼，另一只陪你。','故事才讲到很久以前，讲故事的先睡着了。它伸出小蹄子，轻轻拍了拍那张脸。'],
+ ['抽纸羊',1,'paper','apricot','fluff','blank','小鲸鱼纸盒','静悄悄 爱拆封 一抽到底 递纸高手','怎么还有？','屋里突然安静了。等大人推开门，客厅已经下了今年的第一场雪。'],
+ ['摇铃羊',1,'rattle','jadeMist','wave','wink','双面拨浪鼓','卡着拍子 听歌摇头 爱鼓掌 一哄就笑','我一摇，全家都摇。','外婆教它晃拨浪鼓。它把鼓停下了，外婆的脑袋还在左右晃。'],
+ ['小熊抱抱羊',1,'bear','berry','tuft','shy','补丁小熊','认小熊 睡前贴贴 爱分被子 轻轻拍背','它怕黑。我倒是还好。','小熊洗完澡，在阳台晾了一下午。它搬来一只小板凳，陪了小熊一下午。'],
+ ['遥控器羊',1,'remote','denim','curl','stern','没电的遥控器','专挑真的 爱按键 会学大人 偷换频道','别拿那个假的，我昨天用过。','大人拿来两个一模一样的遥控器。它先递出去一个，看大家紧不紧张。'],
+ ['搭高高羊',1,'blocks','rice','bangs','happy','三块积木','喜欢推倒 一起搭 鼓掌捧场 重来一遍','我数到三你就倒。三！','积木每次倒下去，它都笑得坐不稳。后来大人故意把最后一块递给它。'],
+ ['躲猫猫羊',2,'peek','plumJam','split','wink','格子方巾','捂眼偷看 憋不住笑 先藏耳朵 爱说咦','咦？我回来啦！','它每次只消失一秒。可每次掀开方巾，爷爷都像是好久没见到它。'],
+ ['纸箱车羊',2,'car','soda','fluff','happy','快递箱小车','爱兜风 按喇叭 只坐纸箱 过弯举手','新车放那儿，我坐盒子。','新玩具的包装盒装得下它。爸爸给盒子画了四个轮子，推着它在家绕了十五圈。'],
+ ['再讲一遍羊',2,'book','grape','wave','blank','月亮绘本','会翻页 记得每句 指着星星 偷翻结尾','你漏了一句，小兔子还没回家。','妈妈偷偷把两页捏在一起。它翻回去，指了指还在半路上的小兔子。'],
+ ['抓周羊',3,'pick','y','tuft','happy','周岁红绸','挑了好久 两手都要 笑着扑来 认准了你','选好了。你抱我。','笔、算盘和小金锁摆成一圈。它爬过那一圈，紧紧抓住了镜头后面的手。'],
+ ['第一步羊',3,'step','tea','curl','panic','学步鞋','走两步 要牵手 扑进怀里 胆子渐大','你往后退干嘛呀。','刚学会走路那天，妈妈一边笑一边退。它停下来想了想，索性张开双臂等妈妈走过来。'],
+ ['小天使羊',4,'angel','w','fluff','sleepy','一对小翅膀','一觉到天亮 梦里会笑 轻轻呼吸 睡醒不哭','今晚换我哄你睡。','凌晨三点，它醒了一小会儿。看见床边的人睡得正香，又把自己的眼睛闭上了。']
+]){
+ catalog.push({id:catalog.length,group:nursery,name,rank,baby,wool,hat,mood,keepsake,habits:habits.split(' '),quote,story,face:'p',body:'lamb',prop:'-'})
 }
 const totalLooks=catalog.reduce((n,s)=>n+(s.rank<2?48:1),0)
 const tiboId=goatTeam[0].id
@@ -2144,6 +2168,204 @@ function drawBadge(b,s,m){
 }
 
 ;
+// 道具跟着蹄子或下巴走。头部的 0.88 缩放和 makeRig 的宝宝坐标一致。
+function babyProps(b,s,m,faceY){
+ const {g,rect:r,shape,stroke,group,spot,spark}=b
+ const up=m.beat||m.joy,dy=up?-15:m.wind?8:m.settle?-4:0
+ const chin=27+.88*(155+faceY)
+ const aqua='#67d4df',coral='#ff7765',butter='#ffe784',lilac='#ad95eb'
+ function tile(x,y,w,h,col,border=6,edge=plum){
+   spot(x-border,y-border,w+2*border,h+2*border,edge)
+   spot(x,y,w,h,col)
+ }
+ function dot(x,y,n,col,edge=plum){tile(x-n,y-n,n*2,n*2,col,5,edge)}
+ function paw(x,y){tile(x,y,22,18,'#965769',6);r(x+5,y,10,6,'#e9a589')}
+ function heart(x,y,col){
+   group(x,y,()=>shape([-15,-8,-6,-8,-6,-3,5,-3,5,-8,15,-8,15,5,9,5,9,11,3,11,3,16,-3,16,-3,11,-9,11,-9,5,-15,5],col,null))
+ }
+ function sheet(x,y,w,h,col){
+   shape([x,y,x+w,y,x+w,y+h-8,x+w-8,y+h-8,x+w-8,y+h,x+8,y+h,x+8,y+h-8,x,y+h-8],col,plum,6)
+   r(x+6,y+5,w-12,6,white)
+ }
+ switch(s.baby){
+ case 'soother':
+   group(175,chin,()=>{
+     shape([-50,23,50,23,50,39,39,39,39,54,24,54,24,65,-24,65,-24,54,-39,54,-39,39,-50,39],aqua,plum,6)
+     heart(0,42,white)
+     tile(-27,-5,54,24,pink)
+     dot(0,12,15,coral);dot(0,12,6,cream,'#d34457')
+     r(-20,-6,11,5,white)
+   })
+   break
+ case 'sock':
+   group(0,m.hind||dy,()=>{
+     shape([82,221,126,221,126,260,118,260,118,269,74,269,74,260,66,260,66,243,82,243],coral,plum,7)
+     r(84,229,40,8,cream);r(71,246,14,11,butter)
+   })
+   if(up){stroke([53,206,39,196],coral,6);r(27,220,18,6,coral)}
+   break
+ case 'bubble':
+   for(const [x,y,n] of [[187,chin+9,up?11:19],[240-dy*.5,170+dy,up?26:20],[267,132+dy,10]]){
+     group(x,y,()=>shape([-n,-n*.5,-n*.55,-n*.5,-n*.55,-n,n*.55,-n,n*.55,-n*.5,n,-n*.5,n,n*.55,n*.5,n*.55,n*.5,n,-n*.5,n,-n*.5,n*.55,-n,n*.55],'#9ae9f6de','#4671a1',4))
+     r(x-n*.6,y-n*.6,n*.75,6,white);r(x+2,y+n-6,n*.55,5,pink)
+   }
+   if(up)spark(274,68,.8,white)
+   break
+ case 'spoon':
+   group(253+dy*.5,222+dy,()=>{
+     stroke([-31,32,4,-7],plum,24);stroke([-31,32,4,-7],mint,12)
+     tile(-16,-27,44,31,coral);tile(-12,-38,34,19,white,4)
+     r(1,-41,8,8,gold);paw(-39,13)
+   })
+   tile(133,chin+4,9,7,white,3,ochre)
+   break
+ case 'pillow':
+   group(55,184+dy*.5,()=>{
+     shape([0,0,24,0,24,6,88,6,88,0,109,0,109,19,102,19,102,56,109,56,109,74,88,74,88,68,20,68,20,74,0,74,0,55,7,55,7,20,0,20],aqua,plum,7)
+     stroke([14,18,14,12,74,12],white,6)
+     spark(51,36,1.4,butter);paw(84,21)
+   })
+   break
+ case 'paper':{
+   const y=174+dy*2
+   shape([226,216,226,y+20,217,y+20,217,y,258,y,258,y+9,271,y+9,271,217],white,plum,6)
+   r(237,y+19,8,Math.max(0,205-y-19),'#acddec')
+   tile(157,205,114,56,aqua);r(190,205,74,6,blue)
+   r(180,224,8,9,plum);r(232,224,8,9,plum);r(201,237,18,6,blue)
+   stroke([268,233,283,233,283,216],plum,12);paw(139,216)
+   break
+ }
+ case 'rattle':
+   group(250,188+dy,()=>{
+     r(-9,17,18,66,plum);r(-4,23,8,54,ochre)
+     const swing=up?15:m.wind?-22:10
+     stroke([-40,swing,-19,0,20,0,41,-swing],plum,5)
+     for(const v of [-1,1])dot(v*41,-v*swing,7,gold)
+     dot(0,0,26,red);dot(0,0,16,butter,wine);spark(0,0,.7,white);paw(-25,40)
+   })
+   break
+ case 'bear':
+   group(106,205+dy*.55,()=>{
+     for(const x of [-30,30])dot(x,-26,12,ochre)
+     tile(-25,24,50,31,ochre);tile(-37,-27,74,57,'#e8984d')
+     for(const x of [-18,12])r(x,-10,8,10,plum)
+     spot(-13,3,26,19,butter);r(-6,4,12,8,plum)
+     heart(0,36,red);paw(-49,17);paw(29,17)
+   })
+   break
+ case 'remote':
+   group(223+dy*.3,159+dy,()=>{
+     tile(0,0,60,100,'#38406a')
+     r(8,9,14,12,coral);r(36,9,14,12,white)
+     dot(30,45,15,aqua,navy);dot(30,45,5,white,blue)
+     for(const y of [70,84])for(const x of [9,25,41])r(x,y,9,7,cream)
+     paw(-16,55)
+     if(up)for(const i of [0,1])stroke([18-i*9,-13-i*11,42+i*9,-13-i*11],gold,5)
+   })
+   break
+ case 'blocks':
+   for(const [x,y,c] of [[162,226,coral],[211,226,aqua],[up?251:186,up?185:181,butter]]){
+     sheet(x,y,41,39,c);r(x+14,y+15,13,13,white)
+   }
+   paw(138,206+dy)
+   break
+ case 'peek':{
+   const y=m.wind?128:up?223:178
+   sheet(100,y,147,39+(up?0:20),aqua)
+   for(let x=110;x<244;x+=31)r(x,y+6,11,up?28:46,'#96f3f1')
+   r(101,y+23,144,8,white)
+   paw(88,y-5);paw(229,y-5)
+   break
+ }
+ case 'car':
+   group(0,dy*.33,()=>{
+     shape([49,188,209,188,209,201,277,201,277,254,57,254,57,225,36,225,36,190],ochre,plum,7)
+     r(53,193,150,11,butter);r(209,205,63,44,'#ffb954')
+     r(235,206,13,43,butter);heart(145,217,red)
+     for(const x of [92,223]){dot(x,253,19,navy);dot(x,253,7,white,blue)}
+     paw(104,179);paw(180,179)
+   })
+   break
+ case 'book':
+   group(168,217+dy*.4,()=>{
+     for(const side of [-1,1]){
+       g.save();g.scale(side,1)
+       shape([0,-19,20,-19,20,-26,75,-26,75,36,18,36,18,43,0,43],blue,plum,7)
+       r(9,-15,57,6,cream);g.restore()
+     }
+     dot(-40,10,14,butter,navy);spot(-39,-6,25,23,blue)
+     spark(38,9,1.15,butter);paw(-89,-1);paw(67,-1)
+     if(up){spark(62,-67,.9,butter);spark(90,-51,.52,cream)}
+   })
+   break
+ case 'pick':
+   group(162,211+dy*.55,()=>{
+     shape([-57,-19,-31,-19,-31,-10,31,-10,31,-19,57,-19,57,27,35,27,35,20,-35,20,-35,27,-57,27],red,plum,7)
+     dot(0,10,22,gold,wine);heart(0,9,coral)
+     paw(-79,3+dy);paw(58,3+dy)
+   })
+   break
+ case 'step':
+   for(const x of [92,189]){
+     const jump=(up||m.front?x===189:x===92)
+     group(x+(jump?11:0),235+(jump?-21:4),()=>{
+       shape([-10,-12,19,-12,19,-5,32,-5,32,1,39,1,39,18,-10,18],coral,plum,6)
+       r(-8,10,45,7,cream);r(6,-9,8,14,white)
+       if(jump)stroke([-21,3,-32,-8],gold,6)
+     })
+   }
+   break
+ case 'angel':
+   for(const side of [-1,1]){
+     g.save();g.translate(side<0?13:295,up?128:154);g.scale(-side,1)
+     shape([0,0,12,0,12,8,24,8,24,15,34,15,34,22,56,22,56,30,72,30,72,39,80,39,80,54,70,54,70,62,42,62,42,56,25,56,25,49,15,49,15,41,9,41,9,32,4,32,4,20,0,20],white,plum,7)
+     stroke([21,28,30,28,30,36,42,36,42,43,62,43],'#ffbe99',6)
+     g.restore()
+   }
+   group(160,35+dy*.5,()=>{
+     stroke([-44,6,-55,6,-55,-6,-35,-6,-35,-12,35,-12,35,-6,55,-6,55,6,44,6,44,12,-44,12,-44,6],ochre,11)
+     stroke([-45,6,-55,6,-55,-6,-35,-6,-35,-12,35,-12,35,-6,55,-6,55,6,45,6,45,12,-45,12,-45,6],butter,6)
+   })
+   spark(162,214,1.06,gold)
+ }
+}
+
+// 两套房间背景共用窗框和地毯。按场景缓存，避免每种花色新建画布。
+function nurseryScene(s){
+ const night=['angel','pillow','book'].includes(s.baby)
+ const key=night?'nursery-night':'nursery-day'
+ if(landscapes.has(key))return landscapes.get(key)
+ const cv=surface(192,150),{r,e,box,star}=pen(cv)
+ const wall=night?'#48426b':'#ffd8a9',trim=night?'#85678a':'#e4a176'
+ r(0,0,192,150,wall)
+ for(let x=0;x<192;x+=12)r(x,0,4,104,night?'#534673':'#ffe0ba')
+ r(0,98,192,52,night?'#795577':'#d28259')
+ r(0,99,192,5,trim)
+ for(let i=0;i<4;i++)r(0,110+12*i,192,1,night?'#563c69':'#af654d')
+ box(7,21,73,66,trim,trim);r(11,25,65,58,night?'#252459':'#8cd9ed')
+ if(night){
+   e(30,44,10,10,'#ffe989');e(34,40,9,9,'#252459')
+   for(let j=0;j<9;j++)star(13+(j*23)%61,29+(j*19)%34,'#fff6cb',j%2)
+   for(let x=12;x<74;x+=9)r(x,64+x%8,8,19-x%8,'#191b44')
+ }else{
+   e(29,45,10,10,'#ffea8c')
+   for(const x of [19,31,47,59])e(x,69-x%9,12,6,cream)
+ }
+ r(41,25,4,58,trim);r(4,82,80,6,trim)
+ for(let i=0;i<5;i++){
+   const x=96+i*21,y=16+(i%2?10:0)
+   r(x,0,1,y,trim);star(x,y,i%2?pink:gold,4)
+ }
+ e(99,121,79,16,night?'#a3758c':'#ffe6b5')
+ e(99,120,73,12,night?'#956987':'#faba8a')
+ for(const [x,y,c] of [[151,91,'#ec7660'],[169,91,'#72bdb7'],[159,74,'#ffc554']]){
+   box(x,y,15,15,c,trim);r(x+3,y+2,9,3,cream)
+ }
+ landscapes.set(key,cv)
+ return cv
+}
+
+;
 // 小羊的部件画稿。每个层有自己的调色槽、遮挡顺序和局部原点。
 // 画幅 308 × 294，造型的大台阶 8–12，细节使用半格；描边沿手工阶梯走。
 const defaultStyle={ink:'#410d2d',weight:94,corner:'round',ears:0,eyes:0,depth:0}
@@ -2156,7 +2378,7 @@ const framePlan={
   8:{head:5,ear:5,wind:true}, 9:{head:-7,ear:-9,beat:true}, 10:{head:-2,ear:3,settle:true}
 }
 const actionFrames=[0,0,8,8,9,9,10,0,0,2,0,0]
-function hasTrick(s){return !!s.badge||s.group===10||['tile','laptop','ingot','star','fish','cup','camera','lantern','packet','phone','luck','orbit','cloud'].includes(s.prop)||['dragon','lion'].includes(s.hat)||['rest','graze'].includes(bodyOf(s))}
+function hasTrick(s){return !!s.baby||!!s.badge||s.group===10||['tile','laptop','ingot','star','fish','cup','camera','lantern','packet','phone','luck','orbit','cloud'].includes(s.prop)||['dragon','lion'].includes(s.hat)||['rest','graze'].includes(bodyOf(s))}
 function brush(canvas){
  const g=canvas.getContext('2d')
  function path(pts){
@@ -2198,7 +2420,7 @@ function makeRig(s,pose=0,options={}){
  const plainFur=['curl','fluff','bangs','tuft','perm','long'].includes(hat)
  const fringe=options.fringe||(plainFur||['wave','split'].includes(hat)?hat:'round')
  const hide=options.hide||[]
- const kind=options.kind||bodyOf(s)
+ const kind=s.baby?'lamb':options.kind||bodyOf(s)
  const decoration=options.horns??(hat==='horn'||hat==='visor'?'ram':hat==='short'?'short':hat==='moon'?'ivory':'none')
  const clothing=options.coat||(prop==='scarf'?'scarf':hat==='god'?'robe':prop==='cape'?'cape':'plain')
  // 给高帽留出动作余量。头、耳和帽檐沿同一个锚点移动。
@@ -2232,7 +2454,8 @@ function makeRig(s,pose=0,options={}){
    const m=Math.floor(look/4)%4
    g.save()
    // 夜市两只的背心和西瓜会挡住腹侧花纹，移到同一侧的后背。
-   if(s.badge==='buyer'||s.badge==='melon')g.translate(-33,-63)
+   if(s.baby)g.translate(36,-126)
+   else if(s.badge==='buyer'||s.badge==='melon')g.translate(-33,-63)
    else if(look>=16)g.translate(40,0)
    if(m===1){spot(66,251,35,22,'#a7654b');spot(53,242,28,25,'#a7654b')}
    if(m===2)stroke([76,260,76,251,57,251,57,265,63,265,63,271,86,271,86,249],s.wool==='k'?shine:'#b97856',5)
@@ -2273,7 +2496,7 @@ function makeRig(s,pose=0,options={}){
      stroke([51,215,57,215,57,207,65,207,65,200,73,200],'#ffcbba',6)
      if(look>=16){
        g.save()
-       if(s.badge==='melon')g.translate(184,-17)
+       if(s.badge==='melon'||['bear','pillow','sock'].includes(s.baby))g.translate(184,-17)
        rect(55,242,6,14,'#db8338')
        spot(45,251,25,25,plum);spot(50,256,15,15,look<32?red:blue);rect(52,257,5,5,white)
        g.restore()
@@ -2487,23 +2710,29 @@ function makeRig(s,pose=0,options={}){
    g.restore()
    if(slot==='prop')propAccent(b,prop,motion)
  }
+ if(s.baby){
+   g.save();g.translate(16,27);g.scale(.88,.88)
+ }
  if(motion.back){
    anchored(0,0,()=>{
      cell('feet',feet)
      seatedBack(b,s,[fur,shade2,shine],decoration,clothing,look,hide)
    })
+   if(s.baby)g.restore()
    return c
  }
  anchored(0,0,()=>{
    cell('feet',feet)
-   cell('body',body);cell('mark',marking)
+   cell('body',body);if(!s.baby)cell('mark',marking)
    cell('coat',coat)
    if(s.id>=242&&s.id<266&&!hide.includes('coat'))shoulder(b,s,motion)
    g.save()
    g.translate(hat==='god'?-20:0,faceY)
    if(!hide.includes('body')&&decoration==='ram')rect(46,143,51,40,fur)
    cell('ears',ears);cell('face',faceShape)
-   cell('hair',hair);cell('ears',nearEar);cell('eyes',expression)
+   cell('hair',hair)
+   if(s.baby)cell('mark',marking)
+   cell('ears',nearEar);cell('eyes',expression)
    cell('horns',hornPair);cell('hat',headwear)
    if(s.pin&&!hide.includes('hat'))drawClip(b,s,motion)
    if(s.mood==='dizzy')cell('feet',()=>{
@@ -2520,6 +2749,10 @@ function makeRig(s,pose=0,options={}){
      companion(b,238,233-faceY,true,motion)
    }
  })
+ if(s.baby){
+   g.restore()
+   cell('prop',()=>babyProps(b,s,motion,faceY))
+ }
  return c
 }
 const poseCache=new Map()
@@ -2543,7 +2776,7 @@ function withoutBall(s,pose){
 
 // 球衣独立上色。头身、脚步、眨眼和脸颊均由卷卷羊的骨架绘制。
 const teamKits={
- RESET:['#117e72','#9affdb','open'], AIR:['#ef4053','#fff7df','open'],
+ RESET:['#117e72','#9affdb','open'], AIR:['#df2741','#fff7df','stern'],
  CHASE:['#ffbe35','#672470','happy'], SPLASH:['#3062c7','#ffda4b','sleepy'],
  DRIBBLE:['#8edafc','#21427d','calm'], FLIGHT:['#fff9e7','#b22433','wink'],
  RACING:['#304369','#63efdc','stern'], SNOOKER:['#35283f','#fff3dd','calm'],
@@ -2600,10 +2833,17 @@ function drawGoat(s,pose=0,free=false){
        spark(24,-9,.67,'#ffae24')
       })
     }else if(key==='AIR'){
-      group(6,kick?126:141,()=>{
-        shape([0,0,12,0,12,8,24,8,24,15,34,15,34,22,56,22,56,30,72,30,72,39,80,39,80,54,70,54,70,62,42,62,42,56,25,56,25,49,15,49,15,41,9,41,9,32,4,32,4,20,0,20],'#fffdf2',plum,7)
-        stroke([21,28,30,28,30,36,42,36,42,43,62,43],'#ffbe99',6)
+      // 三片错开的飞羽从背后收至肩线，蓄力、腾空时独立抬升。
+      group(9,kick?78:motion.wind?113:99,()=>{
+        shape([0,0,14,0,14,15,25,15,25,29,38,29,38,43,51,43,51,57,65,57,65,73,83,73,83,85,97,85,97,111,84,111,84,119,53,119,53,112,31,112,31,105,16,105,16,93,29,93,29,86,15,86,15,73,7,73,7,59,24,59,24,50,12,50,12,37,5,37,5,22,0,22],shirt,plum,8)
+        stroke([11,24,11,35,19,35,19,47,31,47,31,59,44,59,44,72,58,72,58,83,72,83],trim,7)
+        stroke([20,68,32,68,32,79,45,79,45,89,60,89,60,98,81,98],plum,7)
+        stroke([36,101,51,101,51,108,71,108],gold,6)
       })
+      if(!motion.blink&&!motion.joy){
+        stroke([123,119+faceY,139,119+faceY,139,124+faceY,152,124+faceY],plum,7)
+        stroke([198,124+faceY,212,124+faceY,212,119+faceY,228,119+faceY],plum,7)
+      }
     }
 
     group(0,faceY,()=>{
@@ -2651,11 +2891,12 @@ function drawGoat(s,pose=0,free=false){
       r(128,186,12,19,'#972547')
       stroke([54,139,95,248],'#75364b',13);stroke([54,139,95,248],gold,6)
     }
-    if(!free&&['DRIBBLE','FLIGHT','DAWN','SNOOKER','CLAY'].includes(key)){
+    if(!free&&['DRIBBLE','FLIGHT','DAWN','AIR','SNOOKER','CLAY'].includes(key)){
       group(255+(kick?8:0),244+(motion.front||0),()=>{
-        const c=key==='DAWN'?'#ff9044':key==='SNOOKER'?plum:key==='CLAY'?'#cce956':white
+        const basketball=key==='DAWN'||key==='AIR'
+        const c=basketball?'#ff9044':key==='SNOOKER'?plum:key==='CLAY'?'#cce956':white
         shape([-27,-13,-20,-13,-20,-21,-12,-21,-12,-27,12,-27,12,-21,20,-21,20,-13,27,-13,27,13,20,13,20,21,12,21,12,27,-12,27,-12,21,-20,21,-20,13,-27,13],c,plum,6)
-        if(key==='DAWN'){
+        if(basketball){
           r(-3,-26,6,52,plum);r(-26,-3,52,6,plum)
           for(const x of [-17,12])r(x,-17,5,34,plum)
         }else if(key==='SNOOKER')spot(-15,-17,15,12,white)
@@ -2988,8 +3229,8 @@ const rates=[53.5,30,12,3.5,1]
 const traitRates=[[0,80,16,3,1],[0,57,33,8,2],[0,22,52,21,5],[0,0,35,51,14],[0,0,0,48,52]]
 const base=[128,1088,3888,18888,1888888]
 const droughtLimit=20
-// 数百只羊排到旧上限以下时，重进游戏也要能读回最下方的站位。
-const maxSpotY=8192
+// 使用逻辑坐标。草地只画可见分段，存档保留远处的手动站位。
+const maxSpotY=65536
 function goodSpot(p){
  return Array.isArray(p)&&p.length===2&&p.every(Number.isInteger)&&p[0]>=22&&p[0]<=298&&p[1]>=85&&p[1]<=maxSpotY
 }
@@ -3076,7 +3317,8 @@ const packs=[
  {name:'开黑包',cover:memeTeam[0].id,hue:235,featured:11,desc:'偏爱开黑系列 · SR 以上优先出现'},
  {name:'街坊包',varied:true,cover:231,hue:350,groups:[12,13,14,15,16,17],desc:'村口相遇 · 年货、代码和开黑搭子'},
  {name:'汽水包',varied:true,cover:268,hue:183,groups:[18,19,20,21],desc:'偏爱小卖部、心动、运动艺术和理化生'},
- {name:'放映包',varied:true,cover:304,hue:275,groups:[22,23,24,25],desc:'短剧 · 鬼畜 · 弹幕 · 表情包夜市'}
+ {name:'放映包',varied:true,cover:304,hue:275,groups:[22,23,24,25],desc:'短剧 · 鬼畜 · 弹幕 · 表情包夜市'},
+ {name:'宝宝包',cover:322,hue:338,groups:[nursery],varied:true,guaranteed:true,desc:'每包至少一只宝宝羊 · 一起长大'}
 ]
 // 先排好五个位置，再抽具体的羊。开黑队没有 UR，队员要从其余位置选。
 function packGrades(rolls,pack,lucky,dry,featured){
@@ -3096,13 +3338,14 @@ function openPack(state,theme=0){
  const lucky=state.luck>0
  if(lucky)state.luck--
  const cards=[]
- const {groups,featured,varied}=packs[theme]||{}
+ const {groups,featured,varied,guaranteed}=packs[theme]||{}
  const grades=packGrades(Array.from({length:5},()=>weighted(rates)),pack,lucky,state.dry,featured)
  for(const rank of grades){
    const focus=groups?pools[rank].filter(s=>groups.includes(s.group)):[]
    const needed=featured!==undefined&&!cards.some(c=>catalog[c.id].group===featured)
    const team=needed&&rank>=2?pools[rank].filter(s=>s.group===featured):[]
-   const candidates=team.length?team:focus.length&&Math.random()<.8?focus:pools[rank]
+   const missing=guaranteed&&cards.length===4&&!cards.some(c=>groups.includes(catalog[c.id].group))
+   const candidates=team.length?team:focus.length&&(missing||Math.random()<.8)?focus:pools[rank]
    const unseen=state.seek?candidates.filter(x=>!state.book[x.id]):[]
    // 仅小主题池的 N 到 SR 优先选本包还没见到的羊。寻羊铃先选候选，跨包仍可收集花色。
    const eligible=unseen.length?unseen:candidates
@@ -3135,6 +3378,7 @@ function encode(card){
    const t=card.traits[i]
    num=num*40+(t?t.rank*8+t.idx:0)
  }
+ if(num>=36**6)throw Error('请升级串门码版本')
  return 'MIE-'+num.toString(36).padStart(6,'0').toUpperCase()+'-'+((num*17+11)%97).toString().padStart(2,'0')
 }
 function decode(code){
@@ -3315,8 +3559,10 @@ function envelopeBack(card=catalog[0]){
 function previewArt(c,cls=''){
  return '<img class="pixel '+cls+'" data-preview="'+[c.id,c.look||0,c.persona??''].join('/')+'" draggable="false" alt="" aria-hidden="true">'
 }
-let previews=null
+let previews=null,moreCards=null
 function clearPreviews(){
+ moreCards?.disconnect()
+ moreCards=null
  previews?.disconnect()
  previews=null
 }
@@ -3584,7 +3830,15 @@ function drawField(t){
  updateEdge()
  ctx.save();ctx.translate(0,-yardOffset)
  ctx.drawImage(landscape,0,0,320,238,0,0,320,238)
- if(yardMax)ctx.drawImage(grassPath(yardMax),0,238)
+ if(yardMax){
+   // 不按整个羊圈的长度分配画布。每帧只画视口内的一到两段。
+   const path=grassPath(Math.min(1024,yardMax))
+   const start=Math.max(0,Math.floor((yardOffset-238)/path.height)*path.height)
+   for(let y=start;y<Math.min(yardMax,yardOffset+26);y+=path.height){
+     const h=Math.min(path.height,yardMax-y)
+     ctx.drawImage(path,0,0,320,h,0,238+y,320,h)
+   }
+ }
  ctx.drawImage(landscape,0,238,320,26,0,238+yardMax,320,26)
  for(let i=0;i<10;i++){
    let x=Math.round((t/70+37*i)%330)-5,y=4+(i*3)%25;r(x,y,3,1,'#ffffff90')
@@ -3706,14 +3960,33 @@ const spotsFor=()=>garden().liked?garden().album:garden().spots
 const tableZone=(x,y)=>seats===4&&Math.abs(x-160)<71&&y>91&&y<206
 function meadow(ids,visits){
  const points=yardFilter?{}:spotsFor(),anchors=[],pending=[]
+ // 纵向每 96 格一段。候选点只和本段及相邻两段比较，最远有效距离是 90。
+ const rows=[]
+ function place(a){
+   const row=Math.floor(a.y/96)
+   ;(rows[row]??=[]).push(a)
+   anchors.push(a)
+ }
+ function gap(x,y,scale,limit){
+   const row=Math.floor(y/96)
+   for(let j=row-1;j<=row+1;j++){
+     if(!rows[j])continue
+     for(const other of rows[j]){
+       const dy=(other.y-y)*scale
+       if(Math.abs(dy)>limit||Math.abs(other.x-x)>limit)continue
+       limit=Math.min(limit,Math.hypot(other.x-x,dy))
+     }
+   }
+   return limit
+ }
  const playing=seats===4
  const target=ids.filter(id=>!playing||id!==tileId)
  let floor=228
  // 长羊圈多留几条弧形走道，不使用行列编号作为站位。
  for(const id of target){
    const p=points[id]
-   if(!goodSpot(p)||tableZone(...p)||anchors.some(a=>Math.hypot(a.x-p[0],(a.y-p[1])*1.12)<18)){pending.push(id);continue}
-   anchors.push({id,x:p[0],y:p[1]})
+   if(!goodSpot(p)||tableZone(...p)||gap(p[0],p[1],1.12,18)<18){pending.push(id);continue}
+   place({id,x:p[0],y:p[1]})
    floor=Math.max(floor,p[1])
  }
  // 临时来客共用空地搜索，不写入自家羊的坐标或图鉴。
@@ -3733,12 +4006,7 @@ function meadow(ids,visits){
      for(let k=0;k<128;k++){
        let x=23+Math.floor(rand()*275),y=Math.floor(floor-rand()*(floor===maxSpotY?floor-85:Math.min(floor-85,184)))
        if(tableZone(x,y)||Math.abs(x-160)<24&&y>floor-9)continue
-       let space=90
-       for(const other of anchors){
-         const dy=(other.y-y)*1.13
-         if(Math.abs(dy)>space)continue
-         space=Math.min(space,Math.hypot(other.x-x,dy))
-       }
+       const space=gap(x,y,1.13,90)
        if(space<(id<0?56:40))continue
        const score=Math.min(space,65)+rand()*16-(anchors.length<5?Math.abs(x-160)*.12+Math.abs(y-158)*.09:0)
        if(score>best){best=score;choice={id,x,y}}
@@ -3747,7 +4015,7 @@ function meadow(ids,visits){
      floor=Math.min(maxSpotY,floor+40)
    }
    if(!choice)choice={id,x:88,y:floor}
-   anchors.push(choice)
+   place(choice)
    if(id>=0)points[id]=[choice.x,choice.y]
  }
  guestRows=anchors.filter(a=>a.id<0).map(({id,x,y},i)=>{
@@ -4077,6 +4345,18 @@ function meetNeighbors(actors,t,dragged=null){
    }
  }
 }
+// 宝宝手帐记下已经带回家的那一只。未见过的故事不提前揭底。
+function nurseryBook(){
+ const children=catalog.filter(s=>s.baby)
+ const home=children.filter(s=>countOf(s.id))
+ const notes=home.map(s=>{
+   const c=residentCard(state.book[s.id])
+   return btn('member',art(c)+'<b>'+s.name+'</b><small>'+personality(c)+'</small>','plain owned','data-n="'+s.id+'"')
+ }).join('')
+ return '<section class="teamSheet nursery"><div class="spread"><h3>宝宝手帐　'+home.length+' / '+children.length+'</h3>'+
+   btn('teamPack','拆宝宝包','small','data-n="'+nursery+'"')+'</div>'+
+   (notes?'<div class="lineup">'+notes+'</div>'+btn('babyPhoto','拍张成长照','teamPhoto'):'<p class="sub">第一只宝宝羊回家后，这里会记下它的小习惯。</p>')+'</section>'
+}
 function collectionSheets(){
  return '<details class="seriesBook"><summary>新邻居 · '+(series.length-12)+' 个系列</summary>'+series.slice(12).map((label,i)=>{
    const team=catalog.filter(s=>s.group===i+12)
@@ -4084,7 +4364,7 @@ function collectionSheets(){
  }).join('')+'</details>'
 }
 function openSeries(group){
- const index=packs.findIndex(p=>p.featured===group)
+ const index=packs.findIndex(p=>p.featured===group||p.guaranteed&&p.groups.includes(group))
  if(index<0)return
  theme=index;tear=direction=0
  packImage=packet(theme);artCache.delete('packet');artCache.delete('pack')
@@ -4116,7 +4396,7 @@ function memoryBook(scroll=0,query=''){
    '<div class="memoryCast">'+(m.key==='allstars'?[]:m.ids).map((id,j)=>concealed(catalog[id])?'<span class="unknownSeat">?</span>':item(id,art(id,countOf(id)>=(m.ids.slice(0,j+1).filter(v=>v===id).length)?'':'shadow'))).join('')+'</div>'+
    '<p class="sub">'+(done?m.line:task)+'</p></div>'
  }).join('')
- modal('memories','收集册',searchControl('memorySearch','搜羊名、昵称或系列')+'<div class="scroll"><div id="memoryHits" class="grid" hidden></div><div id="pages">'+teamSheet(goatTeam,'GOAT 山羊队',10)+teamSheet(memeTeam,'今晚开黑',11)+collectionSheets()+'<h3>相遇小剧场　'+moments.filter(complete).length+' / '+moments.length+'</h3>'+rows+'</div></div>',btn('book','图鉴')+btn('close','回羊圈','primary'))
+ modal('memories','收集册',searchControl('memorySearch','搜羊名、昵称或系列')+'<div class="scroll"><div id="memoryHits" class="grid" hidden></div><div id="pages">'+teamSheet(goatTeam,'GOAT 山羊队',10)+teamSheet(memeTeam,'今晚开黑',11)+nurseryBook()+collectionSheets()+'<h3>相遇小剧场　'+moments.filter(complete).length+' / '+moments.length+'</h3>'+rows+'</div></div>',btn('book','图鉴')+btn('close','回羊圈','primary'))
  const input=$('#memorySearch')
  if(input){
    input.value=query
@@ -4440,6 +4720,7 @@ const landscapes=new Map()
 function scenery(c){
  const s=catalog[c.id],scene=[0,1,0,2,1,0,2,1,3,2,3,1,3,1,2,3,3,0,1,0,2,3,2,3,1][s.group]??0
  if(s.group===10)return arena(s)
+ if(s.baby)return nurseryScene(s)
  if(s.rank===4)return legendScene(s)
  if(landscapes.has(scene))return landscapes.get(scene)
  const cv=surface(192,150),{ctx,r,e,line,box,star}=pen(cv)
@@ -4613,6 +4894,15 @@ function characterShow(s,canvas){
    g.clearRect(0,0,192,150)
    if(t>=1)return
    g.globalAlpha=Math.min(1,(1-t)*6)
+   if(s.baby==='angel'){
+     // 窗外最后一扇亮着的窗熄灭，数完星星就睡着。
+     for(let j=0;j<5;j++){
+       if(t<.11*j||t>.63+.09*j)continue
+       star(30+j*32,40-16*Math.sin(Math.PI*j/4)+t*9,cream,j%2?2:3)
+     }
+     if(t<.72)r(25,67,6,7,gold)
+     return
+   }
    if(s.id===tiboId){
      battery(layer,Math.max(.02,Math.min(1,(t-.18)*2.4)))
      if(t>.55){
@@ -4883,6 +5173,7 @@ function collectorCard(c,info='',visitor=false){
  '<article class="face verso'+(s.story?' storyBack':'')+'" aria-hidden="true" inert><div class="crest">浣 石　·　小 羊 手 帐</div><div class="medal">'+art(c)+'</div><h2>'+s.name+'</h2><small>'+serial(c)+'</small>'+
  (s.story?'<p class="storyLine">'+s.story+'</p>':'')+
  '<div class="record">'+detail('系列',series[s.group])+(s.title?detail('队员',s.title+(s.number?' · '+s.number:'')):
+ s.baby?detail('小习惯',personality(c))+detail('宝贝',s.keepsake)+detail('羊毛',outfit(c)[0]):
  detail('体型',studioChoices.kind[1][bodyOf(s)])+
  detail('羊毛',outfit(c)[0])+detail('装饰',outfit(c).slice(1).join(' · ')))+
  (visitor?'':detail('基础身价',money(base[rank]))+detail('合计身价',money(valueOfSheep(c))))+'</div><div class="from">'+(visitor?'邻居来串门':origin)+'</div></article>'+
@@ -5063,6 +5354,28 @@ function srHop(panel,id){
    {transform:'translateY(1%) scale(1.03,.97)',offset:.81},{transform:'none'}
  ],{duration:570,easing:'ease-in-out'})
  playFlourish(panel,'hopArt',660,({star,e,o,r,line,box},p)=>{
+   const baby=catalog[id]?.baby
+   if(baby==='car'){
+     const x=15+149*p
+     box(x-13,117,27,12,ochre);r(x-6,112,11,6,cream)
+     for(const i of [-8,8])o(x+i,131,4,4,navy)
+     r(x-33,120,12,2,cream);return
+   }
+   if(baby==='peek'){
+     const y=121-15*Math.sin(Math.PI*p)
+     for(const x of [21,165]){
+       box(x-12,y,25,16,mint)
+       r(x-2,y,5,16,white);r(x-12,y+6,25,4,white)
+       if(p>.4)star(x,y-10,cream,3)
+     }
+     return
+   }
+   if(baby==='book'){
+     const x=30+130*p,y=121-14*Math.sin(Math.PI*p)
+     o(x,y,8,8,gold);e(x+4,y-3,6,6,navy)
+     for(let j=1;j<4;j++)star(x-12*j,y+3*j,cream,2)
+     return
+   }
    if(id===309){
      const t=phase01(p,.03,.77),x=19+77*t*t,y=42+66*t-23*Math.sin(t*Math.PI)
      if(t<1){
@@ -5136,6 +5449,32 @@ function srHop(panel,id){
 // 线索画在 192 × 150 的前景层。中间留给角色，停顿放在动作落点。
 function storyCue(b,id,p){
  const {r,o,e,line,star,box}=b
+ const baby=catalog[id]?.baby
+ if(baby==='step'){
+   for(let j=0;j<6;j++){
+     if(j>p*7)break
+     const x=27+26*j,y=121+(j%2?5:-5)-j
+     o(x,y,5,7,p*7-j<1?white:gold,ochre)
+     for(const a of [-3,3])r(x+a-1,y-12,4,5,cream)
+   }
+   return true
+ }
+ if(baby==='pick'){
+   const f=Math.sin(Math.PI*p)*12
+   // 笔、算盘和小金锁分别退向两侧，给伸向镜头的一对蹄子让路。
+   line(33-f,106,47-f,80,cream,5);line(32-f,108,30-f,115,ink,4)
+   box(147+f,86,27,18,wood)
+   for(let j=0;j<3;j++)for(let k=0;k<2;k++)r(151+f+j*8,89+k*8,4,5,gold)
+   o(96,110+f,7,8,ochre);box(85,110+f,23,11,gold)
+   if(p>.4)for(const side of [-1,1])o(96+side*(48-24*p),148-22*p,9,8,cocoa)
+   return true
+ }
+ if(baby==='angel'){
+   const x=31+15*p,y=47-23*p
+   o(x,y,13,13,gold,ochre);e(x+5,y-4,11,11,navy)
+   for(let j=0;j<7;j++)star(26+23*j,119+10*Math.sin(p*6+j),j%2?white:gold,j%3?2:3)
+   return true
+ }
  const sky='#91dffc',leaf='#35ad75',apricot='#ff9259'
  const u=phase01(p,.08,.78),fall=u*u,arc=Math.sin(Math.PI*u)
  const beat=Math.sin(p*12)
@@ -5722,6 +6061,9 @@ const entryHints=[
 ]
 const teamHints={SPLASH:'月亮也在等这记远投',FLIGHT:'七号还在空中',RACING:'星光掠过弯道',SNOOKER:'台面只剩一颗黑球',CLAY:'鞋底带着红土',CHASE:'留神身后的脚步',DRIBBLE:'左脚踩出朵梅花',MID:'中路，安静一下'}
 function entryHint(s,f){
+ if(s.baby==='angel')return f<.5?'凌晨三点':'今夜，谁在哄谁？'
+ if(s.baby==='step')return f<.5?'松开手啦':'一步，两步……'
+ if(s.baby==='pick')return f<.5?'笔，算盘，还是金锁？':'它爬出了圈外'
  if(s.mark==='RESET')return f<.62?'04:59:59':'↻   00:00:00'
  if(s.mark==='DAWN')return f<.52?'03:59':'04:00'
  if(s.mark==='AIR')return f<.34?'篮筐上有片羽毛':'23 号，准备起飞'
@@ -6184,7 +6526,7 @@ function modal(view,title,html,buttons='',wide=false){
  show(view,'<div class="modal '+(wide?'wide':'')+'"><div class="modalBar"><h2>'+title+'</h2>'+btn('close',art('cross'),'square','aria-label="关闭"')+'</div>'+html+(buttons?'<div class="actions">'+buttons+'</div>':'')+'</div>')
 }
 function tag(r,text=''){return '<span class="tag" style="--t:'+colors[r]+'">'+ranks[r]+(text?' '+text:'')+'</span>'}
-function personality(c){return personalities[catalog[c.id].mood][c.persona]}
+function personality(c){const s=catalog[c.id];return (s.habits||personalities[s.mood])[c.persona]}
 function hero(c,info='',visitor=false){
  const replay=!visitor&&(catalog[c.id].rank>=2||c.traits.some(t=>t.rank>=3))
  const button=replay?btn('encore',catalog[c.id].rank>=2?'重播登场':'重播特质','small'):''
@@ -6449,6 +6791,37 @@ const concealed=s=>s.rank>=3&&!state.book[s.id]
 const visibleEntry=s=>s.rank!==4||!!state.book[s.id]
 const visibleCount=()=>catalog.filter(visibleEntry).length
 const filter={q:'',group:-1,mode:'全部',rank:-1}
+// 大图鉴先构建一屏附近的条目，滚动接近底部再续上。筛选始终搜索完整卡池。
+function fillGallery(matches,restore){
+ const grid=$('#collection'),view=grid.closest('.scroll')
+ const batch=matches.length>512?96:matches.length
+ const render=s=>thumb(matchedCard(s.id,filter.q),'entry',s.id,!state.book[s.id])
+ let shown=0
+ clearPreviews()
+ grid.replaceChildren()
+ if(!matches.length){grid.innerHTML='<div class="empty">这里还没有羊</div>';return}
+ function append(){
+   const cards=matches.slice(shown,shown+batch)
+   shown+=cards.length
+   grid.insertAdjacentHTML('beforeend',cards.map(render).join(''))
+ }
+ do{append()}while(shown<matches.length&&(view.scrollHeight<=restore+view.clientHeight||!window.IntersectionObserver))
+ paintPreviews(grid)
+ view.scrollTop=restore
+ if(shown===matches.length)return
+ moreCards=new IntersectionObserver((entries,observer)=>{
+   if(observer!==moreCards||!entries.some(e=>e.isIntersecting))return
+   observer.disconnect()
+   const first=grid.childElementCount
+   append()
+   for(let i=first;i<grid.childElementCount;i++){
+     const img=grid.children[i].querySelector('[data-preview]')
+     if(img)previews.observe(img)
+   }
+   if(shown<matches.length)observer.observe(grid.lastElementChild)
+ },{root:view,rootMargin:'640px 0px'})
+ moreCards.observe(grid.lastElementChild)
+}
 function gallery(scroll=0){
  modal('book','小羊图鉴 · '+Object.keys(state.book).length+' / '+visibleCount(),
  '<div class="row"><input id="query" placeholder="搜羊名、昵称或特质" aria-label="搜索图鉴"><select id="group" aria-label="选择系列"><option value="-1">全部系列</option>'+series.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')+'</select></div>'+
@@ -6458,24 +6831,26 @@ function gallery(scroll=0){
  $('#query').value=filter.q;$('#group').value=filter.group;$('#rank').value=filter.rank
  function update(){
    filter.q=$('#query').value;filter.group=Number($('#group').value);filter.rank=Number($('#rank').value)
+   const q=filter.q.trim().toLowerCase()
+   const favorites=new Set(state.hearts)
    const matches=catalog.filter(s=>{
      if(!visibleEntry(s))return false
-     const info=state.book[s.id],fav=state.hearts.includes(s.id)
+     const info=state.book[s.id],fav=favorites.has(s.id)
      if(filter.mode==='已收'&&!info||filter.mode==='未收'&&info||filter.mode==='喜欢'&&!fav)return false
      if(filter.group!==-1&&s.group!==filter.group||filter.rank!==-1&&s.rank!==filter.rank)return false
-     if(concealed(s))return series[s.group].includes(filter.q.trim())
+     if(!q)return true
+     if(concealed(s))return series[s.group].toLowerCase().includes(q)
      const keywords=info?[info.top,...Object.values(info.looks)].map(c=>personality(c)+c.traits.map(t=>traits[t.rank][t.idx]).join('')).join(''):''
-     return (s.name+aliasTerms(s.id)+s.quote+keywords+(s.title||'')+(s.mark||'')+(s.number||'')+series[s.group]).toLowerCase().includes(filter.q.trim().toLowerCase())
+     return (s.name+aliasTerms(s.id)+s.quote+keywords+(s.title||'')+(s.mark||'')+(s.number||'')+series[s.group]+(s.keepsake||'')).toLowerCase().includes(q)
    })
-   $('#collection').innerHTML=matches.map(s=>thumb(matchedCard(s.id,filter.q),'entry',s.id,!state.book[s.id])).join('')||'<div class="empty">这里还没有羊</div>'
-   $('.scroll').scrollTop=0
-   paintPreviews($('#collection'))
+   fillGallery(matches,scroll)
+   scroll=0
  }
  for(const tab of document.querySelectorAll('[data-do=filter]')){
    tab.setAttribute('aria-pressed',tab.dataset.mode===filter.mode)
  }
  $('#query').oninput=update;$('#group').onchange=update;$('#rank').onchange=update
- update();$('.scroll').scrollTop=scroll
+ update()
 }
 function inspect(c,back=close){
  const s=catalog[c.id],info=state.book[s.id]
@@ -6486,7 +6861,7 @@ function inspect(c,back=close){
      modal('detail',series[s.group],'<div class="note">'+tag(s.rank)+'　？？？</div><p>第一次见面时，才会揭晓它的名字。</p>',btn('back','返回')+btn('one','开一包','primary'))
      return
    }
-   modal('detail',series[s.group],'<div class="scroll"><div class="note">'+tag(s.rank)+'　'+s.name+'　·　尚未收集</div><p>'+s.quote+'</p><p class="sub">'+(s.group===10?'山羊队包里有机会遇到它。':s.group===11?'来开黑包里找它吧。':'拆开年包，接它回家。')+'好友的访客只来做客。</p>'+wardrobe(c,info)+'</div>',btn('back','返回')+([10,11].includes(s.group)?btn('teamPack',s.group===10?'拆山羊队包':'拆开黑包','primary','data-n="'+s.group+'"'):btn('one','开一包','primary')))
+   modal('detail',series[s.group],'<div class="scroll"><div class="note">'+tag(s.rank)+'　'+s.name+'　·　尚未收集</div><p>'+s.quote+'</p><p class="sub">'+(s.group===10?'山羊队包里有机会遇到它。':s.group===11?'来开黑包里找它吧。':s.baby?'宝宝包里可以遇见它。':'拆开年包，接它回家。')+'好友的访客只来做客。</p>'+wardrobe(c,info)+'</div>',btn('back','返回')+([10,11,nursery].includes(s.group)?btn('teamPack',s.baby?'拆宝宝包':s.group===10?'拆山羊队包':'拆开黑包','primary','data-n="'+s.group+'"'):btn('one','开一包','primary')))
    return
  }
  const looks=Object.values(info.looks)
@@ -10043,11 +10418,13 @@ const readSaved=()=>{
  }catch{return []}
 }
 function actors(){
+ const inYard=new Set(residents.map(a=>a.id))
+ const tileSeats=new Set(residents.filter(a=>a.id===tileId).map(a=>a.i>=4?0:a.i))
  const own=Object.keys(state.book).map(Number).flatMap(id=>{
    const card=residentCard(state.book[id])
    const copies=id===tileId&&countOf(id)>=4?4:1
    return Array.from({length:copies},(_,j)=>({key:'m'+id+'.'+j,card,
-     inView:residents.some(a=>a.id===id&&(copies===1||a.i===j||a.i>=4&&!j))}))
+     inView:copies===1?inYard.has(id):tileSeats.has(j)}))
  })
  return own.concat(guestList().filter(present).map((v,i)=>({
    key:'v'+i,card:decode(v.code),visit:v,inView:guestRows.some(a=>a.v===v)
@@ -10138,9 +10515,9 @@ async function render(target,list,style,width,watch,animate=false){
  if(!g.getImageData(4,4,1,1).data[3])throw Error('画布超过设备上限')
  return plan
 }
-function groupCamera(back=close){
+function groupCamera(back=close,seriesId=null){
  const all=actors()
- let list=all.filter(a=>a.inView)
+ let list=all.filter(a=>seriesId===null?a.inView:!a.visit&&catalog[a.card.id].group===seriesId)
  if(!all.length){openDinner(null,back);return}
  if(!list.length)list=all.slice(0,1)
  let unique=false,effect=0
@@ -10570,12 +10947,13 @@ const photoShape=({id,look=0,persona=0})=>({id,look,persona})
 function photoCode(cards,style,effect=0){
  const scene=photoScenes.indexOf(style)
  if(scene<0||!cards.length||cards.length>maxGuests)throw Error('请选 1 到 30 只羊')
- // 三位 base64 数字编码一个 18 位造型，不依赖卡池总数和排序。
+ // 旧照片逐字节保持原样。只有超出 18 位时整张照片才升级为四位一席。
+ const wide=cards.some(c=>(c.id*48+(c.look||0))*4+(c.persona||0)>=2**18)
  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
- return 'photo1-'+(effect?'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnop'[6*(effect-1)+scene]:scene)+cards.map(c=>{
+ return 'photo1-'+(wide?'~':'')+(effect?'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnop'[6*(effect-1)+scene]:scene)+cards.map(c=>{
    const n=(c.id*48+(c.look||0))*4+(c.persona||0)
-   if(n>=262144)throw Error('请升级合照版本')
-   return alphabet[n>>12]+alphabet[n>>6&63]+alphabet[n&63]
+   if(n>=2**24)throw Error('请升级合照版本')
+   return (wide?alphabet[n>>18]:'')+alphabet[n>>12&63]+alphabet[n>>6&63]+alphabet[n&63]
  }).join('')
 }
 function readPhoto(token){
@@ -10584,12 +10962,17 @@ function readPhoto(token){
    const d=createDinner({decode,cleanNote}).read(token)
    return {style:'饭桌',cards:(d.seats||[d.guest]).map(s=>photoShape(decode(s[1])))}
  }
- if(!/^photo1-[0-5A-Za-p](?:[\w-]{3}){1,30}$/.test(token))throw Error('合照没读全，请重新扫码')
+ const wide=token.startsWith('photo1-~')
+ if(wide)token='photo1-'+token.slice(8)
+ const pattern=wide?/^photo1-[0-5A-Za-p](?:[\w-]{4}){1,30}$/:/^photo1-[0-5A-Za-p](?:[\w-]{3}){1,30}$/
+ if(!pattern.test(token))throw Error('合照没读全，请重新扫码')
  const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
  const cards=[]
- for(let i=8;i<token.length;i+=3){
-   const n=chars.indexOf(token[i])*4096+chars.indexOf(token[i+1])*64+chars.indexOf(token[i+2])
-   const id=Math.floor(n/192),look=n>>2&0xFFFF
+ const width=wide?4:3
+ for(let i=8;i<token.length;i+=width){
+   let n=0
+   for(let j=0;j<width;j++)n=n*64+chars.indexOf(token[i+j])
+   const id=Math.floor(n/192),look=n>>2
    if(!catalog[id]||catalog[id].rank>=2&&look%48)throw Error('暂时无法显示这个造型')
    cards.push({id,look:look%48,persona:n%4})
  }
@@ -10813,6 +11196,10 @@ const actions={
  auto:(_,el)=>{if($('.flip .collect').classList.contains('turned'))turnCard();auto=!auto;el.textContent=auto?'暂停':state.chain?'自动连开':'自动翻';scheduleNext()},
  teamPhoto:group=>groupPortrait(group),captain:(_,el)=>groupPortrait(Number(el.dataset.group),Number(el.dataset.n)),
  browseSeries:id=>{Object.assign(filter,{q:'',group:id,mode:'全部',rank:-1});gallery()},
+ babyPhoto:()=>{
+   const y=$('.scroll').scrollTop,q=$('#memorySearch').value
+   groupCamera(()=>memoryBook(y,q),nursery)
+ },
  teamPack:openSeries,member:id=>{const y=$('.scroll').scrollTop,q=$('#memorySearch')?.value||'';inspect(matchedCard(id,q),()=>memoryBook(y,q))},
  memories:()=>memoryBook(),replay,help,close,book:()=>gallery(),wallet,visit:()=>visit(),last:()=>recap(),
  audio:()=>{state.sound=!state.sound;save()
