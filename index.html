@@ -848,7 +848,7 @@ footer button.plain{font-size:12px}
 
 /* 单色动作符号用整数格路径，跟随文字颜色，不依赖设备字体。 */
 :root{
- --arrow:path("M2 0H5V2H7V4H9V8H7V10H5V12H2V10H4V8H6V4H4V2H2Z");
+ --arrow:path("M2 0H5V1H6V2H7V3H8V4H9V5H10V6H9V7H8V8H7V9H6V10H5V11H2V10H3V9H4V8H5V7H6V6H7V5H6V4H5V3H4V2H3V1H2Z");
  --heart:path("M1 2H2V1H5V2H7V1H10V2H11V3H12V6H11V7H10V8H9V9H8V10H7V11H5V10H4V9H3V8H2V7H1V6H0V3H1Z");
  --check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath fill='%23411a32' d='M1 5h2v2h2V5h2V3h2V1h2v4H9v2H7v2H5v2H3V9H1z'/%3E%3C/svg%3E")
 }
@@ -922,11 +922,13 @@ footer button.plain{font-size:12px}
 .photoFoot{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
 .photoFoot:empty{display:none}
 .photoFoot .plain{font-size:14px;min-height:36px}
+/* 下面多一行「换位」时，照片让出它的高度，不用滑就能看到。 */
+@media(min-height:641px) and (max-width:800px){.photoBody:has(.photoFoot:not(:empty)) .groupFilm{height:clamp(170px,calc(100svh - 446px),560px)}}
 #screen .modal:has(.groupFilm){animation:none;gap:9px;width:min(100%,520px)}
 #screen .modal:has(.groupFilm) .actions button{flex:1;min-width:0;font-size:clamp(13px,4vw,16px);white-space:nowrap;padding:10px 4px}
 @media(max-height:640px){
  .groupFilm{height:calc(100svh - 386px)}
- .photoBody:has(.photoFoot:not(:empty)) .groupFilm{height:calc(100svh - 416px)}
+ .photoBody:has(.photoFoot:not(:empty)) .groupFilm{height:calc(100svh - 446px)}
 }
 @media(max-width:350px){.deskPanel button{padding-inline:0}.deskPanel button{font-size:13px}.deskPanel.scene small{font-size:10px}.photoLine{font-size:13px}}
 @media(min-width:801px){
@@ -7666,7 +7668,7 @@ function gallery(scroll=0,back=close){
  modal('book','小羊图鉴 · '+Object.keys(state.book).length+' / '+visibleCount(),
  '<div class="row"><input id="query" placeholder="搜羊名、昵称或特质" aria-label="搜索图鉴"><select id="group" aria-label="选择系列"><option value="-1">全部系列</option>'+series.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')+'</select></div>'+
  '<div class="row"><div class="chips">'+['全部','已收','未收','喜欢'].map(x=>btn('filter',x,'secondary','data-mode="'+x+'"',filter.mode===x?'selected':'')).join('')+'</div><select id="rank" aria-label="选择稀有度"><option value="-1">全阶</option>'+ranks.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select></div>'+
- '<div class="scroll"><div class="spread"><b>花色手册</b>'+ (back===close?btn('memories','收集册','secondary','','small'):'')+'</div><p class="sub looksTotal">造型 '+Object.values(state.book).reduce((n,x)=>n+Object.keys(x.looks).length,0)+'/'+money(totalLooks-catalog.length+visibleCount())+' · N、R 各 48 种花色</p>'+(visibleCount()<catalog.length?'<p class="sub">未遇见的 UR 羊暂不计入图鉴总数。</p>':'')+'<div id="collection" class="grid"></div></div>' ,'',back,true)
+ '<div class="scroll"><div class="spread"><b>花色手册</b>'+ (back===close?btn('memories','收集册','secondary','','small'):'')+'</div><p class="sub looksTotal">造型 '+Object.values(state.book).reduce((n,x)=>n+Object.keys(x.looks).length,0)+'/'+money(totalLooks-catalog.length+visibleCount())+' · N、R 各 48 种花色</p><div id="collection" class="grid"></div></div>' ,'',back,true)
  $('#collection').closest('.modal').classList.add('albumPage')
  $('#query').value=filter.q;$('#group').value=filter.group;$('#rank').value=filter.rank
  function update(){
@@ -10563,7 +10565,7 @@ function help(scroll=0){
  btn('audio',art(state.sound?'audio':'mute')+(state.sound?'音效开':'音效关'),'secondary','id="audio" aria-pressed="'+state.sound+'"','small')+
  '<dl>'+steps.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>'+
  '<section class="keepSave"><h3>存档</h3><p class="sub">'+(volatile?'现在存不住进度，请马上导出。':'进度只存在这个浏览器里。换手机、清缓存之前，先导出一份。')+'</p><div class="actions">'+btn('export','导出存档')+btn('import','导入存档')+'</div></section>'+
- '<details class="odds"><summary>抽卡概率</summary><p>N 53.5%　R 30%　SR 12%　SSR 3.5%　UR 1%</p><p class="sub">特质和品级分开抽，普通羊也可能带 UR 特质。羊币只是记个热闹，不能买也不能换钱。</p></details></div>')
+ '<details class="odds"><summary>抽卡概率</summary><p>N 53.5%　R 30%　SR 12%　SSR 3.5%　UR 1%</p><p class="sub">特质和品级分开抽，普通羊也可能带 UR 特质。羊币只是记个热闹，不能买也不能换钱。</p><p class="sub">未遇见的 UR 羊暂不计入图鉴总数。</p></details></div>')
  $('.scroll').scrollTop=scroll
 }
 $('#import').onchange=async e=>{
