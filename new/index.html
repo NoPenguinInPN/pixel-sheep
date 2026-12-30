@@ -57,6 +57,7 @@ footer{font-size:12px;color:#946749;letter-spacing:.6px;margin:18px 4px 0}
 #screen{outline:none;max-width:100%;max-height:100%;min-height:0;display:flex;align-items:center;justify-content:center;width:100%;height:100%}
 .modal{display:flex;flex-direction:column;width:min(100%,520px);max-height:98%;padding:20px;gap:15px;animation:rise .19s ease-out}
 .modal.wide{width:min(100%,880px)}
+.modal.still{animation:none}
 @keyframes rise{from{opacity:0;transform:translateY(15px) scale(.96)}}
 .modalBar{gap:10px}
 .modalBar h2{font-size:22px;flex:1;letter-spacing:.6px}
@@ -4800,7 +4801,7 @@ function setYard(persist=true){
  const old=JSON.stringify(state.pasture)
  residents=planGames(show,visits,performance.now())
  yardActors=residents.concat(guestRows)
- meadowEnd=Math.max(0,...yardActors.map(a=>a.scene&&!bench.length?0:a.homeY-228),...circles.map(c=>c.y-150))
+ meadowEnd=Math.max(0,...yardActors.map(a=>a.scene?0:a.homeY-228),...circles.map(c=>c.y-150))
  limitYard()
  $('#yardTitle').textContent=ids.length?(garden().liked?'喜欢的羊':'我的羊圈'):'我的羊圈'
  const out=ids.filter(visibleHere).length
@@ -4989,7 +4990,7 @@ function drawField(t,advance=true){
    let x=Math.round(((reduced?0:t/70)+37*i)%330)-5,y=4+(i*3)%25;r(x,y,3,1,'#ffffff90')
  }
  function draw(a){
-   if(moving?.a!==a&&(a.homeY<yardOffset-25||a.homeY>yardOffset+332))return
+   if(moving?.a!==a&&!a.exit&&(a.homeY<yardOffset-25||a.homeY>yardOffset+332))return
    let phase=reduced?1:t/1000+a.phase
    // 松手只重绘落点。旁边的羊等下一次动画帧再迈步。
    if(t<coastUntil)a.stepAt=t
@@ -5052,13 +5053,19 @@ function drawField(t,advance=true){
  if(spotlight&&(t>spotlight.until||!yardActors.includes(spotlight.a)))spotlight=null
  const found=spotlight?.a
  stepGames(t)
- const sorted=yardActors.filter(a=>!a.scene&&a!==moving?.a&&a!==found&&a.homeY>=yardOffset-25&&a.homeY<=yardOffset+yardView+48).sort((a,b)=>a.y-b.y)
- const split=sorted.findIndex(a=>a.y>=140)
- const boundary=split<0?sorted.length:split
- for(let i=0;i<boundary;i++)draw(sorted[i])
- if(!circles.length&&residents.some(a=>a.custom))drawTable(t)
- else drawCircles(t)
- for(let i=boundary;i<sorted.length;i++)draw(sorted[i])
+ const sorted=yardActors.filter(a=>!a.scene&&a!==moving?.a&&a!==found&&(a.exit||a.homeY>=yardOffset-25&&a.homeY<=yardOffset+yardView+48)).sort((a,b)=>a.y-b.y)
+ // 每处场面按自己的位置插进前后顺序，不再整层压在羊群上面。
+ const stages=circles.slice().sort((a,b)=>a.y-b.y)
+ const outfit=!circles.length&&residents.some(a=>a.custom)
+ let at=0,table=outfit
+ for(const a of sorted){
+   while(stages[at]?.y<=a.y)drawCircle(stages[at++],t)
+   if(table&&a.y>=140){drawTable(t);table=false}
+   draw(a)
+ }
+ while(at<stages.length)drawCircle(stages[at++],t)
+ if(table)drawTable(t)
+ drawSpeech()
  if(!residents.length&&!guestRows.length)ctxLabel(yardFilter?'没有符合条件的小羊，点「管理」换个条件':!Object.keys(state.book).length?'拆开第一包，接小羊回家吧':'点「管理」，选几只小羊来玩',160,145)
  if(arrivals.length){ctx.save();ctx.translate(0,meadowEnd);openGate(t);ctx.restore()}
  walkIn(t)
@@ -5319,6 +5326,7 @@ function updateEdge(){
 function dropSheep(cancel){
  const {a,active,origin}=moving
  moving=null
+ if(active&&!cancel&&!a.v&&dropIntoSeat(a,performance.now())){sound('step');drawField(performance.now(),false);return}
  if(active&&!cancel&&!tableZone(a.x,a.y)){
    if(a.scene||a.v||isPlayer(a.id)||a.paused||a.returned){
      releaseSeat(a);drawField(performance.now(),false);return
@@ -5373,15 +5381,15 @@ function dropSheep(cancel){
      else comboTimer=setTimeout(check,1250)
    }else meetNeighbors(yardActors,now,a)
    sound('step');drawField(now,false);return
- }else if(!cancel)toast('牌桌边要留出座位')
+ }else if(!cancel)toast('这里正热闹，放旁边一点吧')
  ;[a.x,a.y]=origin
  drawField(performance.now(),false)
 }
 function wander(a,t){
  if(a.i<4||a.paused||moving?.a===a)return false
  if(a.exit){
-   const p=(t-a.exit.start)/1150
-   if(!reduced&&p<1){[a.x,a.y]=slide(a.exit.from,[a.homeX,a.homeY],p);return true}
+   const p=(t-a.exit.start)/a.exit.time,x=a.x
+   if(!reduced&&p<1){[a.x,a.y]=slide(a.exit.from,[a.homeX,a.homeY],p);if(a.x!==x)a.flip=a.x<x;return true}
    a.exit=null;a.x=a.homeX;a.y=a.homeY
  }
  if(reduced||!garden().roam||t<a.showAt){a.x=a.homeX;a.y=a.homeY;return false}
@@ -5730,8 +5738,7 @@ function memoryBook(scroll=0,query='',back=close,k=1){
    btn('leaf','','plain','data-n="1" aria-label="下一页"')+'</div>'
  const eggs=k===eggLeaf?'<h3>相遇小剧场　'+moments.filter(complete).length+' / '+moments.length+'</h3><p class="eggBonus">全部触发'+(state.prizes?.includes('egg-all')?'已得':'得')+'羊币 '+money(prizes.at(-1).coins)+'</p>'+rows:''
  modal('memories','收集册',searchControl('memorySearch','搜羊名、昵称或系列')+nav+'<div class="scroll"><div id="memoryHits" class="grid" hidden></div><div id="pages">'+
-   (k===eggLeaf?eggs:packLeaf(k))+'</div></div>',(back===close?btn('book','图鉴'):'')+
-   (k===eggLeaf?btn('leafJump','主题包','secondary','data-n="1"'):btn('leafJump','彩蛋','secondary','data-n="'+eggLeaf+'"')),back)
+   (k===eggLeaf?eggs:packLeaf(k))+'</div></div>',k===eggLeaf?btn('leafJump','回主题包','secondary','data-n="1"'):btn('leafJump','看彩蛋','secondary','data-n="'+eggLeaf+'"'),back)
  $('#leaf').onchange=e=>memoryBook(0,'',back,+e.target.value)
  const input=$('#memorySearch')
  if(input){
@@ -6172,10 +6179,10 @@ function tableAsk(table,now){
 // 场面只借用院里现有的羊。仅用临时座号区分同种的几只，拖离后回到主页再入座。
 const games=[newTable('mahjong'),newTable('cards')]
 const isPlayer=id=>id===deckId||id===tileId
-let circles=[],released=new Map(),speech=null,stageFree=0
+let circles=[],released=new Map(),speech=null,stageFree=0,lastFilter=null
 const seatKey=a=>a.v||a.id+':'+(a.copy||0)
 const visibleCircle=c=>c.y+88>yardOffset&&c.y-102<yardOffset+yardView
-const inCircle=(x,y)=>circles.some(c=>Math.abs(x-c.x)<c.width&&Math.abs(y-c.y)<(c.height||76))
+const inCircle=(x,y)=>circles.some(c=>Math.abs(x-c.x)<c.width&&y>c.y-(c.up||76)&&y<c.y+(c.down||76))
 const sitter=(id,card,v,copy=0)=>({id,card,v,copy,i:4+copy,phase:id*13.64+copy*5,lift:0})
 function tableCopies(id,n,unique){
  const own=countOf(id)
@@ -6195,7 +6202,7 @@ function station(c,x,y,width,now){
  c.start=start
 }
 function planGames(show,visits,now){
- const prev=new Map(yardActors.map(a=>[seatKey(a),[a.x,a.y,!!a.scene]]))
+ const prev=new Map(yardActors.map(a=>[seatKey(a),[a.x,a.y,!!a.scene,a.flip]]))
  circles=[];stageFree=0;speech=null
  const visitors=visits.map(v=>{const card=decode(v.code);return sitter(card.id,card,v)})
  const take=new Set(),extras=[]
@@ -6242,8 +6249,13 @@ function planGames(show,visits,now){
  bindActs(list,prev)
  if(!reduced)for(const a of list.concat(guestRows)){
    const from=prev.get(seatKey(a))
-   if(from?.[2]&&!a.scene&&!a.paused)a.exit={from,start:now}
+   if(!from||a.scene||a.paused||lastFilter!==yardFilter&&!from[2])continue
+   // 离席、让位都走过去，散步的羊从脚下接着走。换了筛选条件是重新排队，直接站好。
+   ;[a.x,a.y]=from;a.flip=from[3];a.stepAt=now
+   const far=Math.hypot(a.x-a.homeX,a.y-a.homeY)
+   if(from[2]||far>40)a.exit={from:[a.x,a.y],start:now,time:strollTime(from,[a.homeX,a.homeY])}
  }
+ lastFilter=yardFilter
  const mahjong=games[0],m=moments[0]
  if(mahjong.phase==='real'&&!complete(m)&&mahjong.cast.some(a=>a.v)){
    ;(state.discoveries??=[]).push(m.key)
@@ -6456,136 +6468,224 @@ function drawGame(c,t,p=null){
  }
  for(let i=1;i<group.length;i++)drawOne(group[i],i)
 }
-function drawCircles(t){
- for(const c of circles){
-   if(!visibleCircle(c)&&c.phase!=='fetch'&&c.phase!=='leave')continue
-   const p=showcase&&liveAct(showcase.m)===c?(reduced?.48:Math.min(1,(t-showcase.start)/5100)):null
-   if(c.ids)drawAct(c,t,p)
-   else drawGame(c,t,p)
- }
+function drawCircle(c,t){
+ const coming=c.fresh||t<c.start+(c.walk||0)
+ if(!visibleCircle(c)&&c.phase!=='fetch'&&c.phase!=='leave'&&!(c.ids&&coming))return
+ const p=showcase&&liveAct(showcase.m)===c?(reduced?.48:Math.min(1,(t-showcase.start)/5100)):null
+ if(c.ids)drawAct(c,t,p)
+ else drawGame(c,t,p)
+}
+function drawSpeech(){
  if(speech&&!showcase&&!spotlight&&!arrivals.length)ctxLabel(speech.text,clampYard(speech.x,40,280),speech.y)
 }
 
 ;
-// 选角按羊种去重，同种中来客优先。位置只在本轮有效，不写入布置。
+// 场面一旦开演就留在原地，添羊、筛选、挪羊都不重新选角。座位记的是 seatKey，不写入布置。
 const teamIds='五排 掉线 补位 蹲草丛 忘关麦 带路 等我回来 再来一把 鼠鼠 猛攻 跑刀 见好就撤 背包只剩一格'.split(' ').map(n=>sheepId(n+'羊'))
 const foods=catalog.filter(s=>/香菜|大白菜|大葱|蘑菇|腊肠|大蒜|花生|年糕|饺子|炸酥肉|荷包蛋|小笼包/.test(s.name)).map(s=>s.id)
 const potId=sheepId('火锅羊'),danceId=sheepId('广场舞羊'),herbId=sheepId('香菜羊')
 let acts=[],bench=[],fourth=null,nextAct=0
+// 一圈羊连影子占这么大，外面的羊照常走动。
+const actZone={width:66,up:44,down:56}
+const seated=c=>c.cast.filter(Boolean)
 function planActs(show,visitors,now){
- const ids=new Set([...show.filter(id=>!released.has(id+':0')),...visitors.filter(a=>!released.has(a.v)).map(a=>a.id)])
- const ready=set=>set.filter(id=>ids.has(id))
- const squad=ready(teamIds),dish=ready(foods).sort((a,b)=>(b===herbId)-(a===herbId))
- const choices=[]
- if(squad.length>=5)choices.push({kind:'team',ids:squad.slice(0,5)})
- if(moments[1].ids.every(id=>ids.has(id)))choices.push({kind:'lion',ids:moments[1].ids})
- if(ids.has(potId)&&dish.length>=2)choices.push({kind:'pot',ids:[potId,...dish.slice(0,2)]})
- if(ids.has(danceId))choices.push({kind:'dance',ids:[danceId]})
- const tables=circles.length
- acts=choices.splice(0,3-tables);bench=choices;nextAct=now+49000
- fourth=squad.length===4?squad[0]:null
- for(const [i,c] of acts.entries()){
-   const row=tables?1+Math.floor(i/2):acts.length===3&&i?1:0
-   const single=acts.length===1||!tables&&acts.length===3&&!i
-   const right=!tables&&acts.length===3?i===2:i===1
-   const x=single?160:right?237:83
-   const y=tables?283:acts.length===3?106+row*101:146
-   station(c,x,y,single?131:78,now)
-   c.height=acts.length===3?51:66
+ // 来客排在前面，同种的羊先让来客上场。
+ const pool=new Map()
+ for(const a of visitors)if(!released.has(a.v))pool.set(a.v,a.id)
+ for(const id of show)if(!released.has(id+':0'))pool.set(id+':0',id)
+ const used=new Set()
+ const pick=ids=>{
+   const keys=[]
+   for(const id of ids){
+     const key=[...pool.keys()].find(k=>pool.get(k)===id&&!used.has(k)&&!keys.includes(k))
+     if(!key)return null
+     keys.push(key)
+   }
+   return keys
  }
+ const cast=(kind,keys)=>{
+   if(!keys)return null
+   keys.forEach(k=>used.add(k))
+   return {kind,seats:keys,ids:keys.map(k=>pool.get(k)),fresh:true}
+ }
+ // 走了一两只就空着位子等人，剩不到三只才散。
+ acts=acts.filter(c=>{
+   const left=c.seats.map(k=>pool.has(k)&&!used.has(k)?k:null),n=left.filter(Boolean).length
+   if(n<(c.kind==='team'?3:left.length))return false
+   c.seats=left
+   left.forEach(k=>k&&used.add(k))
+   return true
+ })
+ const has=kind=>acts.some(c=>c.kind===kind)
+ const squad=()=>{
+   const ids=[...new Set(teamIds.filter(id=>pick([id])))]
+   return ids.length>=5?cast('team',pick(ids.slice(0,5))):null
+ }
+ const choices=[]
+ if(!has('team'))choices.push(squad())
+ if(!has('lion'))choices.push(cast('lion',pick(moments[1].ids)))
+ const dish=foods.filter(id=>pick([id])).sort((a,b)=>(b===herbId)-(a===herbId))
+ if(!has('pot')&&dish.length>=2)choices.push(cast('pot',pick([potId,...dish.slice(0,2)])))
+ if(!has('dance'))choices.push(cast('dance',pick([danceId])))
+ for(let more;more=squad();)choices.push(more)
+ // 羊多了才多摆几处，给散步的羊留出草地。
+ const tables=circles.length,total=show.length+visitors.length
+ const room=Math.max(tables?0:1,Math.min(6,1+Math.floor(total/11))-tables)
+ const queue=choices.filter(Boolean)
+ while(acts.length<room&&queue.length)acts.push(queue.shift())
+ bench=queue.concat(acts.splice(room));nextAct=Math.max(nextAct,now+49000)
+ const lone=teamIds.filter(id=>pick([id]))
+ fourth=!has('team')&&lone.length===4?lone[0]:null
+ for(const c of acts){
+   if(c.spot==null)c.spot=[0,1,2,3,4,5].find(k=>!acts.some(d=>d.spot===k))
+   placeAct(c,tables)
+   circles.push(c)
+ }
+}
+// 左右错开往下排，每处旁边都留半边空地。
+function placeAct(c,tables=games.filter(g=>g.cast?.length).length){
+ const x=c.spot%2?232:88,y=(tables?290:148)+c.spot*138
+ if(c.x!==x||c.y!==y)c.fresh=true
+ Object.assign(c,actZone,{x,y})
+ if(c.fresh)c.start=Infinity
 }
 function bindActs(actors,prev){
- if(!acts.length&&fourth==null)return
- const all=[...guestRows,...actors],byId=new Map()
- for(const a of all)if(!a.paused&&!a.scene&&!byId.has(a.id))byId.set(a.id,a)
- for(const c of [...acts,...bench]){
-   c.cast=c.ids.map(id=>byId.get(id))
-   if(acts.includes(c))enterAct(c,prev)
+ const all=[...guestRows,...actors],byKey=new Map()
+ for(const a of all)if(!a.paused&&!a.scene)byKey.set(seatKey(a),a)
+ for(const c of [...acts,...bench])c.cast=c.seats.map(k=>byKey.get(k)||null)
+ for(const c of acts){
+   c.cast.forEach((a,i)=>{if(a)takeSeat(c,a,i,prev?.get(seatKey(a)))})
+   c.walk=Math.max(0,...seated(c).map(a=>a.stroll))
  }
- fourth=byId.get(fourth)
+ if(fourth!=null)fourth=all.find(a=>a.id===fourth&&!a.paused&&!a.scene)||null
 }
-function enterAct(c,prev){
- c.cast.forEach((a,i)=>{
-   a.scene=c
-   a.from=prev?.get(seatKey(a))||[c.x+(i%2?-50:50),c.y+22]
-   a.x=c.x;a.y=c.y;a.walking=false
- })
+// 按路程算走多久，远处来的不瞬移。
+const strollTime=(a,b)=>Math.max(1100,Math.min(4600,Math.hypot(a[0]-b[0],a[1]-b[1])*11))
+function takeSeat(c,a,i,from){
+ a.scene=c
+ a.from=from?[from[0],from[1]]:[c.x+(i%2?-50:50),c.y+22]
+ a.go=c.fresh?null:-Infinity
+ a.stroll=strollTime(a.from,[c.x,c.y])
+ a.x=c.fresh?a.from[0]:from?.[0]??c.x;a.y=c.fresh?a.from[1]:from?.[1]??c.y
+ a.walking=false
 }
-function leaveAct(c){
- for(const a of c.cast){
-   a.scene=null;a.walking=false
-   a.x=a.homeX;a.y=a.homeY
- }
+function walkHome(a,t){
+ a.scene=null;a.walking=false
+ const from=[a.x,a.y]
+ a.exit={from,start:t,time:strollTime(from,[a.homeX,a.homeY])}
+}
+// 空了位子，附近会玩的羊过一会儿自己走过来。
+function fillSeat(c,t){
+ const i=c.cast.findIndex(a=>!a)
+ if(i<0){c.gap=null;return}
+ c.gap??=t
+ if(t-c.gap<9000||t<stageFree)return
+ const taken=new Set(seated(c).map(a=>a.id))
+ const a=yardActors.filter(a=>teamIds.includes(a.id)&&!taken.has(a.id)&&canCall(a,t))
+   .sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y))[0]
+ c.gap=t
+ if(a)joinSeat(c,a,i,t)
+}
+const canCall=(a,t)=>!a.scene&&!a.paused&&!(a.exit&&t<a.exit.start+a.exit.time)&&!a.custom&&a!==spotlight?.a&&a!==drag?.actor&&a!==moving?.a&&!(a.showAt>t)
+function joinSeat(c,a,i,t){
+ takeSeat(c,a,i,[a.x,a.y])
+ a.go=t
+ c.cast[i]=a;c.seats[i]=seatKey(a);c.ids[i]=a.id;c.gap=null
+ stageFree=t+900
+}
+// 会玩的羊拖到缺人的一组旁边，松手就入座。
+function dropIntoSeat(a,t){
+ if(!teamIds.includes(a.id))return false
+ const c=acts.find(c=>c.kind==='team'&&Math.abs(a.x-c.x)<c.width+16&&a.y>c.y-c.up-10&&a.y<c.y+c.down+10&&c.cast.some(b=>!b)&&!seated(c).some(b=>b.id===a.id))
+ if(!c)return false
+ released.delete(seatKey(a));a.paused=false
+ joinSeat(c,a,c.cast.findIndex(b=>!b),t)
+ return true
 }
 function stepActs(t){
+ // 新来的羊先进院门，再一处一处走过去开演。
+ for(const c of acts)if(c.fresh&&!arrivals.length&&!moving&&!showcase&&t>=stageFree){
+   c.fresh=false
+   c.start=reduced?t-9000:t+250
+   for(const a of seated(c))a.go=reduced?-Infinity:c.start
+   stageFree=c.start+(reduced?0:c.walk+500)
+ }
  if(moving||showcase||arrivals.length||t<stageFree||!acts.length&&!fourth)return
  if(fourth&&!fourth.scene&&Math.abs(fourth.y-yardOffset-yardView/2)<yardView/2&&t-(lastAsk.by.team??-Infinity)>30000&&t-lastAsk.at>4000&&!speech){
    speak('四等一',fourth.x,fourth.y-49,t);lastAsk.by.team=lastAsk.at=t
  }
  if(reduced)return
- if(bench.length&&t>=nextAct&&!spotlight){
+ for(const c of acts)if(c.kind==='team')fillSeat(c,t)
+ if(bench.length&&acts.length&&t>=nextAct&&!spotlight){
    const next=bench.shift()
    nextAct=t+47000
-   if(next.cast.some(a=>a.scene)){bench.push(next);return}
+   if(next.cast.some(a=>!a||!canCall(a,t))){bench.push(next);return}
    const old=acts.shift()
-   leaveAct(old);bench.push(old)
-   const {x,y,width,height}=old
-   Object.assign(next,{x,y,width,height,start:t})
+   for(const a of seated(old))walkHome(a,t)
+   bench.push(old)
+   next.spot=old.spot;next.fresh=true
+   placeAct(next)
    acts.push(next);circles[circles.indexOf(old)]=next
-   enterAct(next);stageFree=t+1400
+   next.cast.forEach((a,i)=>takeSeat(next,a,i,[a.x,a.y]))
+   next.walk=Math.max(...next.cast.map(a=>a.stroll))
+   stageFree=t+1400
  }
  const dance=acts.find(c=>c.kind==='dance')
- if(!dance||!visibleCircle(dance))return
+ if(!dance||dance.fresh||!visibleCircle(dance))return
  if(dance.cast.length>1&&t>=dance.until){
-   const a=dance.cast.pop()
-   a.scene=null;a.x=a.homeX;a.y=a.homeY
+   walkHome(dance.cast.pop(),t)
    dance.again=t+5500
  }else if(dance.cast.length===1&&t>(dance.again||0)){
    dance.again=t+3000
    let best=154,friend
    for(const a of yardActors){
-     if(a.scene||a.paused||a.custom||isPlayer(a.id)||a===spotlight?.a||a===drag?.actor)continue
+     if(!canCall(a,t)||isPlayer(a.id))continue
      const d=Math.hypot(a.x-dance.x,a.y-dance.y)
      if(d<best){best=d;friend=a}
    }
    if(friend){
-     friend.scene=dance;friend.from=[friend.x,friend.y]
-     dance.cast.push(friend);dance.until=t+7400;stageFree=t+1100
+     takeSeat(dance,friend,1,[friend.x,friend.y]);friend.go=t
+     dance.cast.push(friend);dance.joined=t;dance.until=t+friend.stroll+6300;stageFree=t+friend.stroll
    }
  }
 }
+// 走到位子上才返回 true，道具跟着人出现。
 function actSheep(c,i,x,y,face,pose=0,left=x>c.x){
  const a=c.cast[i]
- if(!a||a===moving?.a||a.showAt>c.now)return
- const dt=i&&c.kind==='dance'?7400-(c.until-c.now):c.age
- if(dt<1100&&!reduced&&!c.egg){
-   ;[x,y]=slide(a.from,[x,y],dt/1100)
-   pose=dt%320<160?1:4
+ if(!a||a===moving?.a||a.showAt>c.now)return false
+ const gone=a.go==null?0:c.now-a.go
+ if(gone<a.stroll&&!reduced&&!c.egg){
+   const [u,v]=slide(a.from,[x,y],gone/a.stroll)
+   const still=gone<=0
+   castSheepAt(a,u,v,still?'calm':face,still?0:gone%320<160?1:4,still?a.flip:u===x?left:u>x)
+   return false
  }
  castSheepAt(a,Math.round(x),Math.round(y),face,reduced?0:pose,left)
+ return true
 }
 function squadPlay(c){
  const {r,box,star,line}=ground
  const ms=c.age%15400,cycle=Math.floor(c.age/15400)
  const incident=c.egg||c.age%39000>35000
- const who=[211,256,sheepId('带路羊')].filter(id=>c.cast.some(a=>a.id===id))
- const lead=c.egg?211:who[Math.floor(c.age/39000)%who.length]??c.cast[0].id
- const index=c.cast.findIndex(a=>a.id===lead)
+ const who=[211,256,sheepId('带路羊')].filter(id=>seated(c).some(a=>a.id===id))
+ const lead=c.egg?211:who[Math.floor(c.age/39000)%who.length]??seated(c)[0].id
+ const index=c.cast.findIndex(a=>a?.id===lead)
  const black=incident&&(lead===211||!who.length)&&(!c.egg||c.p>.23&&c.p<.79)
- const win=c.egg?c.p>=.79:ms>11500&&cycle%2===0
+ const short=c.cast.includes(null)
+ const win=c.egg?c.p>=.79:!short&&ms>11500&&cycle%2===0
  const spots=c.cast.length===2?[[-26,0],[26,0]]:[[-43,-9],[0,-18],[43,-9],[-24,27],[24,27]]
  for(let i=0;i<c.cast.length;i++){
+   if(!c.cast[i])continue
    const [u,v]=spots[i],x=c.x+u
    let y=c.y+v,pose=0,face=ms<2500?'sleepy':ms<7400?'calm':'stern'
    if(black)face=i===index?'blank':'panic'
    else if(win){face='happy';y-=Math.round(7*Math.abs(Math.sin(c.age/210+i)))}
-   else if(!c.egg&&ms>11500){face='dizzy';y+=5;pose=5}
+   else if(!c.egg&&!short&&ms>11500){face='dizzy';y+=5;pose=5}
    if(incident&&i===index&&!black&&!c.egg){
      if(lead===256)speak('妈，我吃过啦',x,y-49,c.now)
      else if(lead!==211){line(x-16,y-31,x+16,y-31,gold,2);line(x-16,y-31,x-10,y-36,gold,2);line(x-16,y-31,x-10,y-26,gold,2)}
    }
-   actSheep(c,i,x,y,face,pose,black?u>spots[index][0]:u>0)
-   if(c.age<920||c.cast[i]===moving?.a||c.cast[i].showAt>c.now)continue
+   if(!actSheep(c,i,x,y,face,pose,black?u>spots[index][0]:u>0))continue
    const dark=black&&i===index
    if(!dark){r(x-8,y-20,16,9,'#8afffc44');r(x-6,y-16,12,6,'#64f7ff50')}
    box(x-8,y-11,16,8,navy)
@@ -6593,6 +6693,7 @@ function squadPlay(c){
    if(!dark){r(x-5,y-9,7,1,cream);r(x+2,y-7,3,2,win?gold:mint)}
    else star(x+11,y-27,red,3)
  }
+ if(short&&!c.egg&&c.age%16000>12500)speak('还差'+' 一两'[c.cast.filter(a=>!a).length]+'个',c.x,c.y-66,c.now)
 }
 function lionPlay(c){
  const {r,box,line,star}=ground
@@ -6660,7 +6761,9 @@ function dancePlay(c){
 }
 function drawAct(c,t,p){
  c.now=t;c.egg=p!=null;c.p=p
- c.age=c.egg?p*5100:reduced?4300:Math.max(0,t-c.start)
+ // 人到齐了戏才开始，1100 是各段开场本来的走位时间。
+ const age=t-c.start-(c.walk||0)
+ c.age=c.egg?p*5100:reduced?4300:c.fresh||age<0?0:1100+age
  if(c.kind==='team')squadPlay(c)
  if(c.kind==='lion')lionPlay(c)
  if(c.kind==='pot')potPlay(c)
@@ -6670,8 +6773,8 @@ function drawAct(c,t,p){
 // 重看时优先接管原来的场面；来客已经回家、或筛掉了演员，就只在播放期间借用原画。
 function liveAct(m){
  if(m.key==='table'&&games[0].phase==='real')return games[0]
- if(m.key==='offline')return acts.find(c=>c.kind==='team'&&m.ids.every(id=>c.ids.includes(id)))
- if(m.key==='parade')return acts.find(c=>c.kind==='lion')
+ if(m.key==='offline')return acts.find(c=>c.kind==='team'&&!c.fresh&&!c.cast.includes(null)&&m.ids.every(id=>c.ids.includes(id)))
+ if(m.key==='parade')return acts.find(c=>c.kind==='lion'&&!c.fresh)
 }
 function specialMoment(m,t,p){
  const {e,star}=ground
@@ -8791,7 +8894,9 @@ function close(){
  home()
 }
 function modal(view,title,html,buttons='',back=close,wide=false){
- show(view,'<div class="modal '+(wide?'wide':'')+'"><div class="modalBar"><h2>'+title+'</h2></div>'+html+(buttons?'<div class="actions">'+buttons+'</div>':'')+'</div>')
+ // 同一页里换内容不重放出场动画，否则每点一下都闪。
+ const same=!layer.hidden&&activeView===view
+ show(view,'<div class="modal '+(wide?'wide':'')+(same?' still':'')+'"><div class="modalBar"><h2>'+title+'</h2></div>'+html+(buttons?'<div class="actions">'+buttons+'</div>':'')+'</div>')
  const shell=$('.modal')
  shell.setBack=fn=>{
    shell.back=fn
