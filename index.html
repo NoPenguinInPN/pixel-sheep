@@ -160,10 +160,9 @@ input::placeholder{color:#98705c}
 }
 @media(max-width:365px){#mascot{display:none}.buy button{font-size:13px}.brand h1{font-size:18px}.shop{padding-right:10px}.tools{gap:4px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-#yardSwitch{display:flex;gap:5px;flex:0}#yardSwitch button{font-size:18px;min-width:23px;min-height:32px}
 #field{touch-action:pan-y}
 #screen .row .tag{font-size:12px}
-@media(max-width:410px){#yardSwitch{gap:0}.yardBar{gap:5px}}
+@media(max-width:410px){.yardBar{gap:5px}}
 @media(max-width:350px){#yardCount{font-size:10px}}
 @media(max-height:690px){.hero .portrait img{width:130px}.hero h2{font-size:21px}.reveal .hero{padding:12px}.modal{padding:12px;gap:9px}}
 .hero .portrait canvas{width:clamp(132px,26svh,250px);max-width:72%;position:relative}
@@ -262,15 +261,12 @@ img[data-preview]{aspect-ratio:22/21;height:auto;object-fit:contain;background:r
 .modal>.actions button.primary{order:1}
 .modal>.actions .primary:only-child{flex:1}
 button.small,.chips button,footer button.plain,.yardBar button.plain{min-height:36px}
-#yardSwitch button{min-width:34px}
 .yardBar{min-height:40px}
 .buy .primary{flex:1.4}
 .buy button:first-child{flex:1}
-.selected,.chips button.selected,#arrange.working,#roam[aria-pressed=true]{color:var(--berry);background:#fff3d4;box-shadow:inset 0 0 0 2px var(--berry)}
+.selected,.chips button.selected,#roam[aria-pressed=true]{color:var(--berry);background:#fff3d4;box-shadow:inset 0 0 0 2px var(--berry)}
 @media(max-width:365px){
  .modalBar h2{font-size:17px}
- #yardSwitch button{min-width:30px}
- .yardBar #yardCount{font-size:10px}
  .modal>.actions button{padding-inline:3px;font-size:13px}
 }
 #packet{overflow:clip}
@@ -287,7 +283,65 @@ button.small,.chips button,footer button.plain,.yardBar button.plain{min-height:
  .shop{min-height:124px}
 }
 
-footer .maker{font-size:13px;font-weight:800;letter-spacing:.06em;color:#8a5b3d}
+/* 署名只留小字，靠右下，不和标题抢。 */
+footer{justify-content:flex-end}
+footer .maker{display:block;height:26px;width:auto;opacity:.72;pointer-events:none}
+#lastPack{align-self:center;justify-self:center;order:1;min-height:44px;padding:0 14px;font-size:13px;color:var(--brown)}
+
+/* 主页一屏放下，矮屏先让羊圈少露几行。放大字体或横屏放不下时才允许滚动。 */
+html{overscroll-behavior:none}
+/* 羊圈标题、种数、检索框同一行，同字号、同行高、同中线。结果从这一行下面展开。 */
+.yard .yardBar{position:relative;z-index:2;padding:0 8px 4px 10px;gap:8px;--line:14px}
+.yard .yardBar>strong,.yard .yardBar>#yardCount,.yard .yardBar #yardSearch{height:26px;min-height:0;line-height:26px;font-size:var(--line)}
+.yard .yardBar>#yardCount{padding:0;margin-right:auto;font-weight:800}
+.yard .yardBar .findBar{position:static;flex:0 1 112px;min-width:64px;padding:0;background:none}
+.yard .yardBar #yardSearch{padding:0 9px;border:0;border-radius:8px;background:#fffaeb;box-shadow:none;color:var(--dark);font-weight:800}
+/* 输入时保持 16 像素，避免手机自动放大页面。 */
+.yard .yardBar #yardSearch:focus,.yard .yardBar #yardSearch:not(:placeholder-shown){font-size:16px}
+.yard .yardBar #yardSearch::placeholder{font-size:var(--line);font-weight:800;color:var(--brown);opacity:1}
+.yard .yardBar #yardSearch:focus-visible{outline:2px solid var(--berry);outline-offset:0}
+.yard .yardBar:has(#yardSearch:focus) .findBar{flex:1}
+#yardHits{z-index:3;top:calc(100% + 3px);max-height:min(215px,var(--field,36svh));white-space:normal}
+#yardHits button{font-size:14px;color:var(--dark)}
+#yardHits span{font-size:14px;color:inherit}
+@media(min-width:801px){.yard .yardBar{padding:0 14px 4px 18px;gap:12px;--line:16px}.yard .yardBar .findBar{flex-basis:170px}}
+#field{aspect-ratio:320/264}
+@media(min-width:801px){.shell{padding:12px 0 8px}footer{margin-top:9px}}
+@media(max-width:800px){
+ body{align-items:flex-start}
+ .shell{height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:safe center}
+ header,nav,.shop{flex:none}
+ main,.yard{flex:0 1 auto;min-height:0}
+ .yardBar{flex:none}
+ .yardBar{height:40px}
+ #field{flex:0 1 auto;height:auto;min-height:118px}
+ footer{flex:none;margin:6px 2px 0}
+ footer .maker{height:24px}
+}
+/* 年包在左，右边四行收成一组，和年包上下居中。箭头与按钮两边对齐。 */
+@media(max-width:800px){
+ .shop{grid-template-columns:42% minmax(0,1fr);grid-template-rows:1fr auto auto auto auto 1fr;column-gap:12px;padding-right:15px}
+ .shop #packet{grid-row:1/-1}
+ .shop .packPicker{grid-area:2/2;justify-content:space-between;gap:0}
+ .shop .packPicker .plain{min-width:44px;min-height:44px;padding:0}
+ .shop .packPicker .plain:first-child{display:flex;align-items:center;justify-content:flex-start}
+ .shop .packPicker .plain:last-child{display:flex;align-items:center;justify-content:flex-end}
+ .shop .packPicker #packName{min-width:0;flex:1;font-size:clamp(17px,5.4vw,24px)}
+ .shop #supply{grid-area:3/2;margin:0}
+ .shop .buy{grid-area:4/2;gap:10px;margin:12px 0 0}
+ .shop #lastPack{grid-area:5/2;margin-top:4px}
+}
+@media(max-width:800px) and (max-height:710px){.shop .buy{margin-top:8px}#lastPack{min-height:36px}}
+@media(max-width:800px) and (max-height:620px){
+ #lastPack{min-height:30px;margin-top:0!important}
+ .shop .packPicker .plain{min-height:34px}.shop .buy{margin-top:5px}
+ footer{margin-top:4px}footer .maker{height:20px}
+}
+
+#saveWarning{background:var(--paper);border:2px solid var(--berry);border-radius:12px;padding:10px;margin-bottom:10px;color:var(--berry);text-align:center}
+#saveWarning .row{justify-content:center;margin-top:6px}
+#saveWarning button{min-height:44px;padding:5px 8px}
+.empty{overflow-wrap:anywhere}
 
 /* 收藏册与抽卡共用相同的卡纸比例和印刷层。 */
 #layer:has(.reveal,#rip,.tearing){overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#56324c,#221b36 61%,#16162a)}
@@ -459,17 +513,13 @@ footer button.plain{font-size:12px}
 @media(max-height:670px){.multi .pouch{width:min(70vw,32svh)}.packActions button{font-size:14px}}
 
 
-#arrange.working{background:#21725c;color:#fff5c9;padding:3px 8px;border-radius:7px}
 .yardBar>*{white-space:nowrap}
-#editBar{background:#fff0cd;border-top:2px solid #512639;padding:10px 14px;text-align:center}
-#editBar p{font-size:12px;color:#714137;margin-top:9px}
-#editBar .small{font-size:13px}
 #roam[aria-pressed=true]{background:#cdf0ae}
 .roll .thumb{padding:7px 1px}.roll .out{border:2px solid #328361;background:#f0f6ce}
 .roll .rest{background:#ece3d6}.roll .rest img{opacity:.48}
 .roll .out small{color:#1f6646}
-@media(max-width:410px){.yardBar{padding:0 6px;gap:5px}#yardSwitch button{min-width:19px;font-size:14px}}
-@media(max-width:362px){.yardBar:has(#yardSwitch:not([hidden])) #yardTitle{display:none}}
+@media(max-width:410px){.yardBar{padding:0 6px;gap:5px}}
+.herdTools{display:flex;flex-wrap:wrap;gap:8px}.herdTools button{flex:1 1 auto}.herdTools+.sub{margin:10px 0 8px}
 
 
 /* 紫晶、鎏金、朱砂。卡面的留白和稀有印章彼此独立。 */
@@ -601,8 +651,7 @@ footer button.plain{font-size:12px}
 #yardCount.active{color:var(--berry);text-decoration:underline;text-underline-offset:3px}
 .herdMenu label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 1px}
 .herdMenu select{width:58%;padding:8px;background:#fff9e8;border:1px solid var(--brown);border-radius:8px}
-.herdMenu input{accent-color:var(--berry);width:24px;height:24px;flex:none}
-@media(max-width:389px){.yardBar:has(#yardSwitch:not([hidden])) #yardTitle{display:none}.yardBar #yardCount{font-size:11px}}
+.herdMenu input[type=checkbox]{accent-color:var(--berry);width:24px;height:24px;flex:none}
 .traitCue{position:absolute;top:6%;right:4%;z-index:4;pointer-events:none;padding:1cqw 3cqw;background:#862d24;color:#fff5d4;border:1px solid #ffdb89;border-radius:3cqw;font-size:4cqw;opacity:0}
 .traitCue.grade4{background:#612550}
 @media(prefers-reduced-motion:no-preference){
@@ -778,17 +827,13 @@ footer button.plain{font-size:12px}
 </header>
 <main>
   <section class="yard panel">
-    <div class="yardBar"><strong id="yardTitle"></strong><button type="button" class="plain" data-do="yardFilter" id="yardCount"   aria-label="筛选羊圈"></button><span id="yardSwitch" hidden><button type="button" class="plain" data-do="prevYard" aria-label="往上逛">▲</button><button type="button" class="plain" data-do="nextYard" aria-label="往下逛">▼</button></span><button type="button" class="plain" data-do="arrange" id="arrange"  hidden>布置</button><button type="button" class="plain" data-do="studio" >试衣间</button></div>
-    <div class="findBar"><input type="search" id="yardSearch" placeholder="搜羊名、昵称或好友" aria-label="在羊圈找羊" autocomplete="off"><div id="yardHits" hidden></div></div>
+    <div class="yardBar"><strong id="yardTitle"></strong><button type="button" class="plain" data-do="yardFilter" id="yardCount"   aria-label="筛选羊圈"></button><div class="findBar"><input type="search" id="yardSearch" placeholder="搜小羊" aria-label="在羊圈找羊" autocomplete="off"><div id="yardHits" hidden></div></div></div>
     <canvas id="field" width="320" height="264" aria-label="羊圈，点羊看详情，长按拖动"></canvas>
-    <div id="editBar" hidden>
-      <div class="spread"><button type="button" class="secondary small" data-do="roster" >选羊</button><button type="button" class="secondary small" data-do="roam" id="roam"></button><button type="button" class="plain" data-do="undoLayout" >撤销布置</button></div>
-      <p>靠近可触发彩蛋，正中重叠才换位</p>
-    </div>
   </section>
   <section class="shop panel">
     <div class="heading packPicker"><button type="button" class="plain" data-do="prevPack" aria-label="上一个主题">‹</button><button type="button" class="plain" data-do="switchPack" id="packName">咩咩年包</button><button type="button" class="plain" data-do="nextPack" aria-label="下一个主题">›</button></div>
     <div id="supply"></div>
+    <button type="button" class="plain" data-do="last" id="lastPack">↶ 上次开包</button>
     <button type="button" class="secondary" data-do="one" id="packet"  aria-label="撕开年包"><span class="halo"></span><span id="foil"></span><b id="fortuneCount" hidden></b><em>✦</em><em>✦</em><em>✦</em></button>
     <div class="buy">
       <button type="button" class="secondary" data-do="five" >五连开</button>
@@ -802,7 +847,7 @@ footer button.plain{font-size:12px}
  <button type="button" class="secondary" data-do="visit" ><span data-icon="door"></span>串门</button>
  <button type="button" class="secondary" data-do="memories" id="moments">收集册</button>
 </nav>
-<footer><button type="button" class="plain" data-do="last" >↶ 上次开包</button><span class="maker">浣石 WATERSTONE</span></footer>
+<footer><img class="maker" src="data:image/webp;base64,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" alt="浣石 WaterstoneX" draggable="false"></footer>
 </div>
 <div id="layer" hidden><div id="screen" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div id="toast" role="status" hidden></div>
@@ -3887,6 +3932,24 @@ const field=document.querySelector('#field')
 field.width=960;field.height=792
 const ground=pen(field)
 ground.ctx.scale(3,3)
+// 羊圈在矮屏上少露几行草地，其余靠上下逛。世界坐标始终按 264 行排。
+let yardView=264
+function limitYard(){
+ yardMax=yardActors.length?meadowEnd+264-yardView:0
+ yardOffset=Math.min(yardMax,yardOffset)
+}
+function fitYard(){
+ const w=field.clientWidth
+ if(!w)return
+ const rows=Math.max(110,Math.min(264,Math.round(320*field.clientHeight/w)))
+ $('#yardHits').style.setProperty('--field',field.clientHeight-14+'px')
+ if(rows===yardView)return
+ yardView=rows
+ field.height=rows*3
+ ground.ctx.setTransform(3,0,0,3,0,0)
+ limitYard()
+ drawField(performance.now(),false)
+}
 let residents=[],floaters=[],lastTick=0,yardOffset=0,yardMax=0
 function setYard(persist=true){
  const ids=Object.keys(state.book).map(Number)
@@ -3894,22 +3957,18 @@ function setYard(persist=true){
  const filtered=!!yardFilter
  const old=JSON.stringify(state.pasture)
  seats=!yardFilter?.unique&&show.includes(tileId)&&countOf(tileId)>=4?4:0
- if(!ids.length)editing=false
  residents=meadow(show,visits)
  yardActors=residents.concat(guestRows)
- meadowEnd=yardMax=Math.max(0,...yardActors.map(a=>a.homeY-228))
- yardOffset=Math.min(yardMax,yardOffset)
+ meadowEnd=Math.max(0,...yardActors.map(a=>a.homeY-228))
+ limitYard()
  $('#yardTitle').textContent=ids.length?(garden().liked?'喜欢的羊':'我的羊圈'):'我的羊圈'
  $('#yardCount').textContent=ids.length?show.length+(show.length<ids.length?'/'+ids.length:'')+' 种':'0 只'
  const count=$('#yardCount')
  if(guestRows.length)count.textContent+=' · 客 '+guestRows.length
  if(filtered)count.textContent='已筛选 · '+yardActors.length+' 只'
  count.classList.toggle('active',filtered)
- count.setAttribute('aria-label','筛选羊圈，'+count.textContent)
- field.style.touchAction=yardMax||editing||ids.length?'none':'pan-y'
- $('#yardSwitch').hidden=!yardMax
- $('#arrange').hidden=!ids.length
- refreshEditor()
+ count.setAttribute('aria-label','打理羊圈，'+count.textContent)
+ field.style.touchAction=yardMax||ids.length?'none':'pan-y'
  updateMoments()
  if(layer.hidden)startWalk(performance.now())
  if(persist&&JSON.stringify(state.pasture)!==old)save()
@@ -3946,7 +4005,7 @@ function locate(find,label){
  const a=yardActors.find(find)
  if(!a)return false
  const start=performance.now(),from=yardOffset
- const goal=Math.max(0,Math.min(yardMax,a.homeY-170))
+ const goal=Math.max(0,Math.min(yardMax,a.homeY-yardView*.64))
  arrivals=[];showcase=null
  for(const b of yardActors)b.showAt=0
  a.restUntil=start+5200;a.x=a.homeX;a.y=a.homeY;a.walking=false
@@ -4037,16 +4096,16 @@ function drawField(t,advance=true){
  updateEdge()
  ctx.save();ctx.translate(0,-yardOffset)
  ctx.drawImage(landscape,0,0,320,238,0,0,320,238)
- if(yardMax){
+ if(meadowEnd){
    // 不按整个羊圈的长度分配画布。每帧只画视口内的一到两段。
-   const path=grassPath(Math.min(1024,yardMax))
+   const path=grassPath(Math.min(1024,meadowEnd))
    const start=Math.max(0,Math.floor((yardOffset-238)/path.height)*path.height)
-   for(let y=start;y<Math.min(yardMax,yardOffset+26);y+=path.height){
-     const h=Math.min(path.height,yardMax-y)
+   for(let y=start;y<Math.min(meadowEnd,yardOffset+26);y+=path.height){
+     const h=Math.min(path.height,meadowEnd-y)
      ctx.drawImage(path,0,0,320,h,0,238+y,320,h)
    }
  }
- ctx.drawImage(landscape,0,238,320,26,0,238+yardMax,320,26)
+ ctx.drawImage(landscape,0,238,320,26,0,238+meadowEnd,320,26)
  drawPole(t)
  for(let i=0;i<10;i++){
    let x=Math.round((t/70+37*i)%330)-5,y=4+(i*3)%25;r(x,y,3,1,'#ffffff90')
@@ -4071,7 +4130,7 @@ function drawField(t,advance=true){
    ctx.save();ctx.translate(a.x,y)
    // 偶尔点头或轻弹，只让手中那只暂停。
    const rank=catalog[a.id].rank
-   if(rank>=3&&!reduced&&!editing&&moving?.a!==a&&!showcase&&!hop&&!walk){
+   if(rank>=3&&!reduced&&moving?.a!==a&&!showcase&&!hop&&!walk){
      const f=(phase%(rank===4?7:9))/.78
      if(f<1){
        const hopBeat=Math.sin(f*Math.PI)
@@ -4092,7 +4151,7 @@ function drawField(t,advance=true){
      inkSprite(ctx,sprite,-22,-39,44,42,hop?'halo':'trim')
    }else drawResident(ctx,actor,t<coastUntil?0:pose,facing)
    ctx.restore()
-   if(!reduced&&!editing&&moving?.a!==a&&!showcase){
+   if(!reduced&&moving?.a!==a&&!showcase){
      const tier=catalog[a.id].rank,legend=tier===4
      const beat=phase%(legend?7:9)
      if(tier>=3&&beat<1.3){
@@ -4116,7 +4175,7 @@ function drawField(t,advance=true){
      ground.r(a.x+12,y-31-high,2,2,gold)
    }
    // 一轮只派一位快手。把小福包放在脚边，给客签和爱心留出头顶。
-   if(!editing&&!a.custom&&a.id===onDuty?.id&&a.v===onDuty.v&&(!player||a.i===0)){
+   if(!a.custom&&a.id===onDuty?.id&&a.v===onDuty.v&&(!player||a.i===0)){
      const x=a.x+(a.x>280?-22:12)
      const top=Math.round(y)-12
      ground.stamp('..dddd../.dggggd./drdrrdrd/drrggrrd/drrggrrd/drrrrrrd/drrggrrd/drrggrrd/drrrrrrd/.dddddd.',x,top,{d:wine,r:red,g:gold})
@@ -4137,8 +4196,8 @@ function drawField(t,advance=true){
  for(let i=0;i<boundary;i++)draw(sorted[i])
  if(seats===4||residents.some(a=>a.custom))drawTable(t)
  for(let i=boundary;i<sorted.length;i++)draw(sorted[i])
- if(!residents.length&&!guestRows.length)ctxLabel(yardFilter?'没有符合条件的小羊，点上方恢复':!Object.keys(state.book).length?'拆开第一包，接小羊回家吧':'点「布置」选几只小羊来玩',160,145)
- if(arrivals.length){ctx.save();ctx.translate(0,yardMax);openGate(t);ctx.restore()}
+ if(!residents.length&&!guestRows.length)ctxLabel(yardFilter?'没有符合条件的小羊，点上方恢复':!Object.keys(state.book).length?'拆开第一包，接小羊回家吧':'点上方的数量，选几只小羊来玩',160,145)
+ if(arrivals.length){ctx.save();ctx.translate(0,meadowEnd);openGate(t);ctx.restore()}
  walkIn(t)
  if(found&&found!==moving?.a){
    const beat=reduced?0:Math.sin(t/170)
@@ -4157,13 +4216,15 @@ function drawField(t,advance=true){
  }
  ctx.restore()
  showMoment(t)
- if(yardMax){r(315,4,3,256,'#3320394d');r(315,4+Math.round(yardOffset*256/(264+yardMax)),3,Math.ceil(264*256/(264+yardMax)),cream)}
+ $('.yard').classList.toggle('playing',!!showcase)
+ if(yardMax){const bar=yardView-8,all=yardView+yardMax;r(315,4,3,bar,'#3320394d');r(315,4+Math.round(yardOffset*bar/all),3,Math.ceil(yardView*bar/all),cream)}
  floaters=floaters.filter(p=>t-p.at<720)
 }
 function tick(t){
  if(!document.hidden&&layer.hidden&&t-lastTick>((arrivals.length||showcase||crackerStart)?32:65)&&(!reduced||!lastTick||floaters.length||showcase||crackerStart||waiting.length||moving)){drawField(t);lastTick=t}
  requestAnimationFrame(tick)
 }
+new ResizeObserver(fitYard).observe(field)
 
 ;
 // 羊圈的鞭炮。点一下，炮仗从下往上响，天暗下来放一轮烟花，附近的羊跟着蹦。
@@ -4221,14 +4282,14 @@ function drawFireworks(t){
  const cues=[.02,.3,.6,.9,1.2,1.5,...crackerShows.map(v=>v[0])]
  while(crackerCue<cues.length&&age>=cues[crackerCue]){
    sound(crackerCue<6?'bang':'boom')
-   if(crackerCue%3===0&&!editing)for(const a of yardActors)if(a!==moving?.a&&(a.i+crackerCue)%4===0)a.lift=t
+   if(crackerCue%3===0)for(const a of yardActors)if(a!==moving?.a&&(a.i+crackerCue)%4===0)a.lift=t
    crackerCue++
  }
 }
 
 ;
 // 常驻点以羊种为键。新住户只补空地，已有住户不随开包、收藏或刷新换位。
-let editing=false,moving=null,layoutBefore=null,rosterMode='全部'
+let moving=null,lastMove=null,rosterMode='全部'
 const clampYard=(x,min,max)=>Math.max(min,Math.min(x,max))
 function garden(){
  return state.pasture??={hidden:[],spots:{},album:{},liked:false,roam:true}
@@ -4310,33 +4371,19 @@ function meadow(ids,visits){
  }
  return list
 }
-function refreshEditor(){
- const g=garden()
- $('#arrange').textContent=editing?'完成':'布置'
- $('#arrange').classList.toggle('working',editing)
- $('#editBar').hidden=!editing
- $('#yardCount').disabled=editing||(!residents.length&&!guestRows.length&&!yardFilter&&!Object.keys(state.book).length)
- $('#roam').textContent=g.roam?'自由走动 ✓':'原地待着'
- $('#roam').setAttribute('aria-pressed',g.roam)
+function paintRoam(){
+ const el=$('#roam'),on=garden().roam
+ if(!el)return
+ el.textContent=on?'自由走动 ✓':'原地待着'
+ el.setAttribute('aria-pressed',on)
 }
-function editYard(){
- if(!Object.keys(state.book).length){toast('先开一包，接自己的小羊回家');return}
- const filtered=!!yardFilter
- clearYardFilter()
- editing=!editing
- if(editing){
-   layoutBefore=JSON.stringify(garden())
-   showcase=null;arrivals=[]
-   for(const a of residents)a.showAt=0
- }else{layoutBefore=null;moving=null;save()}
- if(filtered)setYard()
- else refreshEditor()
- drawField(performance.now())
-}
+// 只退回刚挪的那只，换位时两只一起退。
 function undoLayout(){
- if(!layoutBefore)return
- state.pasture=JSON.parse(layoutBefore)
- moving=null;setYard();save();editYard()
+ if(!lastMove)return
+ const spots=spotsFor()
+ for(const [id,x,y] of lastMove)spots[id]=[x,y]
+ lastMove=null
+ setYard();save();close();toast('放回原来的位置了')
 }
 function roster(scroll=0,query=$('#rosterQuery')?.value||''){
  const g=garden()
@@ -4346,7 +4393,7 @@ function roster(scroll=0,query=$('#rosterQuery')?.value||''){
  '<div class="spread"><b class="sub">展示 '+ids.filter(visibleHere).length+' / '+ids.length+' 种</b><div class="chips">'+
  btn('allOut','全部放出','secondary','','small')+btn('onlyLikes','只放喜欢','secondary','',g.liked?'selected':'small')+'</div></div>'+
  '<div class="chips">'+['全部','未展示','喜欢'].map(m=>btn('rosterFilter',m,'secondary','data-mode="'+m+'"',rosterMode===m?'selected':'')).join('')+'</div>'+
- '<div class="scroll"><div class="grid roll">'+(picks.map(id=>btn('place',previewArt(residentCard(state.book[id]))+(labelFor(residentCard(state.book[id]))||catalog[id].name)+'<small>'+(visibleHere(id)?'✓ 在院里':'休息中')+'</small>','secondary','data-n="'+id+'" aria-pressed="'+visibleHere(id)+'"','thumb '+(visibleHere(id)?'out':'rest'))).join('')||'<div class="empty">这里还没有羊</div>')+'</div></div>')
+ '<div class="scroll"><div class="grid roll">'+(picks.map(id=>btn('place',previewArt(residentCard(state.book[id]))+(labelFor(residentCard(state.book[id]))||catalog[id].name)+'<small>'+(visibleHere(id)?'✓ 在院里':'休息中')+'</small>','secondary','data-n="'+id+'" aria-pressed="'+visibleHere(id)+'"','thumb '+(visibleHere(id)?'out':'rest'))).join('')||'<div class="empty">这里还没有羊</div>')+'</div></div>','',openYardFilter)
  paintPreviews($('.roll'))
  const input=$('#rosterQuery')
  if(input){
@@ -4360,6 +4407,7 @@ function roster(scroll=0,query=$('#rosterQuery')?.value||''){
 }
 function pickResidents(mode,id){
  const g=garden(),top=$('.scroll').scrollTop
+ lastMove=null
  if(mode==='liked'&&!state.hearts.length){toast('在小羊详情点一下「喜欢」就可以了');return}
  if(mode==='one'){
    if(g.liked){
@@ -4379,7 +4427,7 @@ function pickResidents(mode,id){
 }
 function fieldPoint(e){
  const b=field.getBoundingClientRect()
- return [(e.clientX-b.left)*320/b.width,(e.clientY-b.top)*264/b.height+yardOffset]
+ return [(e.clientX-b.left)*320/b.width,(e.clientY-b.top)*yardView/b.height+yardOffset]
 }
 function hitSheep(x,y,actors=residents){
  return actors.filter(a=>performance.now()>=(a.showAt||0)&&Math.abs(x-a.x)<21&&y<=a.y+2&&y>a.y-39)
@@ -4389,7 +4437,7 @@ let comboTimer
 function grabSheep(e,actor){
  const [x,y]=fieldPoint(e),a=actor||hitSheep(x,y)
  if(!a)return
- if(a.i<4){toast('四只麻将羊一起开桌，可在「选羊」里收起');return}
+ if(a.i<4){toast('四只麻将羊一起开桌，点上方的数量，在「选羊」里收起');return}
  moving={a,origin:[a.x,a.y],dx:a.x-x,dy:a.y-y,cursorY:y-yardOffset}
 }
 function moveSheep(e){
@@ -4402,13 +4450,13 @@ function moveSheep(e){
 function updateEdge(){
  if(!moving?.active||!yardMax)return
  const {cursorY,a}=moving
- const speed=cursorY<22?-4:cursorY>242?4:0
- const offset=clampYard(yardOffset+speed,0,meadowEnd)
+ const speed=cursorY<22?-4:cursorY>yardView-22?4:0
+ const offset=clampYard(yardOffset+speed,0,yardMax)
  a.y=clampYard(a.y+offset-yardOffset,85,Math.min(maxSpotY,228+meadowEnd))
  yardOffset=offset
 }
 function dropSheep(cancel){
- const {a,active,quick,origin}=moving
+ const {a,active,origin}=moving
  moving=null
  if(active&&!cancel&&!tableZone(a.x,a.y)){
    const other=residents.filter(b=>a!==b&&b.i>=4)
@@ -4423,6 +4471,7 @@ function dropSheep(cancel){
    const hit=other.find(b=>Math.hypot(a.x-b.x,(a.y-b.y)*1.12)<9)
    if(hit){
      const start=[a.homeX,a.homeY]
+     lastMove=[[a.id,...start],[hit.id,hit.homeX,hit.homeY]]
      land(a,[hit.homeX,hit.homeY])
      land(hit,start)
      toast('两只羊换了位置')
@@ -4441,10 +4490,11 @@ function dropSheep(cancel){
        ;[a.x,a.y]=origin
        toast('这里挤满了，试试旁边的草地');drawField(now,false);return
      }
+     lastMove=[[a.id,a.homeX,a.homeY]]
      land(a,point)
    }
    nextMeeting=now+1450
-   if(quick)save()
+   save()
    const drink=[266,267,268,269,290,291].includes(a.id)
    if(drink){
      clearTimeout(comboTimer)
@@ -4459,7 +4509,7 @@ function dropSheep(cancel){
      else comboTimer=setTimeout(check,1250)
    }else meetNeighbors(yardActors,now,a)
    sound('step');drawField(now,false);return
- }else if(!cancel)toast(active?'牌桌边要留出座位':'按住小羊，拖到草地上')
+ }else if(!cancel)toast('牌桌边要留出座位')
  ;[a.x,a.y]=origin
  drawField(performance.now(),false)
 }
@@ -4532,13 +4582,18 @@ function openYardFilter(){
  const select=(id,label,items,value)=>'<label><span>'+label+'</span><select id="'+id+'">'+
    items.map(([n,k])=>'<option value="'+n+'" '+(value===n?'selected':'')+'>'+k+'</option>').join('')+'</select></label>'
  const options=(arr,label)=>[['',label],...arr.map((x,i)=>[i,x])]
- modal('yardFilter','筛选羊圈','<div class="scroll herdMenu">'+
+ const owned=Object.keys(state.book).length,any=owned||guestRows.length||yardFilter
+ const tools='<div class="herdTools">'+(owned?btn('roster','选羊','secondary','','small')+btn('roam','','secondary','id="roam"','small')+
+   (lastMove?btn('undoLayout','撤销挪动','secondary','','small'):''):'')+btn('studio','试衣间','secondary','','small')+'</div>'
+ modal('yardFilter','我的羊圈','<div class="scroll herdMenu">'+tools+(any?'<p class="sub">长按小羊就能拖动，重叠时两只换位。</p>'+
    searchControl('herdQuery')+select('herdKind','想看谁',['院里全部','自家羊','喜欢','访客'].map(k=>[k,k]),filter.kind)+
    select('herdSeries','系列',options(series,'全部系列'),filter.series)+
    select('herdRank','品级',options(ranks,'全部品级'),filter.rank)+
    '<label><span>每种只看一只</span><input id="oneEach" type="checkbox" '+(filter.unique?'checked':'')+'></label>'+
-   '<p class="sub">只看已放进院里的羊。筛选不会改变摆放和收藏，拆包、接客或布置时会恢复原景。</p></div>',
-   btn('clearMatches','恢复原景')+btn('showMatches','查看','primary'))
+   '<p class="sub">只看已放进院里的羊。筛选不会改变摆放和收藏，拆包、接客时会恢复原景。</p>':'')+'</div>',
+   any?btn('clearMatches','恢复原景')+btn('showMatches','查看','primary'):'')
+ paintRoam()
+ if(!any)return
  function count(){
    const f=readYardFilter(),{show,visits}=yardSelection(f)
    const n=show.length+visits.length+(!f.unique&&show.includes(tileId)&&countOf(tileId)>=4?3:0)
@@ -4606,10 +4661,10 @@ function updateMoments(){
 let nextMeeting=0
 function meetNeighbors(actors,t,dragged=null){
  if(!dragged){
-   if(moving||t<nextMeeting||arrivals.length||editing||showcase||waiting.length)return
+   if(moving||t<nextMeeting||arrivals.length||showcase||waiting.length)return
    nextMeeting=t+450
  }
- const nearby=actors.filter(a=>participants.has(a.id)&&!(a.showAt>t)&&(!a.v||present(a.v))&&(dragged||a.y>yardOffset+30&&a.y<yardOffset+258))
+ const nearby=actors.filter(a=>participants.has(a.id)&&!(a.showAt>t)&&(!a.v||present(a.v))&&(dragged||a.y>yardOffset+30&&a.y<yardOffset+yardView-6))
  if(nearby.length<2)return
  // 以饮料或主角为中心。优先用刚拖动的那一只，来客和自家的羊同等参与。
  const distance=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*1.12)
@@ -4726,7 +4781,7 @@ function collectMoment(cards){
 }
 function resetMotion(){
  clearYardFilter();focusGuests=false
- queue=[];arrivals=[];waiting=[];showcase=null;editing=false;moving=null;layoutBefore=null
+ queue=[];arrivals=[];waiting=[];showcase=null;moving=null;lastMove=null
 }
 let gateOpened=0,gateClosing=0,gateEnds=0,gateRang=false
 function startWalk(t){
@@ -4816,7 +4871,7 @@ function showMoment(t){
  if(showcase&&t-showcase.start>5300)showcase=null
  if(!showcase&&waiting.length){
    const m=waiting.shift()
-   if(m.key==='table'&&seats===4)yardOffset=0
+   if(m.key==='table'&&seats===4)yardOffset=Math.min(yardMax,Math.max(0,180-yardView))
    showcase={m,start:t}
  }
  if(!showcase)return
@@ -4824,7 +4879,12 @@ function showMoment(t){
  const p=reduced?.48:Math.min(1,age/5100)
  ctx.save()
  const strength=Math.min(1,9*p,9*(1-p))
+ let subtitle=''
  ctx.globalAlpha=strength
+ const live=m.key==='table'&&seats===4
+ // 矮屏把整段演出等比缩小，两侧补底色，不裁掉主角。
+ const fit=live?1:Math.min(1,yardView/238)
+ if(fit<1){r(0,0,320,yardView,'#4b2137');ctx.translate(160*(1-fit),0);ctx.scale(fit,fit);ctx.beginPath();ctx.rect(0,0,320,264);ctx.clip()}
  if(m.key==='table'&&seats!==4){
    ctx.drawImage(landscape,0,0)
    const prior=seats
@@ -4931,9 +4991,10 @@ function showMoment(t){
      if(!reduced&&p<.58)caption=p<.24?'放心，我就改一行。':'正在修改第 '+Math.floor(1+(p-.24)*304)+' 个文件…'
      else if(m.preview?m.cameo:state.resetCameo)caption='额度重置了。地上那只说，别。'
    }
-   ctxLabel(caption,160,225)
+   subtitle=caption
  }
  ctx.restore()
+ if(subtitle){ctx.save();ctx.globalAlpha=strength;ctxLabel(subtitle,160,225*fit);ctx.restore()}
  ctx.save();ctx.scale(1/3,1/3)
  ctx.font='800 36px "PingFang SC",sans-serif';ctx.textAlign='center'
  const w=ctx.measureText(m.title).width+72
@@ -6830,7 +6891,7 @@ function parseSave(raw){
 }
 try{
  savedRaw=localStorage.getItem(storeKey)
- if(savedRaw)state=parseSave(savedRaw)
+ if(savedRaw!==null)state=parseSave(savedRaw)
  sharedDeck=deckOf(state)
 }catch{volatile=true}
 try{
@@ -6863,7 +6924,7 @@ function syncSave(writing=false){
  if(writing&&savedRaw)data=replayChanges(JSON.parse(savedRaw),state,data)
  // 别页开包只同步收藏和账本，不能把正在看的牌换掉，也不能替它继续翻牌。
  if(state.pending!==null||state.chain||activeView||data.pending!==null||data.chain)Object.assign(data,deck)
- if(editing)data.pasture=state.pasture
+ if(moving)data.pasture=state.pasture
  // 花色、昵称和来客界面持有对象引用。
  for(const [id,row] of Object.entries(data.book)){
    const old=state.book[id]
@@ -6890,7 +6951,7 @@ function syncPage(){
  if(queuedSave)return
  try{if(!syncSave())return}
  catch{volatile=true;toast('浏览器无法保存，请在帮助中导出进度');return}
- if(!editing&&!moving)home(false)
+ if(!moving)home(false)
  if(activeView==='book'){
    const focus=document.activeElement.id==='query',pos=$('#query').selectionStart
    gallery($('.scroll').scrollTop,$('.modal').back)
@@ -6977,6 +7038,7 @@ function supply(){
  const bag=$('#fortuneCount')
  bag.hidden=!state.luck
  bag.textContent='福包 ×'+state.luck
+ $('#lastPack').hidden=!state.last.length
  $('#supply').textContent=state.seek?'寻羊铃亮了，更容易遇到新羊':state.luck?'福包自动用，手气更好':'免费，随便开'
 }
 function compact(x){return x>=1e8?(x/1e8).toFixed(2)+'亿':x>=1e4?(x/1e4).toFixed(1)+'万':String(x)}
@@ -7016,7 +7078,7 @@ function close(){
    if(sealBack){const back=sealBack;sealBack=null;back();return}
    if(relayVisit){
      const {back}=relayVisit
-     relayVisit=null
+     relayVisit=null;rememberTrip(null)
      back()
      return
    }
@@ -7138,7 +7200,7 @@ function dealBatch(n,automatic){
  sealBack=null
  if(state.pending!==null){auto=false;reveal();return}
  if(activeView==='tear')return
- if(editing)editYard()
+ lastMove=null
  const continuing=state.chain===5
  batchSize=continuing?5:n
  auto=automatic
@@ -7308,9 +7370,15 @@ function recap(scroll=0){
  if(!state.last.length){toast('开一包，就有记录啦');return}
  tear=direction=0;state.pending=null;state.chain=0;save();auto=false
  const cards=state.last
+ if(waitingInvite){
+   const link=waitingInvite
+   waitingInvite=''
+   followInvite(link,()=>recap(scroll))
+   if(activeView==='receive'||activeView==='arrival'||activeView==='groupCamera')return
+ }
  if(relayVisit&&cards.length){
    const {code,ticket,back}=relayVisit
-   relayVisit=null
+   relayVisit=null;rememberTrip(null)
    const friend=decode(code)
    openDuo(friend,cards.find(c=>c.id!==friend.id)||cards[0],ticket,false,back)
    return
@@ -7330,10 +7398,9 @@ function recap(scroll=0){
  modal('recap',cards.length===5?'年包开好了！':'已开 '+cards.length/5+' 包 · '+cards.length+' 只',
  '<div class="scroll"><div class="spread"><b>新图鉴 +'+fresh+'</b><b class="row">'+art('coin')+'+'+money(total)+'</b></div>'+
  (cards.some(c=>c.receipts?.length)?'<div class="perks">'+cards.flatMap(c=>Array.isArray(c.receipts)?c.receipts.map(x=>x?.key):[]).filter((v,i,a)=>['seek','reset','lucky2','lucky','jackpot'].includes(v)&&a.indexOf(v)===i).map(key=>'<span>✦ '+({reset:'福包满格',lucky:'福包补给',lucky2:'财神补给',seek:'寻羊铃',jackpot:'一个小目标'})[key]+'</span>').join('')+'</div>':'')+
- '<div class="note">本次最值钱的羊　'+btn('result',catalog[peak.id].name,'plain','data-n="'+winner+'"','winner')+(bestTrait?' · '+tag(bestTrait.rank,traits[bestTrait.rank][bestTrait.idx]):'')+'<br>'+(afterPack?.join?'回去拍照会带上它，还能换一只。':photo?'点小羊看特质，看完就能回去拍照。':afterPack?'点左上「返回」，'+afterPack.label+'。':'点小羊看特质，拍合照或派它去串门。')+'</div>'+
+ '<div class="note">本次最值钱的羊　'+btn('result',catalog[peak.id].name,'plain','data-n="'+winner+'"','winner')+(bestTrait?' · '+tag(bestTrait.rank,traits[bestTrait.rank][bestTrait.idx]):'')+'<br>'+(afterPack?.join?'回去拍照会带上它，还能换一只。':photo?'点小羊看特质，看完就能回去拍照。':afterPack?'选好后，把年画发给朋友。':'点小羊看特质，拍合照或派它去串门。')+'</div>'+
  '<div class="grid results">'+order.map((i,j)=>(cards.length>5&&j%5===0?'<b class="packRow">第 '+(i/5+1)+' 包 · '+(packs[cards[i].theme]?.name||'年包')+'</b>':'')+thumb(cards[i],'result',i)).join('')+'</div></div>',
- photo?btn('resumePhoto',afterPack.label,'primary'):afterPack?'':btn('five','五连开')+btn('again','再开一包','primary'),afterPack?()=>close():close,true)
- if(afterPack&&!photo)toast('已开好，点左上返回串门')
+ afterPack?btn('resumePhoto',afterPack.label,'primary'):btn('five','五连开')+btn('again','再开一包','primary'),afterPack?()=>close():close,true)
  recapReady=performance.now()+300
  $('.scroll').scrollTop=scroll
 }
@@ -7349,7 +7416,12 @@ function fillGallery(matches,restore){
  let shown=0
  clearPreviews()
  grid.replaceChildren()
- if(!matches.length){grid.innerHTML='<div class="empty">这里还没有羊</div>';return}
+ if(!matches.length){
+   const empty=document.createElement('div')
+   empty.className='empty'
+   empty.textContent=filter.q.trim()?'没有找到「'+filter.q.trim()+'」，换个名字试试。':'这里还没有羊'
+   grid.append(empty);return
+ }
  function append(){
    const cards=matches.slice(shown,shown+batch)
    shown+=cards.length
@@ -10066,6 +10138,7 @@ function pairGuest(c,ticket,back=close){
  if(other)openDuo(c,other,ticket,false,back)
  else{
    relayVisit={code:encode(c),ticket,back}
+   rememberTrip({kind:'pair',code:relayVisit.code,ticket})
    preparePack(1)
    toast('拆自己的年包，开完一起拍合照')
  }
@@ -10179,13 +10252,20 @@ function visit(code='',ticket='',message='',name='',back=close,draft,scroll=0){
  if(code)previewGift(ticket,message,name)
 }
 let guest
+// 只整理串门码本身的分隔符，署名和留言里的短横线是编码的一部分。
+function pastedToken(text){
+ const raw=text.split('#').at(-1).trim()
+ if(/^(photo1-|Y1[IS]-|pair-|v-)/.test(raw))return raw
+ const m=/(?:^|[^a-z0-9])(?:MIE[-－—\s]+)?([a-z0-9]{6})[-－—\s]*(\d{2})([-－—\s]+[1-8]|~[\w-]+)?(\.[\w-]+)?(?![a-z0-9_~.-])/i.exec(raw)
+ if(!m)return raw
+ return 'MIE-'+m[1].toUpperCase()+'-'+m[2]+(m[3]||'').replace(/^[-－—\s]+/,'-')+(m[4]||'')
+}
 function previewGift(ticket='',note='',sender=''){
  const input=$('#giftCode').value.trim(),back=returnVisit()
- let raw=input.split('#').at(-1)
+ const raw=pastedToken(input)
  if(!toy&&/^(photo1-|Y1[IS]-)/.test(raw)){followPhoto(raw,back);return}
  if(!toy&&raw.startsWith('pair-')){followPair(raw,back);return}
  if(live&&input.startsWith(baseLink()+'#v-')){followInvite(raw,back);return}
- if(/^(?:MIE-)?([A-Z0-9]{6})-?(\d{2})$/i.test(raw))raw='MIE-'+raw.replace(/^MIE-/i,'').replace('-','').toUpperCase().replace(/(.{6})(..)/,'$1-$2')
  if(!raw||raw==='MIE-'){$('#giftCode').focus();toast('先填上串门码或粘贴链接');return}
  const packet=unpackNote(raw)
  const card=packet&&decode(packet.code)
@@ -10205,8 +10285,35 @@ function previewGift(ticket='',note='',sender=''){
 function acceptGift(ticket,back){
  if(!guest)return
  recordGuest()
+ clearGuestLink()
  sound('wow')
  pairGuest(guest,ticket,back)
+}
+function showSaveWarning(){
+ const warning=document.createElement('section')
+ warning.id='saveWarning'
+ warning.setAttribute('role','alert')
+ const damaged=savedRaw!==null
+ warning.innerHTML='<p>'+(damaged?'原存档读不出来，暂时玩不会保存。':'浏览器无法保存进度，请及时导出。')+'</p>'+
+   '<div class="row">'+btn('#keepFile',damaged?'导出原存档':'导出临时进度')+(damaged?btn('#startOver','重新开始'):'')+'</div>'
+ $('.shell').prepend(warning)
+ $('#keepFile').onclick=()=>{
+   const url=URL.createObjectURL(new Blob([damaged?savedRaw:JSON.stringify(state)],{type:'application/json'}))
+   download(url,damaged?'像素小羊_原存档.json':'像素小羊_临时进度.json')
+   setTimeout(()=>URL.revokeObjectURL(url),20000)
+ }
+ if(damaged)$('#startOver').onclick=()=>{
+   if(!confirm('重新开始会清空临时进度，原存档会在本机保留一份备份。确定重新开始吗？'))return
+   withSaveLock(()=>{
+     try{
+       if(localStorage.getItem(storeKey)!==savedRaw){toast('存档有更新，请先刷新页面');return}
+       localStorage.setItem(storeKey+'.backup.'+Date.now(),savedRaw)
+       sessionStorage.removeItem(deckKey);rememberTrip(null)
+       localStorage.setItem(storeKey,JSON.stringify(blank()))
+       location.reload()
+     }catch{toast('无法保存新进度，请先导出原存档')}
+   })
+ }
 }
 function help(scroll=0){
  const steps=[
@@ -10231,10 +10338,10 @@ $('#import').onchange=async e=>{
    const data=JSON.parse(await file.text())
    if(!validState(data)||!validVisits(data))throw Error()
    if(!confirm('要用这份进度替换当前存档吗？原进度将保留一份本机备份。'))return
-   localStorage.setItem(storeKey+'.backup',localStorage.getItem(storeKey)||JSON.stringify(state))
+   localStorage.setItem(storeKey+'.backup',localStorage.getItem(storeKey)??JSON.stringify(state))
    localStorage.setItem(storeKey,JSON.stringify(data))
    resetMotion();state=data;savedRaw=JSON.stringify(data);sharedDeck=deckOf(data);cacheDeck()
-   volatile=false;yardOffset=0;close();toast('进度已导入')
+   volatile=false;$('#saveWarning')?.remove();rememberTrip(null);yardOffset=0;close();toast('进度已导入')
  }catch{toast('导入失败，原存档已保留')}
 }
 
@@ -10328,6 +10435,7 @@ function playStudio(){
  loop(start)
 }
 function studio(){
+ const back=activeView==='yardFilter'?openYardFilter:activeView==='studio'?$('.modal').back:close
  if(reduced&&studioMode==='idle')studioMode='still'
  modal('studio','试衣间',
  '<div class="studioStage"><canvas width="308" height="294" id="model"></canvas></div>'+
@@ -10337,7 +10445,7 @@ function studio(){
    return '<label>'+label+'<select data-part="'+k+'">'+Object.entries(options).map(([v,t])=>'<option value="'+v+'" '+(design[k]===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
  }).join('')+'</div><p class="sub">换装只供预览。侧身和大帽子会自动收起不合适的配件。</p></div>'+
  '<div class="chips studioModes">'+Object.entries({idle:'待机',action:'招牌',walk:'走路',blink:'闭眼',jump:'蹦跳',still:'静止'}).map(([k,n])=>btn('mode',n,'secondary','data-mode="'+k+'"',studioMode===k?'selected':'')).join('')+'</div>',
- btn('random','随机搭配')+btn('portrait','保存透明图','primary'))
+ btn('random','随机搭配')+btn('portrait','保存透明图','primary'),back)
  document.querySelectorAll('[data-part]').forEach(el=>el.onchange=()=>{
    chosenPreset='';design[el.dataset.part]=el.value
    fitParts(design)
@@ -12215,7 +12323,7 @@ function lastPhoto(){
 field.addEventListener('wheel',e=>{
  if(!yardMax)return
  const old=yardOffset
- panYard(old+e.deltaY*264/field.clientHeight)
+ panYard(old+e.deltaY*320/field.clientWidth)
  if(old!==yardOffset)e.preventDefault()
 },{passive:false})
 function toggleHeart(id){
@@ -12224,12 +12332,38 @@ function toggleHeart(id){
  return state.hearts.includes(id)
 }
 // 只给弹层留一个系统返回位置。换页、翻牌和换场景不向历史逐次追加。
-let leavingLayer=false
+let leavingLayer=false,waitingInvite=''
+function clearGuestLink(){
+ const link=location.hash.slice(1)
+ if(!link||!unpackNote(link))return
+ history.replaceState(history.state,'',location.pathname+location.search)
+ layer.dataset.hash=''
+}
+function handleLink(){
+ const link=location.hash.slice(1)
+ waitingInvite=''
+ if(!link)return
+ if(!layer.hidden){layer.dataset.hash=location.hash;armBack()}
+ if(state.pending===null&&!state.chain){afterPack=null;followInvite(link);return}
+ if(!toy&&/^(photo1-|Y1[IS]-)/.test(link)){
+   const join=state.last[0]?.joinPhoto===link
+   resumeAfterPack(lead=>followPhoto(link,close,lead),'回去拍照',join)
+   toast('照片已收到，看完这包再入镜')
+ }else if(unpackNote(link)||link.startsWith('pair-')){
+   waitingInvite=link
+   toast('收到朋友的邀请，看完这包就能打开')
+ }
+}
 // 刷新后上一个历史项属于旧文档，下次开窗重新占位。
 if(history.state?.sheepLayer)history.replaceState(null,'')
 function armBack(){
  if(history.state?.sheepLayer||leavingLayer)return
- try{history.pushState({sheepLayer:true},'')}catch{}
+ // 邀请留在弹层，下面的首页不带串门码。接客后返回不会再次触发邀请。
+ const url=location.href
+ try{
+   if(location.hash&&unpackNote(location.hash.slice(1)))history.replaceState(null,'',location.pathname+location.search)
+   history.pushState({sheepLayer:true},'',url)
+ }catch{}
 }
 function disarmBack(){
  if(leavingLayer||!history.state?.sheepLayer)return
@@ -12247,6 +12381,8 @@ function stepBack(){
  else close()
 }
 window.addEventListener('popstate',e=>{
+ // 未接客就返回时，下面的首页已没有串门码。
+ if(!location.hash&&layer.dataset.hash&&unpackNote(layer.dataset.hash.slice(1)))layer.dataset.hash=''
  if(leavingLayer)leavingLayer=false
  else if(!e.state?.sheepLayer&&!layer.hidden&&location.hash===layer.dataset.hash)stepBack()
  if(!layer.hidden&&location.hash===layer.dataset.hash)armBack()
@@ -12284,10 +12420,10 @@ const actions={
  visitorBook:()=>visitorBook('',0,activeView==='visit'?returnVisit():$('.modal').returnGuest?.()||close),yardFilter:openYardFilter,
  showMatches:()=>applyYardFilter(readYardFilter()),
  clearMatches:()=>applyYardFilter(null),
- arrange:editYard,undoLayout,roster:()=>{rosterMode='全部';roster(0,'')},
+ undoLayout,roster:()=>{rosterMode='全部';roster(0,'')},
  rosterFilter:(_,el)=>{rosterMode=el.dataset.mode;roster()},
  place:id=>pickResidents('one',id),allOut:()=>pickResidents('all'),onlyLikes:()=>pickResidents('liked'),
- roam:()=>{garden().roam=!garden().roam;refreshEditor();drawField(performance.now());save()},
+ roam:()=>{garden().roam=!garden().roam;paintRoam();drawField(performance.now());save()},
  studio,random:shuffleDesign,
  preset:(_,el)=>{preset(el.dataset.name);studio()},
  mode:(_,el)=>{studioMode=el.dataset.mode;$('.studioModes .selected')?.classList.remove('selected');el.classList.add('selected');playStudio()},
@@ -12299,13 +12435,12 @@ const actions={
  browseSeries:id=>{const back=returnCollection();Object.assign(filter,{q:'',group:id,mode:'全部',rank:-1});gallery(0,back)},
  teamPack:openSeries,member:id=>inspect(matchedCard(id,$('#memorySearch')?.value||''),returnCollection()),
  memories:()=>memoryBook(0,'',activeView==='book'?returnCollection():close),replay,help:()=>help(),close,
- book:()=>gallery(0,activeView==='memories'?returnCollection():close),wallet:()=>ledger(),visit:()=>visit(),last:()=>recap(),
+ book:()=>{filter.q='';gallery(0,activeView==='memories'?returnCollection():close)},wallet:()=>ledger(),visit:()=>visit(),last:()=>recap(),
  audio:()=>{state.sound=!state.sound;save()
    $('#audio').innerHTML=art(state.sound?'audio':'mute')+(state.sound?'音效开':'音效关')
    $('#audio').setAttribute('aria-pressed',String(state.sound))
    if(mix)mix.gain.setTargetAtTime(state.sound?.55:0,audioContext.currentTime,.01)
    if(state.sound)sound()},
- prevYard:()=>panYard(yardOffset-175),nextYard:()=>panYard(yardOffset+175),
  result:i=>{const y=$('.scroll').scrollTop;inspect(state.last[i],()=>recap(y))},
  entry:id=>inspect(matchedCard(id,filter.q),returnCollection()),
  filter:(_,el)=>{
@@ -12342,11 +12477,7 @@ const actions={
    try{await navigator.clipboard.writeText(code);toast('串门码已复制')}
    catch{prompt('请复制串门码',code)}
  },
- firstTrip:()=>{
-   const back=returnVisit()
-   resumeAfterPack(()=>Object.keys(state.book).length?outgoing(back):back(),'选一只羊去串门')
-   preparePack(1)
- },
+ firstTrip:()=>startTrip(returnVisit()),
  outgoing:()=>outgoing(),preview:()=>previewGift(),inbox:()=>inbox(activeView==='visit'?returnVisit():$('.modal').back),withdraw,
  key:(_,el)=>typeKey(el.dataset.key),erase:()=>typeKey(''),
  letter:(_,el)=>openDuo(decode(letters.find(r=>r.id===el.dataset.key).code),decode(el.dataset.code),'',true,returnInbox()),
@@ -12367,7 +12498,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button')
  if(!b||!e.detail||b.disabled)return
  const id=b.dataset.do||b.id
- if(['key','erase','encore','prevPack','nextPack','switchPack','prevYard','nextYard'].includes(id))return
+ if(['key','erase','encore','prevPack','nextPack','switchPack'].includes(id))return
  const now=performance.now()
  const same=lastPress&&Math.hypot(e.clientX-lastPress.x,e.clientY-lastPress.y)<9
  if(same&&now-lastPress.time<220&&(lastPress.button===b||id==='back'&&lastPress.id===id||['download','accept','unseal','again','saveCast','applyPick','next'].includes(lastPress.id))){
@@ -12405,16 +12536,15 @@ document.addEventListener('pointerdown',e=>{
  drag={target,x:e.clientX,y:e.clientY,t:e.timeStamp,base:tear,offset:yardOffset,w:target.offsetWidth}
  if(target===field){
    clearTimeout(effectTimer)
-   if(editing)grabSheep(e)
-   else if(!yardFilter&&!arrivals.length){
+   if(!yardFilter&&!arrivals.length){
      const press=drag,[px,py]=fieldPoint(e),a=hitSheep(px,py,yardActors)
      if(a&&!a.v&&!a.custom&&a.i>=4){
        if(showcase?.m.encounter)showcase=null
        if(!showcase)press.hold=setTimeout(()=>{
          if(drag!==press||press.moved||!layer.hidden||!residents.includes(a))return
          grabSheep(e,a)
-         if(moving){a.lift=0;moving.quick=true;drawField(performance.now());sound('step')}
-       },360)
+         if(moving){a.lift=0;drawField(performance.now());sound('step')}
+       },200)
      }
    }
  }
@@ -12429,8 +12559,8 @@ document.addEventListener('pointermove',e=>{
  drag.moved=true
  if(target===field){
    if(moving){moveSheep(e);drawField(performance.now());return}
-   if(yardMax)panYard(offset-dy*264/field.clientHeight)
-   else if(!editing&&e.pointerType==='touch'){
+   if(yardMax)panYard(offset-dy*320/field.clientWidth)
+   else if(e.pointerType==='touch'){
      window.scrollBy(0,(drag.lastY??y)-e.clientY)
      drag.lastY=e.clientY
    }
@@ -12479,7 +12609,11 @@ function finishDrag(e){
  }
  if(moved)noClickUntil=performance.now()+150
  if(target===field){
-   if(moving){noClickUntil=performance.now()+250;dropSheep(cancel)}
+   // 按久了没拖走，仍算点了一下，照常打开卡片。
+   if(moving){
+     if(moved)noClickUntil=performance.now()+250
+     dropSheep(cancel||!moved)
+   }
    return
  }
  if(target.classList.contains('flip')){
@@ -12501,7 +12635,6 @@ document.addEventListener('pointerup',finishDrag)
 document.addEventListener('pointercancel',finishDrag)
 field.addEventListener('click',e=>{
  if(performance.now()<noClickUntil)return
- if(editing)return
  if(showcase){showcase=null;drawField(performance.now());return}
  const [x,y]=fieldPoint(e)
  if(hitCracker(x,y)){lightCracker();return}
@@ -12540,6 +12673,44 @@ document.addEventListener('keydown',e=>{
    else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}
  }
 })
+// 标签页只记串门的下一步。牌和收藏仍从已校验的存档恢复。
+const tripKey=storeKey+'.firstTrip'
+function rememberTrip(trip){
+ try{
+   if(trip)sessionStorage.setItem(tripKey,JSON.stringify(trip))
+   else sessionStorage.removeItem(tripKey)
+ }catch{}
+}
+function startTrip(back,restoring=false){
+ rememberTrip({kind:'send'})
+ resumeAfterPack(()=>{
+   if(!Object.keys(state.book).length){rememberTrip(null);back();return}
+   pickForTrip(back)
+ },'选一只羊去串门')
+ if(!restoring)preparePack(1)
+}
+function pickForTrip(back){
+ rememberTrip({kind:'pick'})
+ outgoing(()=>{rememberTrip(null);back()})
+}
+function restoreTrip(){
+ let trip
+ try{trip=JSON.parse(sessionStorage.getItem(tripKey))}catch{}
+ if(!trip)return
+ const pending=state.pending!==null
+ if(location.hash||volatile||(!pending&&performance.getEntriesByType('navigation')[0]?.type!=='reload')){
+   rememberTrip(null);return
+ }
+ const back=()=>visit()
+ if(trip.kind==='send'){
+   startTrip(back,true)
+   if(!pending)state.last.length?recap():preparePack()
+ }else if(trip.kind==='pick'&&Object.keys(state.book).length)pickForTrip(back)
+ else if(trip.kind==='pair'&&typeof trip.code==='string'&&decode(trip.code)&&guestList().some(v=>v.code===trip.code&&present(v))){
+   relayVisit={code:trip.code,ticket:isTicket(trip.ticket)?trip.ticket:'',back:close}
+   if(!pending)preparePack()
+ }else rememberTrip(null)
+}
 const ready=Promise.resolve().then(()=>{
 packImage=packet()
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=art(el.dataset.icon))
@@ -12550,29 +12721,18 @@ setInterval(()=>{
  else supply()
 },1000)
 home();requestAnimationFrame(tick)
-if(volatile)toast('未能读取存档，当前使用临时进度')
+if(volatile)showSaveWarning()
+restoreTrip()
 if(location.hash==='#studio')studio()
 else if(state.pending!==null||state.chain){
- // 从朋友的照片进入时，先续看上一包，避免跳过已入账的卡。
- const link=location.hash.slice(1)
- if(!toy&&/^(photo1-|Y1[IS]-)/.test(link)){
-   const join=state.last[0]?.joinPhoto===link
-   resumeAfterPack(lead=>followPhoto(link,close,lead),'回去拍照',join)
- }
+ handleLink()
  queue=state.last.slice();theme=state.last.at(-1)?.theme||0
  if(!packs[theme])theme=0
  packImage=packet(theme);artCache.delete('packet');$('#foil').innerHTML=art('packet');$('#packName').textContent=packs[theme].name
  if(state.pending!==null)reveal();else preparePack(5)
 }
-else followInvite()
-window.addEventListener('hashchange',()=>{
- const link=location.hash.slice(1)
- if(state.pending===null&&!state.chain){afterPack=null;followInvite()}
- else if(!toy&&/^(photo1-|Y1[IS]-)/.test(link)){
-   resumeAfterPack(()=>followPhoto(link))
-   toast('照片已收到，看完这包再入镜')
- }
-})
+else handleLink()
+window.addEventListener('hashchange',handleLink)
 
 })
 
