@@ -10895,36 +10895,9 @@ function positions(n,style){
  })
  return plan
 }
-// 照着羊圈里的站位拍。装得下就原样搬过来，装不下就按同样的先后往里挤一挤。
-// 草地、院子和羊圈同宽，羊圈的 320 格对应照片的 384 格。
-function yardPositions(list){
- const spots=list.map(({card,key,visit})=>{
-   const a=visit?yardActors.find(b=>b.v===visit):yardActors.filter(b=>!b.v&&b.id===card.id)[+key.split('.')[1]]
-   return a&&[a.homeX,a.homeY]
- })
- if(spots.every(Boolean)){
-   const xs=spots.map(p=>p[0]),ys=spots.map(p=>p[1])
-   const left=Math.min(...xs),wide=Math.max(...xs)-left||1,top=Math.min(...ys),tall=Math.max(...ys)-top||1
-   // 从大往小试，相邻的羊不叠在一起就用这个大小。
-   for(let w=list.length>1?132:198;w>=52;w-=4){
-     const plan=spots.map(([x,y])=>({
-       x:wide<2?192:w*.52+(x-left)/wide*(384-w*1.04),
-       y:tall<2?290:112+w*.5+(y-top)/tall*(362-w),w
-     }))
-     if(plan.every((p,i)=>plan.every((q,j)=>j<=i||Math.hypot(p.x-q.x,p.y-q.y)>=w*.84)))return plan
-   }
- }
- const order=list.map((_,i)=>i).sort((a,b)=>(spots[a]?.[1]??1e6)-(spots[b]?.[1]??1e6)||(spots[a]?.[0]??0)-(spots[b]?.[0]??0))
- const plan=[]
- positions(list.length,'草地').forEach((p,k)=>{
-   const wave=v=>Math.sin(k*v+v)*p.w*.17
-   plan[order[k]]={x:Math.max(18,Math.min(366,p.x+wave(2.4))),y:p.y+wave(4.1),w:p.w}
- })
- return plan
-}
 function frameBackground(g,n,style,table=0){
- if(style==='草地'||style===yardStyle){
-   meadowBackdrop(g,384,512,style===yardStyle?'咩咩大院':n+' 只羊的全家福')
+ if(style==='草地'){
+   meadowBackdrop(g,384,512,n+' 只羊的全家福')
    return
  }
  g.imageSmoothingEnabled=false
@@ -10947,14 +10920,16 @@ function member(g,canvas,x,y,d,rim){
 // 不想打字的，点一下就能用。
 const wishes=['新年快乐，常常相见','平安喜乐，万事顺意','少加班，多见面','恭喜发财，年年有余','吃好睡好，咩咩都好','今年也要好好吃饭',...feasts.slice(1).map(f=>f.wish)]
 const scenicStyles=['摩天轮','专列','影院']
-const yardStyle='羊圈'
+// 按钮上写全名。图里记的仍是原来的名字，旧照片才能读。
+const sceneNames={饭桌:'年夜饭',专列:'火车',影院:'电影院'}
+const sceneName=s=>sceneNames[s]||s
 async function render(target,list,style,width,watch,animate=false,table=0){
  if(scenicStyles.includes(style))return scenicPicture(target,scenicStyles.indexOf(style),list.map(a=>a.card),width/384)
  target.width=width;target.height=Math.round(width*4/3)
  const g=target.getContext('2d')
  if(!g)throw Error('无法分配画布')
  g.scale(width/384,width/384)
- const n=list.length,plan=style===yardStyle?yardPositions(list):positions(n,style)
+ const n=list.length,plan=positions(n,style)
  if(animate&&!reduced&&n<=30){
    const back=surface(768,1024),bg=back.getContext('2d')
    bg.scale(2,2);frameBackground(bg,n,style,table)
@@ -11011,7 +10986,6 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
  let unique=true,effect=shot?.effect||0,relayPhoto=!!shot,undo=null,words='',tab=shot?'scene':'cast',table=shot?.table||0
  let style=shot?.style||(list.length===1?'雪地':'饭桌')
  const picture=()=>({cards:list.map(a=>photoShape(a.card)),style,effect,table})
- const yardOnly=()=>style===yardStyle
  function rememberCast(){
    const rows=list.filter(a=>a.key.startsWith('m')).map(a=>({key:a.key,look:a.card.look}))
    // 三十只以上放不下二维码，不记成下次的默认阵容。
@@ -11070,12 +11044,13 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
    const n=list.length
    if(n>capacity(style)){
      style=n>48?'草地':'饭桌'
-     message||='羊多，'+n+' 只都换到'+style+'拍啦'
+     message||='羊多，'+n+' 只都换到'+sceneName(style)+'拍啦'
    }
    const join=relayPhoto&&n<maxGuests,invite=incoming&&join
    // 三十只以内的码能接着加羊。再多就放首页的码，朋友扫了能来玩。
    const joinable=()=>seated().length<=maxGuests
-   const scenes=[...photoScenes,...laterScenes,...(relayPhoto||pair?[]:[yardStyle])]
+   // 有座位的场景在前，能站下所有羊的草地、雪地放最后。
+   const scenes=[...photoScenes.slice(0,4),...laterScenes,...photoScenes.slice(4)]
    const tabs=[...(relayPhoto?[]:[['cast','选羊']]),['scene','场景'],['frame','相框'],['words','祝福']]
    if(!tabs.some(([key])=>key===tab))tab='scene'
    const visitBack=pair&&!pair.received
@@ -11098,7 +11073,7 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
      const m=seated().length
      img.alt=m+' 只小羊的合照'
      print.textContent=toy?'保存图片':'保存图片，发给好友'
-     $('.photoCount').textContent=m<n?style+'坐 '+m+' 只，一共选了 '+n+' 只':toy?n+' 只':
+     $('.photoCount').textContent=m<n?sceneName(style)+'坐 '+m+' 只，一共选了 '+n+' 只':toy?n+' 只':
        n>maxGuests?n+' 只都在 · 朋友扫码能来玩':
        n===maxGuests?'坐满 30 只啦，朋友扫码能看这张图':n+' 只 · 朋友扫码还能加 '+(maxGuests-n)+' 只'
      for(const b of document.querySelectorAll('[data-tab]')){
@@ -11121,9 +11096,9 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
            const cv=surface(1),result=await render(cv,people,style,width,alive,false,table)
            if(!result||!alive()){cv.width=cv.height=1;return}
            finishPhoto(cv,effect)
-           base=cv;baseKey=key;plan=yardOnly()?[]:result.map((p,i)=>({...p,who:people[i]}))
+           base=cv;baseKey=key;plan=result.map((p,i)=>({...p,who:people[i]}))
          }
-         const code=joinable()?pictureLink(people.map(a=>photoShape(a.card)),yardOnly()?'草地':style,effect,table):gameLink()
+         const code=joinable()?pictureLink(people.map(a=>photoShape(a.card)),style,effect,table):gameLink()
          output=pictureFooter(base,toy?'':code,people.length,words)
          portion=base.height/output.height
          // 微信里长按能存的是内嵌图，所以不用临时地址。
@@ -11152,9 +11127,9 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
      tab=key;panel.className='deskPanel '+key;panel.replaceChildren();label()
      if(key==='scene')for(const s of scenes){
        const full=n>capacity(s)
-       const b=option(s+(full?'<small>坐 '+capacity(s)+' 只</small>':''),s===style,()=>{
+       const b=option(sceneName(s)+(full?'<small>坐 '+capacity(s)+' 只</small>':''),s===style,()=>{
          // 接来的照片不能把朋友的羊请下去。
-         if(full&&relayPhoto){toast(s+'只坐得下 '+capacity(s)+' 只');return}
+         if(full&&relayPhoto){toast(sceneName(s)+'只坐得下 '+capacity(s)+' 只');return}
          style=s;openTab(key);draw()
        },full&&relayPhoto?'full':'')
        b.dataset.scene=s
@@ -11204,7 +11179,7 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
        }).id='family'
        const prior=lastPhoto()
        if(prior&&!toy)option('接着上次那张<small>'+prior.cards.length+' 只</small>',false,()=>groupCamera(()=>pose(),{shot:prior})).id='laterPhoto'
-       note(n>maxGuests&&!toy?'选 30 只以内，朋友扫码还能把自己的羊加进来':yardOnly()?'按羊圈里的位置拍，想换位置就去布置羊圈':n>1?'点照片里的两只羊，可以换位置':'')
+       note(n>maxGuests&&!toy?'选 30 只以内，朋友扫码还能把自己的羊加进来':n>1?'点照片里的两只羊，可以换位置':'')
      }
    }
    openTab(tab)
