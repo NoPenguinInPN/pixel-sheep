@@ -7165,7 +7165,10 @@ function reveal(){
  const nextCard=state.last[index+1],more=state.chain&&n<25
  const packLabel=state.chain?'第 '+(Math.floor(index/5)+1)+' / 5 包':n>5?'第 '+(Math.floor(index/5)+1)+' 包':null
  const label=packs.find((_,i)=>i===c.theme)?.name||packs[0].name
- show('reveal','<div class="reveal"><div class="rail"><span>'+(packLabel||label)+'　'+(c.count===1?'首次收录':'第 '+c.count+' 只')+'</span><b>'+(index%5+1)+' / '+(5)+'</b>'+(state.chain?btn('endRun','结束连开'):'')+'</div>'+
+ const canPose=catalog[c.id].rank>=3
+ const countText=c.count===1?'首次收录':'第 '+c.count+' 只'
+ const status=canPose?(packLabel||countText):(packLabel||label)+'　'+countText
+ show('reveal','<div class="reveal"><div class="rail"><span>'+status+'</span><b>'+(index%5+1)+' / '+(5)+'</b>'+(canPose?btn('cardPhoto','拍合照'):'')+(state.chain?btn('endRun','结束连开'):'')+'</div>'+
  '<div class="stack"><div class="flip">'+collectorCard(c)+'</div>'+
  '<div class="peek">'+cardUnderlay(nextCard,nextCard?.shown)+'</div></div>'+
  '<div class="rail">'+btn('prev','‹ 上一张')+heart+btn('turn','↷ 看背面')+'</div>'+
@@ -9984,7 +9987,7 @@ function bindNotes(c){
 // 来访与收藏分开保存。同一只羊可以在不同朋友的院子做客。
 let fromName='',guestMessage='',guestRows=[],meadowEnd=0,focusGuests=false
 const guestName=s=>Array.from(cleanNote(s||'')).slice(0,8).join('')
-const guestLabel=v=>v.name?'客 · '+v.name:'客'
+const guestLabel=v=>v.name?'客 · '+v.name:''
 let yardActors=[]
 const guestList=()=>state.visits||[]
 const present=v=>Date.now()<v.until
@@ -10007,6 +10010,7 @@ function recordGuest(){
 }
 function guestBadge(ctx,v,x,y){
  const label=guestLabel(v)
+ if(!label)return
  ctx.save()
  ctx.scale(1/3,1/3)
  ctx.font='600 23px "PingFang SC", sans-serif'
@@ -10111,8 +10115,10 @@ function photoCard(c,note=''){
  ctx.save()
  ctx.fillStyle=brick;ctx.beginPath();ctx.roundRect(63,56,72,140,12);ctx.fill()
  txt('新',99,115,47,paper);txt('春',99,173,47,paper);ctx.restore()
- txt(catalog[c.id].name,480,826,77,ink,850,'"Songti SC",STSong,"Noto Serif CJK SC",serif')
- txt(note||catalog[c.id].quote,480,897,42,'#76473b',841)
+ txt(catalog[c.id].name,480,797,60,ink,850,'"Songti SC",STSong,"Noto Serif CJK SC",serif')
+ const details=c.traits.map(t=>ranks[t.rank]+' '+traits[t.rank][t.idx]).join(' · ')
+ txt('品级 '+ranks[catalog[c.id].rank]+'　'+(details?'特质 '+details:'无特质'),480,850,34,brick,850)
+ txt(note||catalog[c.id].quote,480,906,40,'#76473b',841)
  for(let i=56;i<918;i+=21)r(i,932,10,3,'#d7b98f')
  e(22,932,13,13,'#d7b98f');e(938,932,13,13,'#d7b98f')
  const code=encode(c)
@@ -11753,7 +11759,7 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
            base=cv;baseKey=key;plan=result.map((p,i)=>({...p,who:people[i]}))
          }
          const code=joinable()?pictureLink(people.map(a=>photoShape(a.card)),style,effect,table):gameLink()
-         output=pictureFooter(base,toy?'':code,people.length,words)
+         output=pictureFooter(base,toy?'':code,people.length,words|| (people.length===capacity(style)?'新年快乐，常常相见':''))
          portion=base.height/output.height
          // 微信里长按能存的是内嵌图，所以不用临时地址。
          const src=output.toDataURL('image/png')
@@ -11872,7 +11878,7 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
      if(!list.every(validNow)){pose('有来客回家了，已更新照片');return}
      rememberCast()
      download(img.src,'像素小羊_合照_'+seated().length+'只.png')
-     back=close;$('.modal').setBack(close)
+     if(state.pending===null){back=close;$('.modal').setBack(close)}
      toast('没自动保存的话，长按图片也能存')
    }
  }
@@ -11959,7 +11965,7 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
      const group=oneEach?byId.get(a.card.id):[a]
      for(const person of group){
        if(person.visit){
-         choices.push({person,card:person.card,label:guestLabel(person.visit)})
+         choices.push({person,card:person.card,label:guestLabel(person.visit)||catalog[person.card.id].name})
        }else if(!seen.has(person.card.id)){
          seen.add(person.card.id)
          const target=group.find(v=>!v.visit&&chosen.includes(v))||person
@@ -11992,7 +11998,7 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
        b.dataset.idx=String(s.id)
        b.innerHTML=previewArt(card)
        const title=document.createElement('span')
-       title.textContent=a.visit?guestLabel(a.visit)+' · '+s.name:nickname(card)||s.name
+       title.textContent=a.visit?[guestLabel(a.visit),s.name].filter(Boolean).join(' · '):nickname(card)||s.name
        b.append(title)
        const multi=oneEach&&byId.get(s.id).some(v=>v.visit)&&byId.get(s.id).length>1
        if(multi||!a.visit&&Object.keys(state.book[s.id].looks).length>1){
@@ -12234,7 +12240,7 @@ function stepBack(){
  lastPress=null
  if(layer.hidden)return
  if($('.effectNote:not([hidden])')){hideEffect();return}
- if(state.chain){finishRun();return}
+ if(state.chain&&['seal','tear','reveal'].includes(activeView)){finishRun();return}
  if(activeView==='reveal'||activeView==='tear'){recap();return}
  const panel=$('.modal')
  if(panel)panel.back()
@@ -12325,6 +12331,11 @@ const actions={
  },
  swatchBook:()=>swatchBook(current,backTo),
  photo:()=>groupCamera(),poster:()=>poster(current),
+ cardPhoto:()=>{
+   if(activeView!=='reveal'||$('.flip')?.dataset.leaving)return
+   pauseDeck();finishEntrance?.()
+   groupCamera(reveal,{first:state.last[state.pending]})
+ },
  invitePhoto:()=>groupCamera(returnDetail(),{first:current}),
  copy:async(_,el)=>{
    const code=el.dataset.code
