@@ -297,19 +297,18 @@ html{overscroll-behavior:none}
 .yard .yardBar>#yardHead{flex:0 1 auto;display:flex;align-items:center;gap:8px;min-width:0;margin:0 auto 0 0;padding:0;overflow:hidden}
 .yard .yardBar #yardTitle{flex:none;color:var(--dark)}
 .yard .yardBar #yardCount{min-width:0;overflow:hidden;font-weight:800;color:var(--brown)}
-.yard .yardBar>#yardManage{position:relative;flex:none;height:26px;min-height:0;margin:0;padding:0 10px;border:2px solid var(--dark);border-radius:8px;background:#ffd863;box-shadow:none;color:var(--dark);font-size:var(--line);line-height:20px;font-weight:800}
+.yard .yardBar>#yardManage{position:relative;flex:none;height:26px;min-height:0;margin:0;padding:0 10px;border:2px solid var(--dark);border-radius:8px;background:#fff6dc;box-shadow:inset 0 -3px #f0cf98;color:var(--dark);font-size:var(--line);line-height:20px;font-weight:800}
 .yard .yardBar>#yardManage::after{content:'';position:absolute;inset:-11px 0}
-.yard .yardBar .findBar{position:static;flex:0 1 104px;min-width:64px;padding:0;background:none}
+.yard .yardBar .findBar{position:static;flex:0 99 152px;min-width:64px;padding:0;background:none}
 .yard .yardBar #yardSearch{padding:0 9px;border:0;border-radius:8px;background:#fffaeb;box-shadow:none;color:var(--dark);font-weight:800}
 /* 输入时保持 16 像素，避免手机自动放大页面。 */
 .yard .yardBar #yardSearch:focus,.yard .yardBar #yardSearch:not(:placeholder-shown){font-size:16px}
 .yard .yardBar #yardSearch::placeholder{font-size:var(--line);font-weight:800;color:var(--brown);opacity:1}
 .yard .yardBar #yardSearch:focus-visible{outline:2px solid var(--berry);outline-offset:0}
-.yard .yardBar:has(#yardSearch:focus) .findBar{flex:1}
 #yardHits{z-index:3;top:calc(100% + 3px);max-height:min(215px,var(--field,36svh));white-space:normal}
 #yardHits button{font-size:14px;color:var(--dark)}
 #yardHits span{font-size:14px;color:inherit}
-@media(min-width:801px){.yard .yardBar{padding:0 14px 4px 18px;gap:12px;--line:16px}.yard .yardBar .findBar{flex-basis:170px}}
+@media(min-width:801px){.yard .yardBar{padding:0 14px 4px 18px;gap:12px;--line:16px}.yard .yardBar .findBar{flex-basis:210px}}
 #field{aspect-ratio:320/264}
 @media(min-width:801px){.shell{padding:12px 0 8px}footer{margin-top:9px}}
 @media(max-width:800px){
@@ -431,10 +430,12 @@ html{overscroll-behavior:none}
 .cardTools{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;width:min(100%,360px);margin:14px auto 0}
 .cardTools button{min-height:44px;padding:8px 2px;font-size:15px;white-space:nowrap}
 .cardTools [aria-pressed=true]{color:var(--berry)}
-/* 有昵称时，昵称和性格章同一行，和没昵称的卡片一样。羊名用小字放在正下方。 */
-.nameplate.named{flex-wrap:wrap;align-content:center;gap:.9cqw 3cqw}
+/* 有昵称时，昵称和性格章同一行，和没昵称的卡片一样。羊名用小字放在正下方，三行字的上下空隙相等。 */
+.nameplate.named{display:grid;grid-template-columns:auto auto;align-content:center;gap:3.5cqw 2.4cqw;padding:3.4cqw 1cqw 0}
+.nameplate.named span{white-space:nowrap}
+.named+.inscription p{position:relative;top:1.4cqw}
 .nameplate.named h2{font-size:7.6cqw!important;white-space:nowrap}
-.nameplate em{order:1;flex:0 0 100%;font-style:normal;font-size:3.9cqw;line-height:1.2;color:#8a5b3d}
+.nameplate em{grid-area:2/1/auto/-1;font-style:normal;font-size:3.9cqw;line-height:1.2;color:#8a5b3d}
 .swatchEntry{display:flex;width:min(100%,360px);margin:12px auto 4px;padding:6px 14px 8px 8px;min-height:56px;gap:10px;justify-content:flex-start;text-align:left}
 .swatchEntry>span:nth-child(2){flex:1;min-width:0}
 .swatchEntry b,.swatchEntry small{display:block}
