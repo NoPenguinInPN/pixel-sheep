@@ -713,51 +713,49 @@ footer button.plain{font-size:12px}
 
 .emptyFeast{text-align:center;padding:12px 0}
 .emptyFeast img{width:40%;margin:auto}
-/* 合照页。照片在上，四组设置共用下面一块地方，宽屏时排在右边。 */
-.photoBody{display:grid;gap:10px;justify-items:center}
+/* 合照页。照片一律 3:5。下面的说明只占一行，设置区固定两行高，切换页签时照片和按钮都不动。 */
+.photoBody{display:grid;gap:8px;justify-items:center;align-content:start}
 .photoStage{width:100%}
-.groupFilm{position:relative;width:min(100%,36svh);aspect-ratio:3/4;margin:0 auto;background:#ffe3b4;border:2px solid var(--dark);border-radius:8px;overflow:hidden;box-shadow:0 3px #dda868}
-.groupFilm.coded{aspect-ratio:3/5;width:min(100%,27.5svh)}
-.groupFilm.snapshot{aspect-ratio:4/5}
+.groupFilm{position:relative;height:clamp(170px,calc(100svh - 380px),560px);aspect-ratio:3/5;margin:0 auto;background:#ffe3b4;border:2px solid var(--dark);border-radius:8px;overflow:hidden;box-shadow:0 3px #dda868}
 #mealImage{width:100%;height:100%;display:block;object-fit:contain;user-select:auto;-webkit-touch-callout:default}
 .groupFilm .finder{position:absolute;transform:translate(-50%,-50%);border:2px dashed #ba2b3c;outline:2px solid #fffaed;border-radius:50%;pointer-events:none}
-.groupStatus{margin-top:7px;text-align:center;font-size:13px;line-height:1.4;color:#80402d}
-.photoDesk{width:100%;max-width:440px;display:flex;flex-direction:column;gap:9px}
-.photoCount{text-align:center;font-size:14px;line-height:1.45;color:#92283b;text-wrap:balance}
+.photoLine{margin-top:8px;height:20px;line-height:20px;text-align:center;font-size:14px;color:#92283b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photoLine:has(.groupStatus:not(:empty)) .photoCount{display:none}
+.photoDesk{width:100%;max-width:440px;display:flex;flex-direction:column;gap:8px}
 .deskTabs{display:flex;border:2px solid var(--dark);border-radius:10px;overflow:hidden;background:#ffe9bd}
-.deskTabs button{flex:1;border:0;border-radius:0;box-shadow:none;background:none;padding:9px 2px;font-size:15px;min-height:42px;translate:none}
+.deskTabs button{flex:1;border:0;border-radius:0;box-shadow:none;background:none;padding:6px 2px;font-size:15px;min-height:40px;translate:none}
 .deskTabs button+button{border-left:1px solid #dcae74}
 .deskTabs button.selected{background:var(--dark);color:#fff3d4;box-shadow:none}
-.deskPanel{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;justify-content:center;min-height:92px}
-@media(min-height:760px){.deskPanel{min-height:136px}}
-.deskPanel button{min-height:40px;padding:6px 11px;font-size:14px;border-radius:9px;box-shadow:0 2px var(--dark)}
+.deskPanel{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:44px;gap:8px;height:98px}
+.deskPanel button{min-width:0;min-height:0;height:44px;padding:2px;font-size:14px;border-radius:9px;box-shadow:0 2px var(--dark);flex-wrap:wrap;gap:0 5px;align-content:center;line-height:1.25}
 .deskPanel button small{font-size:12px;color:#8a5b3d}
 .deskPanel button.selected{background:#fff3d4;color:var(--berry);box-shadow:inset 0 0 0 2px var(--berry)}
 .deskPanel button.full{color:#a98e78;background:#f4e6cb;box-shadow:0 2px #b99a80;border-color:#a98e78}
-.deskPanel.frame button{width:calc(25% - 6px);padding:6px 2px;font-size:13px;gap:5px}
+.deskPanel.scene{grid-template-columns:repeat(5,1fr);gap:8px 6px}
+.deskPanel .swapFeast{background:#ffdc8e}
+.deskPanel.scene small{flex-basis:100%;font-size:11px}
+.deskPanel.cast{display:flex;flex-wrap:wrap;align-content:flex-start}
+.deskPanel.cast button{flex:1;gap:0 6px;padding-inline:8px;white-space:nowrap;flex-wrap:nowrap}
+.deskPanel.words{grid-template-columns:1fr auto}
+.deskPanel.words button{padding-inline:14px}
+.deskNote{grid-column:1/-1;flex-basis:100%;align-self:start;text-align:center;font-size:13px;line-height:1.5;color:#8a5b3d;text-wrap:balance}
 .deskPanel i{width:15px;height:15px;border-radius:3px;border:3px solid;background:#fff8e4;flex:none}
 .frame0{border-color:#e3cba5!important}.frame1{border-color:#e0a02e!important;outline:1px solid #b42a35}.frame2{border-color:#8fc3ea!important}.frame3{border-color:#f08a9b!important}
 .frame4{border-color:#1f6a52!important}.frame5{border-color:#c8323a!important;background:#ffc33f!important}.frame6{border-color:#d7303c!important}.frame7{border-color:#2b2140!important;background:#4fe3ae!important}
-#wishText{width:100%;flex:1 1 100%;font-size:16px;min-height:42px}
-.deskPanel.words button{width:calc(50% - 4px);font-size:13px;padding:5px 2px;min-height:38px;white-space:nowrap}
+#wishText{min-width:0;width:100%;height:44px;font-size:16px}
 .photoFoot{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
 .photoFoot:empty{display:none}
 .photoFoot .plain{font-size:14px;min-height:36px}
 #screen .modal:has(.groupFilm){animation:none;gap:9px;width:min(100%,520px)}
 #screen .modal:has(.groupFilm) .actions button{flex:1;min-width:0;font-size:clamp(13px,4vw,16px);white-space:nowrap;padding:10px 4px}
-@media(max-height:640px){
- .groupFilm{width:min(100%,23svh)}.groupFilm.coded{width:min(100%,20svh)}
- .deskTabs button{min-height:38px;padding-block:6px}.photoCount{font-size:13px}
- .photoBody{gap:6px}.photoDesk{gap:7px}.groupStatus{margin-top:4px;font-size:12px}
- .deskPanel button{min-height:36px}
-}
+@media(max-height:640px){.groupFilm{height:calc(100svh - 386px)}}
+@media(max-width:350px){.deskPanel button{padding-inline:0}.deskPanel button{font-size:13px}.deskPanel.scene small{font-size:10px}.photoLine{font-size:13px}}
 @media(min-width:801px){
  #screen .modal:has(.groupFilm){width:min(100%,860px)}
  .photoBody{grid-template-columns:auto 1fr;gap:26px;align-items:center;padding:6px 10px 10px}
  .photoStage{width:auto}
- .groupFilm{width:min(400px,52svh)}.groupFilm.coded{width:min(380px,43svh)}
+ .groupFilm{height:clamp(320px,calc(100svh - 262px),620px)}
  .photoDesk{justify-self:center}
- .deskPanel{min-height:140px}
 }
 </style>
 </head>
@@ -3839,8 +3837,11 @@ function background(){
    box(x,32,17,18,'#ffe3a6',cocoa)
    for(let i=0;i<3;i++){r(x+3+i*5,32,2,18,wood);r(x,35+i*5,17,2,wood)}
  }
+ // 窗花和门边的春联
+ for(const x of [214,285]){for(let i=0;i<5;i++)r(x-i,36+i,2*i+1,1,red);for(let i=0;i<4;i++)r(x-3+i,41+i,7-2*i,1,red);r(x-1,40,3,2,'#ffe3a6')}
  for(let x of [194,228,270,303]){box(x,27,4,36,wood,cocoa);r(x,28,1,35,'#e39a63')}
  r(192,25,118,5,ink);r(193,26,116,2,wood)
+ for(const x of [234,264]){r(x,31,5,28,wine);r(x,32,4,26,red);for(let i=0;i<4;i++)r(x+1,34+i*6,2,3,gold)}
  for(let i=0;i<23;i++){
    const left=205-i,right=292+i
    r(left,5+i,right-left,1,ink)
@@ -4038,6 +4039,7 @@ function drawField(t,advance=true){
    }
  }
  ctx.drawImage(landscape,0,238,320,26,0,238+yardMax,320,26)
+ drawPole(t)
  for(let i=0;i<10;i++){
    let x=Math.round((t/70+37*i)%330)-5,y=4+(i*3)%25;r(x,y,3,1,'#ffffff90')
  }
@@ -4140,6 +4142,7 @@ function drawField(t,advance=true){
  }
  if(moving)draw(moving.a)
  else meetNeighbors(sorted,t)
+ if(crackerStart){ctx.save();ctx.translate(0,yardOffset);drawFireworks(t);ctx.restore()}
  for(let p of floaters){
    let dy=Math.floor((t-p.at)/40)
    star(p.x,p.y-dy,gold,2)
@@ -4150,8 +4153,69 @@ function drawField(t,advance=true){
  floaters=floaters.filter(p=>t-p.at<720)
 }
 function tick(t){
- if(!document.hidden&&layer.hidden&&t-lastTick>((arrivals.length||showcase)?32:65)&&(!reduced||!lastTick||floaters.length||showcase||waiting.length||moving)){drawField(t);lastTick=t}
+ if(!document.hidden&&layer.hidden&&t-lastTick>((arrivals.length||showcase||crackerStart)?32:65)&&(!reduced||!lastTick||floaters.length||showcase||crackerStart||waiting.length||moving)){drawField(t);lastTick=t}
  requestAnimationFrame(tick)
+}
+
+;
+// 羊圈的鞭炮。点一下，炮仗从下往上响，天暗下来放一轮烟花，附近的羊跟着蹦。
+const crackerAt=178,crackerLength=6600
+const crackerSeen=storeKey+'.cracker'
+let crackerStart=0,crackerCue=0
+let crackerHint=true
+try{crackerHint=!localStorage.getItem(crackerSeen)}catch{}
+const crackerShows=[[1.9,72,60,46,'#ffd46a'],[2.5,236,50,42,'#ff7f8c'],[3.1,150,86,54,'#79e6d0'],[3.7,276,96,38,'#c89bff'],[4.1,44,108,40,'#ff9f52'],[4.6,196,56,58,'#ffd46a']]
+const hitCracker=(x,y)=>Math.abs(x-crackerAt)<17&&y<64
+function lightCracker(){
+ const now=performance.now()
+ if(crackerStart&&now-crackerStart<crackerLength)return
+ crackerStart=now;crackerCue=0;crackerHint=false
+ try{localStorage.setItem(crackerSeen,'1')}catch{}
+ drawField(now)
+}
+function drawPole(t){
+ const {r}=ground,age=crackerStart?(t-crackerStart)/1000:99
+ r(crackerAt-9,7,2,51,wine);r(crackerAt-8,7,1,51,'#d8a45c');r(crackerAt-8,7,11,2,wine)
+ // 每一节炸掉就少一节，放完再挂一串新的。
+ const left=age<1.8&&!reduced?Math.ceil(11*(1-age/1.8)):age<crackerLength/1000&&!reduced?0:11
+ r(crackerAt,9,1,left*4,'#ffcf4a')
+ for(let i=0;i<left;i++){
+   const y=11+i*4
+   r(crackerAt-4,y,4,3,wine);r(crackerAt+1,y+1,4,3,wine);r(crackerAt-4,y,3,2,red);r(crackerAt+2,y+1,3,2,red);r(crackerAt-4,y,1,2,gold)
+ }
+ if(age<1.8&&!reduced){
+   const y=11+left*4,k=Math.floor(age*22)
+   for(let i=0;i<11;i++){
+     const a=i*2.4+k,d=4+(i*7+k*3)%11
+     r(crackerAt+Math.cos(a)*d,y+Math.sin(a)*d*.7,2,2,i%3?red:gold)
+   }
+   ground.star(crackerAt,y,k%2?cream:gold,3)
+ }else if(crackerHint&&!reduced&&Math.floor(t/600)%2)ground.star(crackerAt,56,gold,2)
+ // 地上的红纸屑留到夜空亮回来。
+ if(age<crackerLength/1000)for(let i=0;i<26*Math.min(1,age/1.8);i++)r(crackerAt-24+i*19%49,60+i*11%17,2,1,i%4?red:gold)
+}
+function drawFireworks(t){
+ if(!crackerStart)return
+ const age=(t-crackerStart)/1000,end=crackerLength/1000
+ if(age>=end){crackerStart=0;return}
+ const {ctx,r}=ground
+ ctx.save()
+ const night=Math.min(1,Math.max(0,(age-.9)/.7),Math.max(0,(end-age)/.8))
+ ctx.globalAlpha=night*.5;r(0,0,320,264,'#151743')
+ for(const [at,x,y,size,c] of crackerShows){
+   const f=reduced?.75:(age-at)/1.5
+   if(!reduced&&f>-.3&&f<0){ctx.globalAlpha=night;for(let i=0;i<4;i++)r(x,y-f/.3*110+i*4,2,3,i?'#ffcf4a90':cream)}
+   if(f<0||f>1)continue
+   ctx.globalAlpha=Math.min(1,(1-f)*2)*night
+   burst(r,x,y,size,1-(1-Math.min(1,f*1.5))**3,c)
+ }
+ ctx.restore()
+ const cues=[.02,.3,.6,.9,1.2,1.5,...crackerShows.map(v=>v[0])]
+ while(crackerCue<cues.length&&age>=cues[crackerCue]){
+   sound(crackerCue<6?'bang':'boom')
+   if(crackerCue%3===0&&!editing)for(const a of yardActors)if(a!==moving?.a&&(a.i+crackerCue)%4===0)a.lift=t
+   crackerCue++
+ }
 }
 
 ;
@@ -6699,6 +6763,10 @@ function sound(kind='tap',tier=2){
      grain(.06,480,.365,.112,5,1260,.065)
      body(.14,366,476,.197,.054,'triangle')
    }else body(.05,135,93,.138,.15)
+ }else if(kind==='bang'){
+   for(let i=0;i<7;i++)grain(i*.041+Math.random()*.012,1500+Math.random()*1900,.05,.2+Math.random()*.12,.9,600)
+ }else if(kind==='boom'){
+   body(0,150*j,46,.42,.2);grain(0,520,.3,.17,.6,180);grain(.16,3300*j,.62,.05,.7,1700,.06)
  }else if(kind==='step'){
    if(now-lastHoof<.23)return
    lastHoof=now
@@ -10114,7 +10182,7 @@ function shuffleDesign(){
 
 ;
 // 384 × 512 构图单位。背景用整数像素画，羊与文字直接绘入目标分辨率。
-function reunionScene(dinner,large,count=8){
+function reunionScene(dinner,large,count=8,table=0){
  const cv=surface(384,512),g=cv.getContext('2d')
  let seed=23456
  const rand=n=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296*n)|0
@@ -10207,6 +10275,8 @@ function reunionScene(dinner,large,count=8){
    function plate(x,y,w,h){
      oval(x,y+3,w+1,h+1,'#a53831');oval(x,y,w,h,'#547ca4');oval(x,y-1,w-1,h,'#fffbea');oval(x,y-1,w-4,h-3,'#ffe2be')
    }
+   if(table)serve(feasts[table],plate,oval,r,g)
+   else{
    plate(0,0,37,17)
    for(let i=-20;i<=20;i+=7)oval(i,2+rand(6),4,4,'#5d9b4b')
    for(let j=-7;j<=7;j++)r(23-Math.abs(j),j-2,6+Math.abs(j)*.5,1,'#d94b29')
@@ -10227,6 +10297,7 @@ function reunionScene(dinner,large,count=8){
        }
      }
    }
+   }
    for(let y of [-37,37]){
      oval(0,y,10,6,'#8e2631');oval(0,y-3,10,6,'#fff3cc');oval(0,y-4,7,4,'#d64b25');oval(-1,y-5,3,2,'#ffb32e')
    }
@@ -10235,7 +10306,7 @@ function reunionScene(dinner,large,count=8){
  return cv
 }
 
-function meadowBackdrop(g,w,h,n){
+function meadowBackdrop(g,w,h,label){
  const scale=w/512,hh=h/scale
  g.save();g.scale(scale,scale)
  g.imageSmoothingEnabled=false
@@ -10243,7 +10314,7 @@ function meadowBackdrop(g,w,h,n){
  r(0,0,512,hh,'#96da7d')
  g.drawImage(landscape,0,0,320,61,0,0,512,98)
  g.drawImage(landscape,0,238,320,26,0,hh-31,512,42)
- let seed=n*2027
+ let seed=label.length*2027
  const rand=k=>Math.floor(((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)*k)
  for(let i=0;i<1850;i++){
    const x=rand(512),y=98+rand(hh-130)
@@ -10256,7 +10327,6 @@ function meadowBackdrop(g,w,h,n){
    r(x-1,y-5,4,4,i%3?'#fff9cb':'#ffee76');r(x,y-4,2,2,'#ffa541')
  }
  // 小横幅压在天空留白中。底部保留院门。
- const label=n+' 只羊的全家福'
  r(168,20,165,31,'#702538');r(166,19,165,30,'#af3240');r(168,21,161,26,'#ffdc8e');r(170,23,157,22,'#bc3440')
  g.font='bold 14px "PingFang SC",sans-serif';g.fillStyle='#fff6d5';g.textAlign='center';g.fillText(label,249,39)
  for(let x of [161,336]){
@@ -10378,6 +10448,148 @@ function finishPhoto(cv,effect){
    corners(1.5,()=>{r(-6,-15,12,4,light);r(-10,-12,20,27,light);r(-8,-10,16,23,'#2b2140');for(let j=0;j<4;j++)r(-6,-8+j*5,12,4,'#4fe3ae')})
  }
  g.restore()
+}
+
+;
+// 各地年夜饭。第一桌是原来的团圆饭，旧照片的码不带桌号，仍按它显示。
+const feasts=[
+ {name:'团圆饭',title:'团 团 圆 圆',menu:'',wish:''},
+ {name:'东北',title:'东北年夜饭',menu:'锅包肉 · 冻梨 · 饺子',wish:'过年好，新的一年嘎嘎顺',main:'fried',side:'pear',small:'dumpling'},
+ {name:'西北',title:'西北年夜饭',menu:'臊子面 · 花馍 · 麻花',wish:'过年好，日子蒸蒸日上',main:'noodle',side:'bun',small:'twist'},
+ {name:'川渝',title:'川渝年夜饭',menu:'火锅 · 腊肠 · 汤圆',wish:'新年巴适，红红火火',main:'hotpot',side:'sausage',small:'ball'},
+ {name:'江南',title:'江南年夜饭',menu:'八宝饭 · 年糕 · 春卷',wish:'年糕年糕，一年更比一年高',main:'pudding',side:'cake',small:'roll'},
+ {name:'广东',title:'广东年夜饭',menu:'盆菜 · 白切鸡 · 年橘',wish:'恭喜发财，利是逗来',main:'basin',side:'chicken',small:'orange'},
+ {name:'福建',title:'福建年夜饭',menu:'佛跳墙 · 发糕 · 年橘',wish:'围炉吃饱饱，明年更兴旺',main:'jar',side:'sponge',small:'orange'}
+]
+const dishes={
+ fried(o,r){
+   for(let i=0;i<13;i++){const x=(i*17)%47-23,y=(i*7)%15-8;o(x,y+1,7,4,'#a84a1c');o(x,y,7,4,'#ee9a35');r(x-4,y-2,6,1,'#ffd27a')}
+   for(let i=0;i<9;i++)r((i*13)%36-18,(i*5)%12-9,5,1,i%2?'#f0632f':'#5d9b4b')
+ },
+ noodle(o,r){
+   o(0,0,31,14,'#8e2631');o(0,-2,30,13,'#fff3cc');o(0,-3,26,10,'#d8421f')
+   for(let i=0;i<9;i++)r(-19+i,-7+i%5*2,31-i%3*4,1,i%2?'#ffe9a8':'#f6cf72')
+   for(let i=0;i<14;i++)r((i*11)%40-20,(i*5)%13-9,3,2,['#5d9b4b','#f49b2c','#fff7d3','#4a2a26'][i%4])
+ },
+ hotpot(o,r){
+   o(0,3,36,17,'#3d2933');o(0,0,36,16,'#c98d3e');o(0,-1,33,14,'#5a2230')
+   // 鸳鸯锅，一半红汤一半白汤。
+   for(let y=-13;y<=11;y++){const k=Math.round(31*Math.sqrt(1-((y+1)/13)**2)),m=Math.round(6*Math.sin(y*.24));r(-k,y,k+m,1,'#da2f1f');r(m,y,k-m,1,'#fff0c9');r(m-1,y,3,1,'#c98d3e')}
+   for(let i=0;i<9;i++)r((i*7)%24-27,(i*5)%15-8,4,2,i%2?'#ff8a3a':'#8c1420')
+   for(let i=0;i<6;i++)o(9+(i*8)%19,(i*5)%13-6,3,2,i%2?'#5d9b4b':'#e9b36a')
+   for(let j=0;j<3;j++)for(let i=0;i<8;i++)r(-15+j*14+Math.round(2*Math.sin(i*.9+j)),-17-i*2,2,2,'#ffffff90')
+ },
+ pudding(o,r){
+   o(0,1,25,12,'#c99a77')
+   for(let i=0;i<9;i++)o(0,-i,24-i*i*.18,11-i*.7,i>7?'#fffaf0':'#f7e5cb')
+   for(let i=0;i<10;i++){const a=i*Math.PI/5;o(Math.cos(a)*15,-7+Math.sin(a)*6,2,2,['#b92432','#5d9b4b','#f7b733'][i%3])}
+   o(0,-10,5,3,'#b92432');r(-2,-12,3,1,'#ff8f7a')
+ },
+ basin(o,r){
+   o(0,3,37,18,'#6a3f2a');o(0,0,37,17,'#c98d3e');o(0,-1,34,15,'#7a3b22')
+   const put=(n,f)=>{for(let i=0;i<n;i++){const a=i*2*Math.PI/n;f(Math.cos(a)*24,-1+Math.sin(a)*10,i)}}
+   put(12,(x,y,i)=>{if(i%3===0){o(x,y,6,4,'#3f7f3f');o(x-1,y-2,4,2,'#79bd5a')}else if(i%3===1){o(x,y,6,3,'#f0642f');r(x-3,y-2,6,1,'#ffc29b');r(x+4,y,3,2,'#c43420')}else{o(x,y,5,4,'#6b4027');r(x-2,y-2,4,1,'#c08a58')}})
+   for(let i=0;i<5;i++)o(-12+i*6,-4+i%2*3,5,3,i%2?'#ffe9bd':'#f1bd62')
+   o(0,-5,4,3,'#5d9b4b')
+ },
+ jar(o,r){
+   o(0,4,20,8,'#592a22')
+   for(let i=0;i<20;i++){const w=Math.round(12+7*Math.sin(Math.PI*(i+2)/23));r(-w,4-i,w*2,1,i%7===3?'#d9984d':'#8d4a2e');r(-w+3,4-i,3,1,'#c37746')}
+   o(0,-16,12,4,'#5f2c22');o(0,-18,12,4,'#c92f34');o(0,-20,6,3,'#ffcb57')
+   r(-5,-10,10,9,'#c92f34');r(-3,-8,6,1,'#ffcb57');r(-1,-9,2,7,'#ffcb57')
+   for(let i=0;i<7;i++)r(3*Math.sin(i),-24-i*2,2,2,'#ffffff90')
+ },
+ pear(o,r){for(const [x,y] of [[-7,0],[7,0],[0,-5]]){o(x,y,6,5,'#2c2026');o(x-1,y-1,4,3,'#54393a');r(x-3,y-3,2,2,'#b59b95');r(x,y-7,1,3,'#8c6a42')}for(const x of [-12,-1,11])r(x,3,3,2,'#d9f1ff')},
+ bun(o,r){for(const [x,y] of [[-7,0],[7,0],[0,-6]]){for(let i=0;i<5;i++)o(x+Math.sin(i*1.257)*4,y-Math.cos(i*1.257)*3,3,3,'#fffaf0');o(x,y,2,2,'#e2455a');r(x-5,y+3,10,1,'#dcb89a')}},
+ sausage(o,r){for(let i=0;i<7;i++){const x=-11+i*4-(i>3?14:0)+3,y=i>3?-5:1;o(x,y+1,4,3,'#6f1420');o(x,y,4,3,'#c93a35');r(x-1,y-1,1,1,'#ffe1cf');r(x+1,y,1,1,'#ffe1cf')}},
+ cake(o,r){for(let i=0;i<5;i++){const x=i<3?-15+i*10:-10+(i-3)*10,y=i<3?-2:-8;r(x,y,9,6,'#cda87d');r(x,y-1,9,5,'#fffaf0');r(x+2,y,2,1,'#f5b72e');r(x+5,y+1,2,1,'#f5b72e')}},
+ chicken(o,r){for(let i=0;i<6;i++){r(-13+i*4,-5+i%2,6,9,'#c98d3e');r(-13+i*4,-6+i%2,5,8,i%2?'#ffd873':'#ffe9a6');r(-13+i*4,-1+i%2,5,3,'#fff8e4')}for(const x of [-6,1,7])r(x,-7,4,1,'#5d9b4b')},
+ sponge(o,r){for(const [x,y] of [[-7,0],[7,0],[0,-6]]){o(x,y+1,6,4,'#a53046');o(x,y,6,4,'#ff8fa0');r(x-3,y-2,6,1,'#fff0ee');r(x,y-4,1,5,'#fff0ee')}},
+ dumpling(o,r){for(const [x,y] of [[-7,0],[1,1],[8,0],[-3,-4],[5,-4]]){o(x,y,5,3,'#dcb27a');o(x,y-1,5,3,'#fffaf0');for(let i=-3;i<4;i+=2)r(x+i,y-4+Math.abs(i)/2,1,2,'#e8cf9f')}},
+ twist(o,r){for(let j=0;j<3;j++)for(let i=0;i<8;i++){const y=-5+j*4;r(-11+i*3,y+i%2,3,3,'#a8571f');r(-11+i*3,y-1+i%2,3,2,'#f3ae4a')}},
+ ball(o,r){o(0,1,11,5,'#8e2631');o(0,0,11,5,'#fff3cc');o(0,-1,9,4,'#f7dfa9');for(const [x,y] of [[-5,-1],[1,-3],[5,0],[-1,1]]){o(x,y,3,2,'#e7cfae');o(x,y-1,3,2,'#ffffff')}},
+ roll(o,r){for(let i=0;i<4;i++){const x=-10+i%2*3,y=-6+i*3;r(x,y,17,3,'#a8571f');r(x,y-1,17,3,'#f3ae4a');r(x+1,y-1,14,1,'#ffdc8b')}},
+ orange(o,r){for(const [x,y] of [[-7,0],[7,0],[0,-1],[-3,-6],[4,-6]]){o(x,y,4,4,'#e76e1a');o(x,y-1,4,3,'#ffbc21');r(x,y-5,3,2,'#5a9b40')}}
+}
+// 菜的坐标以盘子中心为原点。桌面、碗筷与原来那桌共用。
+function serve(feast,plate,o,r,g){
+ const put=(name,x,y)=>{g.save();g.translate(x,y);dishes[name](o,r);g.restore()}
+ plate(0,0,40,19);put(feast.main,0,0)
+ for(const a of [-1,1]){
+   plate(a*60,0,18,12);put(feast.side,a*60,0)
+   for(const b of [-1,1]){plate(a*33,b*34,16,10);put(feast.small,a*33,b*34)}
+ }
+}
+
+// 除夕夜放烟花，和白天逛庙会。站位沿用草地和雪地的排法。
+function festiveScene(kind){
+ const cv=surface(384,512),g=cv.getContext('2d')
+ let seed=kind==='烟花'?7719:4127
+ const rand=n=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296*n)|0
+ const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+ const o=(x,y,w,h,c)=>{for(let i=-h;i<=h;i++){const k=Math.round(w*Math.sqrt(1-i*i/(h*h)));r(x-k,y+i,2*k+1,1,c)}}
+ const lamp=(x,y,k)=>{
+   g.save();g.translate(x,y);g.scale(k,k)
+   r(-1,-16,2,30,'#602442');o(0,0,10,10,'#822343');o(0,0,9,9,'#ff4536');o(0,0,6,9,'#ff7d36');o(0,0,3,9,'#ffbe53')
+   r(-5,-12,10,3,'#ffcb57');r(-5,9,10,3,'#ffcb57');r(-2,12,4,8,'#e84e37');g.restore()
+ }
+ if(kind==='烟花'){
+   ;['#0d1238','#141b4d','#1f2763','#33307a','#533a85','#7c4685'].forEach((c,i)=>r(0,i*26,384,27,c))
+   for(let i=0;i<120;i++)r(rand(384),rand(140),1+rand(2),1,'#fff4e1b0')
+   for(const [x,y,s,c] of [[78,62,58,'#ffd46a'],[300,54,54,'#ff7f8c'],[196,96,38,'#79e6d0'],[24,112,24,'#c89bff'],[356,118,28,'#ffd46a']])burst(r,x,y,s,1,c)
+   for(const [x,a,b,c] of [[196,136,152,'#79e6d0'],[78,124,152,'#ffd46a'],[300,112,152,'#ff7f8c']])for(let y=a;y<b;y+=5)r(x,y,2,3,c+'90')
+   for(let x=-20;x<400;x+=38){
+     const y=138+rand(12)
+     r(x,y,34,24,'#2a2350');for(let i=0;i<6;i++){r(x-4+i*2,y-i*2,42-i*4,2,'#191638');r(x-4+i*2,y-i*2-1,42-i*4,1,'#b9c6f2')}
+     for(let k=0;k<3;k++)r(x+5+k*10,y+7,5,7,k%2?'#ffd98a':'#ff9f52')
+   }
+   ;['#c5d2f6','#b3c4f0','#a5b7ea','#9aaae2'].forEach((c,i)=>r(0,158+i*90,384,91,c))
+   for(let i=0;i<520;i++)r(rand(384),160+rand(350),2+rand(7),1+rand(2),i%3?'#dce6ff80':'#8398d880')
+   // 雪地映着天上的颜色。
+   for(const [x,y,w,c] of [[78,190,86,'#ffd46a26'],[300,188,82,'#ff7f8c2b'],[196,206,60,'#79e6d026']])for(let i=0;i<4;i++)o(x,y+i*7,w-i*13,18-i*3,c)
+   // 前排插着手持小烟花和剩下的爆竹。
+   for(const x of [16,368]){for(let y=450;y<500;y++)r(x,y,2,1,'#6b4a5a');burst(r,x,446,15,1,'#ffe08a')}
+   for(let i=0;i<46;i++){const x=rand(384);r(x,486+rand(22),3,2,i%4?'#e8434a':'#ffcb57')}
+ }else{
+   ;['#8fd0f0','#a6dcf3','#c0e7f4','#dcf0ec','#ffe9c4'].forEach((c,i)=>r(0,i*29,384,30,c))
+   for(const [x,y] of [[60,20],[210,14],[330,30]]){o(x,y,20,5,'#fff');o(x+9,y-4,11,5,'#fff')}
+   // 远处的院墙和牌楼
+   for(let x=0;x<384;x+=48){r(x,112,48,30,'#d9835c');r(x,112,48,2,'#f0a878');for(let i=0;i<5;i++)r(x-2+i*2,111-i*2,52-i*4,2,i<4?'#4b6f7a':'#9fc3c6')}
+   for(const x of [112,266]){r(x,30,9,114,'#702538');r(x+1,30,6,114,'#d23a3e');r(x+2,30,1,114,'#ff7d62')}
+   for(let i=0;i<10;i++){r(98+i*4,24-i*2,188-i*8,2,'#3c6f7d');if(i===9)r(98+i*4,22-i*2,188-i*8,2,'#ffcb57')}
+   r(96,26,192,3,'#274653');r(121,31,145,46,'#702538');r(123,33,141,42,'#c62f38');r(125,35,137,38,'#a8242f')
+   r(121,77,145,3,'#ffcb57')
+   // 两边的摊子
+   const stall=(x,c,goods)=>{
+     r(x+3,100,4,42,'#8a5a3b');r(x+82,100,4,42,'#8a5a3b')
+     r(x+4,118,82,26,'#a9683e');r(x+4,118,82,3,'#e0a267')
+     for(let i=0;i<9;i++){r(x+i*10,78,10,18,i%2?'#fff4dc':c);o(x+i*10+5,96,5,5,i%2?'#fff4dc':c)}
+     r(x,76,90,3,'#6b2a30');goods(x)
+   }
+   stall(8,'#e8434a',x=>{for(let k=0;k<6;k++){r(x+13+k*12,96,1,24,'#c79a62');for(let j=0;j<5;j++){o(x+13+k*12,99+j*4,2,2,'#c21f30');r(x+12+k*12,98+j*4,1,1,'#ff9b9b')}}})
+   stall(286,'#f0a22e',x=>{for(let k=0;k<4;k++){const u=x+16+k*19;r(u,104,1,18,'#8a5a3b');for(let i=0;i<8;i++){const a=i*Math.PI/4;o(u+Math.cos(a)*5,103+Math.sin(a)*5,2,2,['#e8434a','#ffcb57','#4fb3a5','#6b8fe0'][i%4])}r(u,103,1,1,'#fff')}})
+   r(0,142,384,370,'#efd3a4')
+   for(let y=142,j=0;y<512;y+=22,j++){r(0,y,384,1,'#d9b27d');for(let x=(j%2)*24;x<384;x+=48)r(x,y,1,22,'#d9b27d')}
+   for(let i=0;i<230;i++)r(rand(384),146+rand(360),2+rand(4),1,'#f9e6c2')
+   for(let i=0;i<130;i++)r(rand(384),148+rand(358),2,3,['#e8434a','#ffcb57','#ff8a7a'][i%3])
+   for(let x=0;x<384;x++)if(x%2===0)r(x,8+Math.round(Math.abs(Math.sin(Math.PI*x/128))*10),2,1,'#6b2a30')
+   for(const x of [64,320])lamp(x,35,.8)
+   for(const x of [104,282])lamp(x,52,.7)
+   for(const x of [0,384])for(let i=0;i<12;i++){const u=x+(x?-1:1)*rand(34),y=508-rand(20);o(u,y,8,6,'#4f8d57');o(u,y-2,3,3,i%2?'#ffb52e':'#ff7043')}
+ }
+ return cv
+}
+// 一朵烟花。grow 从 0 到 1，散开后往下坠。
+function burst(r,x,y,size,grow,c){
+ const rays=size>30?20:14
+ for(let i=0;i<rays;i++){
+   const a=i*2*Math.PI/rays,w=i%2?.76:1
+   for(const t of [.3,.46,.62,.78,.94]){
+     const k=size*t*w*grow
+     r(x+Math.cos(a)*k,y+Math.sin(a)*k+k*k/size*.22*grow,t>.6&&size>20?3:2,t<.6?2:3,t>.7?c:t>.4?'#fff1b8':'#ffffffa6')
+   }
+ }
+ r(x-1,y-1,3,3,'#fffbe6')
 }
 
 ;
@@ -10633,7 +10845,7 @@ const groupCamera=(()=>{
 // 集合只创建照片里的站位，不修改羊圈或收藏。访客不保存到常用阵容。
 const albumKey=storeKey+'.photo.lineup'
 const byKey=x=>document.getElementById(x)
-const sizes=n=>n<=30?1536:n<=100?2304:3072
+const sizes=n=>n<=30?1536:2304
 const validNow=a=>!a.visit||present(a.visit)
 const tickFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
 const readSaved=()=>{
@@ -10683,21 +10895,49 @@ function positions(n,style){
  })
  return plan
 }
-function frameBackground(g,n,style){
- if(style==='草地'){
-   meadowBackdrop(g,384,512,n)
+// 照着羊圈里的站位拍。装得下就原样搬过来，装不下就按同样的先后往里挤一挤。
+// 草地、院子和羊圈同宽，羊圈的 320 格对应照片的 384 格。
+function yardPositions(list){
+ const spots=list.map(({card,key,visit})=>{
+   const a=visit?yardActors.find(b=>b.v===visit):yardActors.filter(b=>!b.v&&b.id===card.id)[+key.split('.')[1]]
+   return a&&[a.homeX,a.homeY]
+ })
+ if(spots.every(Boolean)){
+   const xs=spots.map(p=>p[0]),ys=spots.map(p=>p[1])
+   const left=Math.min(...xs),wide=Math.max(...xs)-left||1,top=Math.min(...ys),tall=Math.max(...ys)-top||1
+   // 从大往小试，相邻的羊不叠在一起就用这个大小。
+   for(let w=list.length>1?132:198;w>=52;w-=4){
+     const plan=spots.map(([x,y])=>({
+       x:wide<2?192:w*.52+(x-left)/wide*(384-w*1.04),
+       y:tall<2?290:112+w*.5+(y-top)/tall*(362-w),w
+     }))
+     if(plan.every((p,i)=>plan.every((q,j)=>j<=i||Math.hypot(p.x-q.x,p.y-q.y)>=w*.84)))return plan
+   }
+ }
+ const order=list.map((_,i)=>i).sort((a,b)=>(spots[a]?.[1]??1e6)-(spots[b]?.[1]??1e6)||(spots[a]?.[0]??0)-(spots[b]?.[0]??0))
+ const plan=[]
+ positions(list.length,'草地').forEach((p,k)=>{
+   const wave=v=>Math.sin(k*v+v)*p.w*.17
+   plan[order[k]]={x:Math.max(18,Math.min(366,p.x+wave(2.4))),y:p.y+wave(4.1),w:p.w}
+ })
+ return plan
+}
+function frameBackground(g,n,style,table=0){
+ if(style==='草地'||style===yardStyle){
+   meadowBackdrop(g,384,512,style===yardStyle?'咩咩大院':n+' 只羊的全家福')
    return
  }
  g.imageSmoothingEnabled=false
- g.drawImage(reunionScene(style==='饭桌',false,n),0,0)
+ const later=laterScenes.includes(style),feast=feasts[style==='饭桌'?table:0]
+ g.drawImage(later?festiveScene(style):reunionScene(style==='饭桌',false,n,table),0,0)
  g.textAlign='center';g.font='900 24px "Songti SC",STSong,serif'
  for(const i of [2,0]){
    g.fillStyle=i?'#641d3b':'#fff4c1'
-   g.fillText(style==='饭桌'?'团 团 圆 圆':'喜 气 羊 羊',192,52+i)
+   g.fillText(style==='饭桌'?feast.title:style==='烟花'?'火 树 银 花':style==='庙会'?'逛 庙 会':'喜 气 羊 羊',192,52+i)
  }
  g.font='bold 11px sans-serif';g.fillStyle='#ffeac9';g.fillText('丁 未  ·  羊 年',192,69)
  g.fillStyle=style==='饭桌'?'#873933':'#325480'
- g.fillText('像素小羊    /    '+n+' 只小羊',192,495)
+ g.fillText(feast.menu||'像素小羊    /    '+n+' 只小羊',192,495)
 }
 function member(g,canvas,x,y,d,rim){
  g.fillStyle='#48304030';g.beginPath();g.ellipse(x,y+d*.344,d*.31,d*.045,0,0,7);g.fill()
@@ -10705,29 +10945,19 @@ function member(g,canvas,x,y,d,rim){
  inkSprite(g,canvas,x-d/2,y-d*.5,d,d*canvas.height/canvas.width,rim?'trim':'source')
 }
 // 不想打字的，点一下就能用。
-const wishes=['新年快乐，常常相见','平安喜乐，万事顺意','少加班，多见面','恭喜发财，年年有余']
+const wishes=['新年快乐，常常相见','平安喜乐，万事顺意','少加班，多见面','恭喜发财，年年有余','吃好睡好，咩咩都好','今年也要好好吃饭',...feasts.slice(1).map(f=>f.wish)]
 const scenicStyles=['摩天轮','专列','影院']
-async function render(target,list,style,width,watch,animate=false,words=''){
- if(style==='羊圈留影'){
-   target.width=960;target.height=1200
-   const g=target.getContext('2d')
-   g.fillStyle='#fff6de';g.fillRect(0,0,960,1200)
-   g.drawImage(field,28,28,904,746)
-   g.textAlign='center';g.fillStyle='#9d2436';g.font='900 72px serif'
-   g.fillText('咩咩大院',480,900)
-   g.font='bold 40px sans-serif';g.fillText(words||'春风来了，大家都在。',480,990,850)
-   g.font='bold 32px sans-serif';g.fillText('像素小羊　·　羊圈留影',480,1120)
-   return []
- }
+const yardStyle='羊圈'
+async function render(target,list,style,width,watch,animate=false,table=0){
  if(scenicStyles.includes(style))return scenicPicture(target,scenicStyles.indexOf(style),list.map(a=>a.card),width/384)
  target.width=width;target.height=Math.round(width*4/3)
  const g=target.getContext('2d')
  if(!g)throw Error('无法分配画布')
  g.scale(width/384,width/384)
- const n=list.length,plan=positions(n,style)
+ const n=list.length,plan=style===yardStyle?yardPositions(list):positions(n,style)
  if(animate&&!reduced&&n<=30){
    const back=surface(768,1024),bg=back.getContext('2d')
-   bg.scale(2,2);frameBackground(bg,n,style)
+   bg.scale(2,2);frameBackground(bg,n,style,table)
    const sprites=list.map(a=>[0,1,4].map(p=>sheep(model(a.card),p)))
    const start=performance.now()
    for(let age=0;age<720;age=performance.now()-start){
@@ -10744,14 +10974,15 @@ async function render(target,list,style,width,watch,animate=false,words=''){
    back.width=back.height=1
  }
  if(!watch())return
- frameBackground(g,n,style)
+ frameBackground(g,n,style,table)
  let last=performance.now()
- for(const [i,p] of plan.entries()){
+ // 从远到近画，前面的羊挡住后面的脚。
+ for(const [i,p] of [...plan.entries()].sort((a,b)=>a[1].y-b[1].y)){
    const sprite=makeRig(model(list[i].card))
    member(g,sprite,p.x,p.y,p.w,n<=30)
    sprite.width=sprite.height=1
    if(performance.now()-last>12){
-     if(!watch(i+1))return
+     if(!watch())return
      await tickFrame();last=performance.now()
    }
  }
@@ -10777,9 +11008,10 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
  }
  if(shot)list=fromPicture(shot.cards)
  if(pair)list=fromPicture([pair.left,pair.right])
- let unique=true,effect=shot?.effect||0,relayPhoto=!!shot,undo=null,words='',tab=shot?'scene':'cast'
+ let unique=true,effect=shot?.effect||0,relayPhoto=!!shot,undo=null,words='',tab=shot?'scene':'cast',table=shot?.table||0
  let style=shot?.style||(list.length===1?'雪地':'饭桌')
- const picture=()=>({cards:list.map(a=>photoShape(a.card)),style,effect})
+ const picture=()=>({cards:list.map(a=>photoShape(a.card)),style,effect,table})
+ const yardOnly=()=>style===yardStyle
  function rememberCast(){
    const rows=list.filter(a=>a.key.startsWith('m')).map(a=>({key:a.key,look:a.card.look}))
    // 三十只以上放不下二维码，不记成下次的默认阵容。
@@ -10807,12 +11039,19 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
          else localStorage.removeItem(photoKey)
        }
      }catch{toast('本机未能恢复上一张照片')}
-     list=old.list;style=old.style;effect=old.effect;incoming=old.incoming
+     list=old.list;style=old.style;effect=old.effect;table=old.table;incoming=old.incoming
      pose()
    })
    else if(later&&!toy)link('laterPhoto',(relayPhoto?'这张我拍到过 ':'上次那张有 ')+prior.cards.length+' 只，接着拍',()=>groupCamera(()=>pose(),{shot:prior}))
  }
- // 场景坐不下就换地方，回来的话由玩家自己再选。
+ // 坐不下时先请领头的、喜欢的和品级高的坐，其余的还留在阵容里，换回大场景就回来。
+ const seated=()=>{
+   const room=capacity(style)
+   if(list.length<=room)return list
+   const worth=a=>state.hearts.includes(a.card.id)*10+catalog[a.card.id].rank
+   const rest=list.slice(1).sort((a,b)=>worth(b)-worth(a)).slice(0,room-1)
+   return [list[0],...list.filter(a=>rest.includes(a))]
+ }
  const capacity=s=>scenicStyles.includes(s)?12:s==='饭桌'?48:Infinity
  const oneEach=people=>{
    const seen=new Set()
@@ -10831,18 +11070,19 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
    const n=list.length
    if(n>capacity(style)){
      style=n>48?'草地':'饭桌'
-     message||='人多，换到'+style+'拍'
+     message||='羊多，'+n+' 只都换到'+style+'拍啦'
    }
    const join=relayPhoto&&n<maxGuests,invite=incoming&&join
-   const coded=()=>style!=='羊圈留影'&&!toy&&n<=maxGuests
-   const scenes=relayPhoto||pair?photoScenes:[...photoScenes,'羊圈留影']
+   // 三十只以内的码能接着加羊。再多就放首页的码，朋友扫了能来玩。
+   const joinable=()=>seated().length<=maxGuests
+   const scenes=[...photoScenes,...laterScenes,...(relayPhoto||pair?[]:[yardStyle])]
    const tabs=[...(relayPhoto?[]:[['cast','选羊']]),['scene','场景'],['frame','相框'],['words','祝福']]
    if(!tabs.some(([key])=>key===tab))tab='scene'
    const visitBack=pair&&!pair.received
    modal('groupCamera','拍合照',
      '<div class="scroll photoBody"><div class="photoStage"><div class="groupFilm"><img id="mealImage" alt="" draggable="false"><i class="finder" hidden></i></div>'+
-     '<p class="groupStatus" role="status">小羊集合中…</p></div>'+
-     '<div class="photoDesk"><p class="photoCount"></p><div class="deskTabs" role="tablist">'+
+     '<p class="photoLine"><span class="photoCount"></span><span class="groupStatus" role="status">小羊集合中…</span></p></div>'+
+     '<div class="photoDesk"><div class="deskTabs" role="tablist">'+
      tabs.map(([key,label])=>btn(null,label).outerHTML.replace('<button','<button role="tab" data-tab="'+key+'"')).join('')+
      '</div><div class="deskPanel" role="tabpanel"></div><div class="photoFoot"></div></div></div>',
      (visitBack?btn('#sendPair','派我的羊去串门'):'')+(join?btn('#addSeat',own.length?'加入我的羊':'开一包加入',invite?'primary':'secondary'):'')+
@@ -10851,17 +11091,15 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
    const onPage=()=>img.isConnected
    let plan=[],selected=-1,job=0,base=null,baseKey='',portion=1
    const release=()=>{if(base)base.width=base.height=1;base=null;baseKey=''}
-   const forget=()=>{if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src)}
-   const watcher=new MutationObserver(()=>{if(!onPage()){watcher.disconnect();job++;release();forget()}})
+   const watcher=new MutationObserver(()=>{if(!onPage()){watcher.disconnect();job++;release()}})
    watcher.observe(screenBox,{childList:true})
-   const ready=()=>{msg.textContent=pair&&n===2?composeLine(pair.left,pair.right):plan.length>1?'点两只羊可以换位置 · 长按图片也能保存':'长按图片也能保存'}
+   const ready=()=>{msg.textContent=''}
    function label(){
-     const raw=style==='羊圈留影'
-     film.classList.toggle('coded',coded());film.classList.toggle('snapshot',raw)
-     img.alt=raw?'羊圈现在的样子':n+' 只小羊的合照'
-     print.textContent=coded()?'保存图片，发给好友':'保存图片'
-     $('.photoCount').textContent=raw?'羊圈现在的样子，没有二维码':toy?n+' 只':
-       n>maxGuests?n+' 只 · 人太多，放不下二维码。选 30 只以内，朋友就能扫码加入':
+     const m=seated().length
+     img.alt=m+' 只小羊的合照'
+     print.textContent=toy?'保存图片':'保存图片，发给好友'
+     $('.photoCount').textContent=m<n?style+'坐 '+m+' 只，一共选了 '+n+' 只':toy?n+' 只':
+       n>maxGuests?n+' 只都在 · 朋友扫码能来玩':
        n===maxGuests?'坐满 30 只啦，朋友扫码能看这张图':n+' 只 · 朋友扫码还能加 '+(maxGuests-n)+' 只'
      for(const b of document.querySelectorAll('[data-tab]')){
        const on=b.dataset.tab===tab
@@ -10872,36 +11110,38 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
    async function draw(){
      const mine=++job,alive=()=>onPage()&&mine===job
      print.disabled=true;finder.hidden=true;selected=-1;label()
-     for(const width of new Set([sizes(n),1536,960])){
+     msg.textContent='小羊集合中…'
+     const people=seated()
+     for(const width of new Set([sizes(people.length),1536,960])){
        let output=null
        try{
-         const key=[style,effect,width,style==='羊圈留影'?words:''].join('|')
+         const key=[style,effect,table,width].join('|')
          if(baseKey!==key){
            release()
-           const cv=surface(1),result=await render(cv,list,style,width,alive,false,words)
+           const cv=surface(1),result=await render(cv,people,style,width,alive,false,table)
            if(!result||!alive()){cv.width=cv.height=1;return}
            finishPhoto(cv,effect)
-           base=cv;baseKey=key;plan=result
+           base=cv;baseKey=key;plan=yardOnly()?[]:result.map((p,i)=>({...p,who:people[i]}))
          }
-         const strip=coded()||words&&style!=='羊圈留影'
-         output=strip?pictureFooter(base,coded()?pictureLink(picture().cards,style,effect):'',n,words):base
+         const code=joinable()?pictureLink(people.map(a=>photoShape(a.card)),yardOnly()?'草地':style,effect,table):gameLink()
+         output=pictureFooter(base,toy?'':code,people.length,words)
          portion=base.height/output.height
-         film.style.aspectRatio=output.width+'/'+output.height
-         // 微信里长按能存的是内嵌图。一百多只的大图太占内存，仍走临时地址。
-         const src=output.width<=2304?output.toDataURL('image/png'):URL.createObjectURL(await new Promise((ok,no)=>output.toBlob(b=>b?ok(b):no(Error('空图')),'image/png')))
-         if(!alive()){if(src.startsWith('blob:'))URL.revokeObjectURL(src);return}
+         // 微信里长按能存的是内嵌图，所以不用临时地址。
+         const src=output.toDataURL('image/png')
+         if(!alive())return
          if(src==='data:,')throw Error('空图')
-         forget();img.src=src
+         img.src=src
          await img.decode()
          if(!alive())return
          print.disabled=false;ready()
-         if(message){toast(message);message=''}
+         if(message){$('.photoCount').textContent=message;message=''}
          return
        }catch{if(!alive())return;release()}
        finally{if(output&&output!==base)output.width=output.height=1}
      }
      msg.textContent='图片没生成出来，换个场景或少选几只再试。'
    }
+   const note=text=>{if(text)panel.insertAdjacentHTML('beforeend','<p class="deskNote">'+text+'</p>')}
    function option(text,on,run,cls=''){
      const b=btn(null,text,'secondary','',cls+(on?' selected':''))
      b.setAttribute('aria-pressed',!!on);b.onclick=run
@@ -10912,17 +11152,21 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
      tab=key;panel.className='deskPanel '+key;panel.replaceChildren();label()
      if(key==='scene')for(const s of scenes){
        const full=n>capacity(s)
-       const b=option(s+(full?'<small>最多 '+capacity(s)+' 只</small>':''),s===style,()=>{
-         if(full){toast(s+'最多坐 '+capacity(s)+' 只，先少选几只');return}
+       const b=option(s+(full?'<small>坐 '+capacity(s)+' 只</small>':''),s===style,()=>{
+         // 接来的照片不能把朋友的羊请下去。
+         if(full&&relayPhoto){toast(s+'只坐得下 '+capacity(s)+' 只');return}
          style=s;openTab(key);draw()
-       },full?'full':'')
+       },full&&relayPhoto?'full':'')
        b.dataset.scene=s
      }
+     if(key==='scene'&&style==='饭桌')option('换桌菜<small>'+feasts[table].name+'</small>',false,()=>{
+       table=(table+1)%feasts.length;openTab(key);draw()
+     },'swapFeast').id='swapFeast'
      if(key==='frame')photoEffects.forEach((name,i)=>{
        option('<i class="frame'+i+'"></i>'+name,i===effect,()=>{effect=i;openTab(key);draw()}).dataset.frame=i
      })
      if(key==='words'){
-       panel.innerHTML='<input id="wishText" type="text" autocomplete="off" maxlength="40" placeholder="写一句祝福，印在图上" aria-label="照片上的祝福">'
+       panel.innerHTML='<input id="wishText" type="text" autocomplete="off" maxlength="40" placeholder="写一句祝福，印在图上" aria-label="照片上的祝福">'+btn('#nextWish','换一句')+'<p class="deskNote">最多 20 个字。不想打字就点「换一句」</p>'
        const input=byKey('wishText')
        input.value=words
        let wait
@@ -10938,13 +11182,19 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
        }
        input.oncompositionend=()=>input.oninput({})
        input.onchange=commit
-       for(const s of wishes)option(s,s===words,()=>{words=s===words?'':s;openTab(key);draw()})
+       byKey('nextWish').onclick=()=>{
+         // 摆的是哪里的年夜饭，就先送哪里的说法。
+         const local=style==='饭桌'&&feasts[table].wish,all=[...new Set([local,...wishes].filter(Boolean))]
+         clearTimeout(wait);words=all[(all.indexOf(words)+1)%all.length]
+         input.value=words;draw()
+       }
      }
      if(key==='cast'){
        if(pair){
          option('换只羊合影',false,()=>choose('pair')).id='changePair'
          if(pair.ticket){const b=option('寄回合照',false,()=>replyToFriend(pair,b));b.dataset.do='reply'}
          else if(canLink)option('复制合照链接',false,()=>copyText(baseLink()+'#pair-'+encode(pair.left)+'.'+encode(pair.right),'合照链接'))
+         if(n===2)note(composeLine(pair.left,pair.right))
          return
        }
        option('自己挑',false,()=>choose()).id='pickCast'
@@ -10954,6 +11204,7 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
        }).id='family'
        const prior=lastPhoto()
        if(prior&&!toy)option('接着上次那张<small>'+prior.cards.length+' 只</small>',false,()=>groupCamera(()=>pose(),{shot:prior})).id='laterPhoto'
+       note(n>maxGuests&&!toy?'选 30 只以内，朋友扫码还能把自己的羊加进来':yardOnly()?'按羊圈里的位置拍，想换位置就去布置羊圈':n>1?'点照片里的两只羊，可以换位置':'')
      }
    }
    openTab(tab)
@@ -10975,10 +11226,11 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
        const p=plan[nearest]
        finder.hidden=false
        Object.assign(finder.style,{left:(192+(p.x-192)*k)/384*100+'%',top:(256+(p.y-256)*k)/512*portion*100+'%',width:p.w*k*.92/384*100+'%',aspectRatio:1})
-       msg.textContent='选中'+catalog[list[nearest].card.id].name+'，再点一只交换位置'
+       msg.textContent='选中'+catalog[plan[nearest].who.card.id].name+'，再点一只交换位置'
      }else{
-       ;[list[selected],list[nearest]]=[list[nearest],list[selected]]
-       rememberCast();baseKey='';message='换好啦，只在照片里换位';draw()
+       const [i,j]=[selected,nearest].map(k=>list.indexOf(plan[k].who))
+       ;[list[i],list[j]]=[list[j],list[i]]
+       rememberCast();baseKey='';message='换好啦，只换照片里的位置';draw()
      }
    }
    if(visitBack)byKey('sendPair').onclick=()=>poster(pair.right,()=>pose())
@@ -10989,9 +11241,8 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
    }
    print.onclick=()=>{
      if(!list.every(validNow)){pose('有来客回家了，已更新照片');return}
-     const raw=style==='羊圈留影'
-     if(!raw)rememberCast()
-     download(img.src,'像素小羊_'+(raw?'羊圈留影':'合照_'+n+'只')+'.png')
+     rememberCast()
+     download(img.src,'像素小羊_合照_'+seated().length+'只.png')
      toast('没自动保存的话，长按图片也能存')
    }
  }
@@ -11177,11 +11428,11 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
      if(join){
        let prior=null
        try{prior=localStorage.getItem(photoKey)}catch{}
-       undo={list,style,effect,incoming,prior}
+       undo={list,style,effect,table,incoming,prior}
        list=list.concat(fromPicture(valid.map(a=>a.card)))
        incoming=false
        if(list.length>12&&scenicStyles.includes(style))style='饭桌'
-       undo.written=photoCode(picture().cards,style,effect)
+       undo.written=photoCode(picture().cards,style,effect,table)
        try{localStorage.setItem(photoKey,undo.written)}
        catch{toast('本机无法记住合照，请保存图片')}
      }else{
@@ -11236,16 +11487,20 @@ function createDinner({decode,cleanNote}){
 ;
 // 一张合照代表一次摆拍。只传造型和位置，不传玩家身份、特质或可领取的卡。
 const photoScenes=['饭桌','摩天轮','专列','影院','草地','雪地']
+// 后加的场景和各地饭桌都记在前缀里：.a 起是场景，.1 起是桌号。上面六个的编号不变。
+const laterScenes=['烟花','庙会']
 const maxGuests=30
 const photoKey=storeKey+'.picture.v2'
 const photoShape=({id,look=0,persona=0})=>({id,look,persona})
-function photoCode(cards,style,effect=0){
- const scene=photoScenes.indexOf(style)
+function photoCode(cards,style,effect=0,table=0){
+ const later=laterScenes.indexOf(style)
+ const scene=later<0?photoScenes.indexOf(style):5
+ const extra=later>=0?'.'+'ab'[later]:style==='饭桌'&&table?'.'+table:''
  if(scene<0||!cards.length||cards.length>maxGuests)throw Error('请选 1 到 30 只羊')
  // 旧照片逐字节保持原样。只有超出 18 位时整张照片才升级为四位一席。
  const wide=cards.some(c=>(c.id*48+(c.look||0))*4+(c.persona||0)>=2**18)
  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
- return 'photo1-'+(wide?'~':'')+(effect?'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnop'[6*(effect-1)+scene]:scene)+cards.map(c=>{
+ return 'photo1-'+extra+(wide?'~':'')+(effect?'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnop'[6*(effect-1)+scene]:scene)+cards.map(c=>{
    const n=(c.id*48+(c.look||0))*4+(c.persona||0)
    if(n>=2**24)throw Error('请升级合照版本')
    return (wide?alphabet[n>>18]:'')+alphabet[n>>12&63]+alphabet[n>>6&63]+alphabet[n&63]
@@ -11257,6 +11512,8 @@ function readPhoto(token){
    const d=createDinner({decode,cleanNote}).read(token)
    return {style:'饭桌',cards:(d.seats||[d.guest]).map(s=>photoShape(decode(s[1])))}
  }
+ const extra=/^photo1-\.([1-6ab])/.exec(token)?.[1]
+ if(extra)token='photo1-'+token.slice(9)
  const wide=token.startsWith('photo1-~')
  if(wide)token='photo1-'+token.slice(8)
  const pattern=wide?/^photo1-[0-5A-Za-p](?:[\w-]{4}){1,30}$/:/^photo1-[0-5A-Za-p](?:[\w-]{3}){1,30}$/
@@ -11272,28 +11529,26 @@ function readPhoto(token){
    cards.push({id,look:look%48,persona:n%4})
  }
  const i='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnop'.indexOf(token[7])
- return i<0?{style:photoScenes[+token[7]],cards}:{style:photoScenes[i%6],effect:1+Math.floor(i/6),cards}
+ const shot={style:photoScenes[i<0?+token[7]:i%6],effect:1+Math.floor(i/6),cards}
+ if(i<0)delete shot.effect
+ if(extra>='a')shot.style=laterScenes['ab'.indexOf(extra)]
+ else if(extra&&shot.style==='饭桌')shot.table=+extra
+ return shot
 }
-function pictureLink(cards,style,effect=0){
- const root=live?baseLink():'https://nopenguininpn.github.io/pixel-sheep/'
- return root+'#'+photoCode(cards,style,effect)
+const gameLink=()=>live?baseLink():'https://nopenguininpn.github.io/pixel-sheep/'
+function pictureLink(cards,style,effect=0,table=0){
+ return gameLink()+'#'+photoCode(cards,style,effect,table)
 }
-// 有码时留出二维码的位置。只写祝福的图用一条窄纸，不改动照片本身。
+// 所有合照都是 3:5，上面照片，下面同样高的一条留给祝福和二维码。
 function pictureFooter(photo,link,n,words=''){
- const k=photo.width/1536,top=photo.height/k,h=link?512:292
+ const k=photo.width/1536,top=photo.height/k,h=512,full=n>=maxGuests
  const cv=surface(photo.width,Math.round((top+h)*k)),g=cv.getContext('2d')
  g.scale(k,k)
  g.drawImage(photo,0,0,1536,top)
  g.fillStyle='#fff3d7';g.fillRect(0,top,1536,h)
  g.fillStyle='#9d2436';g.fillRect(0,top,1536,12);g.fillRect(0,top+h-20,1536,20)
  const serif='"Songti SC",STSong,serif'
- const chars=Array.from(words||(n>=maxGuests?'大家都在这儿啦':'给你留了个位置'))
- if(!link){
-   g.textAlign='center'
-   g.font='900 '+(chars.length>14?68:88)+'px '+serif;g.fillText(chars.join(''),768,top+150,1400)
-   g.font='bold 34px sans-serif';g.fillStyle='#ad5b3b';g.fillText('浣石   ·   像素小羊',768,top+228)
-   return cv
- }
+ const chars=Array.from(words||(!link?'新年快乐':full?'大家都在这儿啦':'给你留了个位置'))
  // 长祝福排两行，尽量在标点后断开。
  let lines=[chars.join('')]
  if(chars.length>10){
@@ -11301,14 +11556,15 @@ function pictureFooter(photo,link,n,words=''){
    for(const d of [0,1,-1,2,-2,3,-3])if('，。！？、,!? '.includes(chars[cut+d-1])){cut+=d;break}
    lines=[chars.slice(0,cut).join(''),chars.slice(cut).join('')].filter(Boolean)
  }
- const size=lines.length>1?68:84
- g.font='900 '+size+'px '+serif
- lines.forEach((s,i)=>g.fillText(s,84,top+(lines.length>1?142+i*86:200),890))
+ const two=lines.length>1,x=link?84:768
+ g.textAlign=link?'left':'center'
+ g.font='900 '+(two?68:84)+'px '+serif
+ lines.forEach((s,i)=>g.fillText(s,x,top+(two?142+i*86:200),link?890:1380))
  g.font='600 43px "PingFang SC",sans-serif';g.fillStyle='#633344'
- g.fillText(n>=maxGuests?'扫码看合照，也来拍一张':'扫码带一只小羊，接着拍下一张',88,top+(lines.length>1?318:304))
+ g.fillText(!link?'咩咩大院':n>maxGuests?'扫码开年包，养一圈自己的小羊':full?'扫码看合照，也来拍一张':'扫码带一只小羊，接着拍下一张',x,top+(two?318:304))
  g.font='bold 34px sans-serif';g.fillStyle='#ad5b3b'
- g.fillText('浣石   ·   像素小羊      /      '+String(n).padStart(2,'0')+' 只入镜',90,top+404)
- drawQR(g,link,1260,top+256,496)
+ g.fillText('浣石   ·   像素小羊      /      '+String(n).padStart(2,'0')+' 只入镜',x,top+404)
+ if(link)drawQR(g,link,1260,top+256,496)
  return cv
 }
 let afterPack=null
@@ -11607,6 +11863,7 @@ field.addEventListener('click',e=>{
  if(editing)return
  if(showcase){showcase=null;drawField(performance.now());return}
  const [x,y]=fieldPoint(e)
+ if(hitCracker(x,y)){lightCracker();return}
  const a=hitSheep(x,y,yardActors)||guestRows.find(g=>Math.abs(g.x-x)<12&&Math.abs(g.y-41-y)<6&&performance.now()>=(g.showAt||0))
  if(!a)return
  if(a.v){guestInfo(guestList().indexOf(a.v));return}
