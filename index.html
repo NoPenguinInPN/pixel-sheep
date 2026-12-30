@@ -288,7 +288,7 @@ footer{justify-content:center}
 footer .maker{font-size:11px;line-height:14px;font-weight:700;letter-spacing:.08em;color:#8a5b3d;white-space:nowrap}
 #lastPack{align-self:center;justify-self:center;order:1;min-height:44px;padding:0 14px;font-size:13px;color:var(--brown)}
 
-/* 主页一屏放下，矮屏先让羊圈少露几行。放大字体或横屏放不下时才允许滚动。 */
+/* 主页一屏放下，矮屏先让羊圈少露几行。横屏用双栏。 */
 html{overscroll-behavior:none}
 /* 羊圈标题、种数、检索框同一行，同字号、同行高、同中线。结果从这一行下面展开。 */
 .yard .yardBar{position:relative;z-index:2;padding:0 8px 4px 10px;gap:8px;--line:14px}
@@ -345,6 +345,74 @@ html{overscroll-behavior:none}
 #saveWarning .row{justify-content:center;margin-top:6px}
 #saveWarning button{min-height:44px;padding:5px 8px}
 .empty{overflow-wrap:anywhere}
+
+/* 手机首页优先保证触点间距，羊圈按剩余高度显示。 */
+.modalBar .square,.tools .square,.modalBar [data-do=back],.tools #wallet,
+button.small,.buy button,nav button,#lastPack{min-height:44px;min-width:44px}
+.tools #wallet,nav button,.buy button,.brand h1{white-space:nowrap}
+.yard .yardBar>#yardHead{height:44px}
+.yard .yardBar #yardManage{min-width:44px}
+.albumPage>.row{flex-wrap:nowrap}
+.albumPage>.row :is(select,input),.albumPage .chips button{height:44px;padding:0 8px}
+.albumPage>.row select{flex:none;min-width:78px;font-size:14px}
+.albumPage .chips{flex:1;flex-wrap:nowrap;gap:5px}
+.albumPage .chips button{flex:1;min-width:44px;white-space:nowrap;padding:0}
+.albumPage .sub{margin:0;line-height:1.5}
+.albumPage .looksTotal{margin-top:6px}
+@media(max-width:365px){
+ .albumPage>.row{gap:5px}
+ .albumPage #rank{min-width:68px;padding:0 4px}
+ .albumPage .chips{gap:3px}
+ .albumPage .sub{font-size:12px}
+ .albumPage .looksTotal{font-size:11px}
+ .albumPage .modalBar h2{font-size:15px}
+ .albumPage #query::placeholder{font-size:11px}
+ .yard .yardBar{--line:12px;gap:5px;padding-inline:6px}
+ .yard .yardBar>#yardManage{padding-inline:6px}
+ .yard .yardBar #yardSearch{padding:0 5px}
+ .yard .yardBar>#yardHead{gap:4px}
+ .shop{grid-template-columns:35% minmax(0,1fr);column-gap:6px;padding-right:7px}
+ .shop .packPicker #packName{font-size:15px;letter-spacing:0}
+ .shop .buy{gap:6px}
+ .shop .buy button{font-size:13px}
+ .shop #supply{font-size:12px}
+ nav button{font-size:12px}
+}
+@media(max-width:800px) and (max-height:600px){
+ .shell nav button{flex-direction:column;gap:0;padding:3px 0}
+ #field{min-height:90px}
+ .shop .buy{margin:4px 0 0}
+}
+@media(max-width:800px) and (max-height:505px){
+ .shell nav button{flex-direction:row;font-size:11px;gap:2px}
+ .shell nav button img{display:none}
+ .shop{padding-block:0}
+ footer{margin-top:5px}
+}
+/* 矮横屏仍在同一个首页内操作，左右两栏各用一半宽度。 */
+@media(min-width:650px) and (max-height:520px){
+ .shell{display:flex;flex-direction:column;justify-content:center;width:min(96vw,920px);height:100svh;padding:6px 0}
+ header{margin:0 0 7px;flex:none}
+ .brand b,nav small{display:none}
+ #mascot img{width:40px;margin:0}
+ .brand h1{font-size:24px}
+ main{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0;flex:1}
+ .yard,.shop{min-width:0;min-height:0}
+ .yard .yardBar{height:44px;padding:0 8px;gap:6px;--line:13px;flex:none}
+ .yard .yardBar .findBar{flex-basis:150px}
+ #field{flex:1;min-height:0;height:0}
+ .shop{display:grid;grid-template-columns:38% 1fr;grid-template-rows:1fr auto auto auto auto 1fr;padding:2px 10px;column-gap:8px}
+ .shop #packet{grid-area:1/1/-1/2;min-height:0}
+ .shop .packPicker{grid-area:2/2;gap:0}
+ .shop .packPicker #packName{font-size:17px;min-width:0;flex:1}
+ .shop #supply{grid-area:3/2;font-size:13px;margin:0}
+ .shop .buy{grid-area:4/2;margin:6px 0 0;gap:8px}
+ .shop .buy button{font-size:15px;padding:4px}
+ .shop #lastPack{grid-area:5/2;margin:0}
+ nav{gap:12px;margin-top:10px;flex:none}
+ nav button{flex-direction:row;gap:8px;padding:2px;font-size:15px}
+ footer{margin:6px 0 0}
+}
 
 /* 收藏册与抽卡共用相同的卡纸比例和印刷层。 */
 #layer:has(.reveal,#rip,.tearing){overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#56324c,#221b36 61%,#16162a)}
@@ -728,7 +796,7 @@ footer button.plain{font-size:12px}
 #screen .sealing.joining [data-do=unseal]{grid-column:1/3}
 #screen .reveal .stack{width:min(90%,calc((100svh - var(--lift) - 239px)*.70),354px)}
 #screen .reveal .rail button,#screen .sealing .rail button,.stopOpening{
- color:var(--dark);background:var(--paper);border:2px solid var(--dark);box-shadow:0 2px var(--dark);min-height:38px
+ color:var(--dark);background:var(--paper);border:2px solid var(--dark);box-shadow:0 2px var(--dark);min-height:44px
 }
 #screen .reveal .rail [aria-pressed=true]{color:var(--berry)}
 #screen .reveal .rail:first-child{min-height:38px}
@@ -750,7 +818,7 @@ footer button.plain{font-size:12px}
 .doorArt img{width:64px;height:auto;image-rendering:auto}
 .doorInput{flex-wrap:nowrap}.doorInput input{flex:1;width:0;min-height:44px}.doorInput button{min-height:44px;white-space:nowrap}
 .doorMore{display:flex;justify-content:center;gap:14px}
-.doorMore .plain{font-size:15px;min-height:40px}
+.doorMore button{flex:1;min-height:44px}
 .helpPage dl{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;margin:16px 0;font-size:15px;line-height:1.6}
 .helpPage dt{color:var(--berry);font-weight:900}
 .helpPage dd{margin:0}
@@ -760,6 +828,23 @@ footer button.plain{font-size:12px}
 
 #screen .sealing:not(.multi) .pouch{width:min(78vw,calc((100svh - var(--lift) - 275px)*.81),300px);margin:10px 0}
 .note .winner{min-height:32px;padding:0 2px;font-size:inherit;text-decoration:underline;color:var(--berry)}
+#screen .rail button,#screen .packPicker button,.shop .packPicker button.plain,.note .winner{min-height:44px;min-width:44px}
+@media(max-width:365px){
+ .reveal .prompt{font-size:12px;letter-spacing:0}
+ #screen .reveal .rail button{padding:3px 5px}
+ #screen .reveal .stack{width:min(90%,calc((100svh - var(--lift) - 244px)*.70))}
+ .modal:has(.results) .spread,.modal:has(.results) .note{font-size:13px}
+}
+@media(min-width:650px) and (max-height:520px){
+ #screen:has(.sealing,.reveal){padding-bottom:0}
+ .sealing,.reveal{display:grid;height:100%;grid-template-columns:40% 1fr;grid-template-rows:1fr repeat(5,auto) 1fr;width:min(96%,780px);gap:6px 20px;align-content:center;padding-bottom:70px}
+ .sealing::before,.reveal::before{content:'';grid-area:1/2}
+ .sealing>*:not(.pouch),.reveal>*:not(.stack){grid-column:2;justify-self:center}
+ #screen .sealing #rip,#screen .reveal .stack{grid-area:1/1/8/2;justify-self:center;width:min(90%,58svh);margin:0;top:30px}
+ .reveal .prompt{font-size:13px}
+ #screen .sealing>.actions,#screen .reveal>.actions,#screen .modal:has(.results)>.actions{bottom:12px;left:72%;width:52%}
+ #screen .modal:has(.results){padding-bottom:74px}
+}
 
 #screen{min-width:0}
 .groupList{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
@@ -825,6 +910,21 @@ footer button.plain{font-size:12px}
  .photoStage{width:auto}
  .groupFilm{height:clamp(320px,calc(100svh - 262px),620px)}
  .photoDesk{justify-self:center}
+}
+.deskTabs button,.photoFoot .plain{min-height:44px}
+@media(max-width:365px){
+ .deskPanel.scene{column-gap:4px}
+ .deskPanel.scene button{font-size:11px;line-height:1.15;white-space:nowrap}
+ .deskPanel.scene small{font-size:9px}
+ .deskPanel.cast button{padding-inline:3px}
+}
+@media(min-width:650px) and (max-height:520px){
+ #screen .modal:has(.groupFilm){width:min(100%,800px);padding:8px 12px;gap:4px;max-height:100%}
+ .photoBody{grid-template-columns:36% 1fr;gap:12px;align-items:center;padding:4px}
+ .photoStage{width:100%}
+ .photoBody .photoStage .groupFilm{height:calc(100svh - 195px)}
+ .photoLine{font-size:12px}
+ .photoDesk{gap:5px}
 }
 </style>
 </head>
@@ -3975,7 +4075,7 @@ function setYard(persist=true){
  limitYard()
  $('#yardTitle').textContent=ids.length?(garden().liked?'喜欢的羊':'我的羊圈'):'我的羊圈'
  const out=ids.filter(visibleHere).length
- $('#yardCount').textContent=ids.length?out+(out<ids.length?'/'+ids.length:'')+' 种':'0 只'
+ $('#yardCount').textContent=ids.length?out+(out<ids.length?'/'+ids.length:'')+' 种':'0 种'
  const count=$('#yardCount')
  if(filtered)count.textContent='筛出 '+yardActors.length+' 只'
  count.classList.toggle('active',filtered)
@@ -4799,7 +4899,7 @@ function memoryBook(scroll=0,query='',back=close){
    '<div class="memoryCast">'+(m.key==='allstars'?[]:m.ids).map((id,j)=>concealed(catalog[id])?'<span class="unknownSeat">?</span>':item(id,art(id,countOf(id)>=(m.ids.slice(0,j+1).filter(v=>v===id).length)?'':'shadow'))).join('')+'</div>'+
    '<p class="sub">'+(done?m.line:task)+'</p></div>'
  }).join('')
- modal('memories','收集册',searchControl('memorySearch','搜羊名、昵称或系列')+'<div class="scroll"><div id="memoryHits" class="grid" hidden></div><div id="pages">'+teamSheet(goatTeam,'GOAT 山羊队',10)+teamSheet(memeTeam,'今晚开黑',11)+nurseryBook()+collectionSheets()+'<h3>相遇小剧场　'+milestones.filter(complete).length+' / '+milestones.length+'</h3>'+rows+'</div></div>',back===close?btn('book','图鉴','plain'):'',back)
+ modal('memories','收集册',searchControl('memorySearch','搜羊名、昵称或系列')+'<div class="scroll"><div id="memoryHits" class="grid" hidden></div><div id="pages">'+teamSheet(goatTeam,'GOAT 山羊队',10)+teamSheet(memeTeam,'今晚开黑',11)+nurseryBook()+collectionSheets()+'<h3>相遇小剧场　'+milestones.filter(complete).length+' / '+milestones.length+'</h3>'+rows+'</div></div>',back===close?btn('book','图鉴'):'',back)
  const input=$('#memorySearch')
  if(input){
    input.value=query
@@ -7280,7 +7380,7 @@ function reveal(){
  '<div class="stack"><div class="flip">'+collectorCard(c)+'</div>'+
  '<div class="peek">'+cardUnderlay(nextCard,nextCard?.shown)+'</div></div>'+
  '<div class="rail">'+btn('prev','‹ 上一张')+heart+btn('turn','↷ 看背面')+'</div>'+
- '<div class="prompt">'+(nextCard?'点特质看效果　·　左滑翻牌，右滑回看':more?'这包翻完了　·　左滑拆下一包':'最后一张　·　左滑看结果')+'</div>'+
+ '<div class="prompt">'+(nextCard?'点特质看效果，左滑翻牌，右滑回看':more?'这包翻完了　·　左滑拆下一包':'最后一张　·　左滑看结果')+'</div>'+
  '<div class="actions">'+btn('skip',more?'跳过本包':'看全部',joining?'primary':'secondary')+btn('auto',auto?'暂停':state.chain?'自动连开':'自动翻')+btn('next',nextCard?'下一张 ›':more?'下一包 ›':'看结果',joining?'secondary':'primary')+'</div></div>')
  const rarity=best(c),rank=catalog[c.id].rank
  const stage=$('.reveal')
@@ -7494,7 +7594,7 @@ function gallery(scroll=0,back=close){
  modal('book','小羊图鉴 · '+Object.keys(state.book).length+' / '+visibleCount(),
  '<div class="row"><input id="query" placeholder="搜羊名、昵称或特质" aria-label="搜索图鉴"><select id="group" aria-label="选择系列"><option value="-1">全部系列</option>'+series.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')+'</select></div>'+
  '<div class="row"><div class="chips">'+['全部','已收','未收','喜欢'].map(x=>btn('filter',x,'secondary','data-mode="'+x+'"',filter.mode===x?'selected':'')).join('')+'</div><select id="rank" aria-label="选择稀有度"><option value="-1">全阶</option>'+ranks.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select></div>'+
- '<div class="scroll"><div class="spread"><b>花色手册</b>'+ (back===close?btn('memories','收集册 ›','secondary','','small'):'')+'</div><p class="sub">造型收藏　'+Object.values(state.book).reduce((n,x)=>n+Object.keys(x.looks).length,0)+' / '+money(totalLooks-catalog.length+visibleCount())+'　·　点 N、R 查看 48 种花色</p><div id="collection" class="grid"></div></div>' ,'',back,true)
+ '<div class="scroll"><div class="spread"><b>花色手册</b>'+ (back===close?btn('memories','收集册 ›','secondary','','small'):'')+'</div><p class="sub looksTotal">造型 '+Object.values(state.book).reduce((n,x)=>n+Object.keys(x.looks).length,0)+'/'+money(totalLooks-catalog.length+visibleCount())+' · N、R 各 48 种花色</p>'+(visibleCount()<catalog.length?'<p class="sub">未遇见的 UR 羊暂不计入图鉴总数。</p>':'')+'<div id="collection" class="grid"></div></div>' ,'',back,true)
  $('#collection').closest('.modal').classList.add('albumPage')
  $('#query').value=filter.q;$('#group').value=filter.group;$('#rank').value=filter.rank
  function update(){
@@ -10298,7 +10398,7 @@ function visit(code='',ticket='',message='',name='',back=close,draft,scroll=0){
    btn(own.length?'outgoing':'firstTrip',own.length?'选一只羊去串门':'先开一包去串门','primary')+'</section>'+
    '<section class="doorCard"><span class="doorArt">'+art('door')+'</span><div><h3>朋友的羊来了</h3><p class="sub">'+(toy?'依次点选 8 位串门码，带话码再点第 9 位。':'把朋友发来的串门码或链接贴在这里。')+'</p></div>'+
    '<div class="row doorInput"><input id="giftCode" '+(toy?'readonly':'')+' placeholder="MIE-XXXXXX-XX" autocomplete="off" maxlength="5100" aria-label="串门码">'+btn('preview','开门')+'</div>'+keypad+'</section>'+
-   '<div class="doorMore">'+btn('visitorBook','串门簿'+(guests?' · '+guests+' 只正在做客':''),'plain')+mail+'</div></div>','',back)
+   '<div class="doorMore">'+btn('visitorBook','串门簿'+(guests?' · '+guests+' 只正在做客':''))+mail+'</div></div>','',back)
  const field=$('#giftCode')
  field.value=draft??(code||(toy?'':'MIE-'))
  const sync=()=>{
