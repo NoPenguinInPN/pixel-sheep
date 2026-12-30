@@ -791,6 +791,7 @@ footer button.plain{font-size:12px}
  align-self:flex-end;max-height:100%;padding-bottom:calc(60px + var(--dock));animation:none
 }
 #screen .modal:has(.results) [data-do=five]{grid-column:1/3}
+#screen .modal>.note.tucked{position:absolute;left:16px;right:16px;margin:0;padding:6px 12px;line-height:1.5}
 #screen .sealing:not(.multi) [data-do=unseal]{grid-column:3}
 #screen .sealing.joining [data-do=unseal]{grid-column:1/3}
 #screen .reveal .stack{width:min(90%,calc((100svh - var(--lift) - 239px)*.70),354px)}
@@ -892,6 +893,8 @@ footer button.plain{font-size:12px}
 .giftLine{margin-top:8px;padding:6px 10px;border-radius:9px;background:#fff0bf;color:#842b2a;font-size:14px;font-weight:800}
 .giftLine.packGift{display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(110deg,#ffce63,#fff2aa 45%,#ffda70);border:2px solid #984523;box-shadow:inset 0 2px #fff9d4,inset 0 -3px #efa23d;font-size:16px}
 #screen .packGift .uiIcon{width:40px;height:40px;transform:rotate(-6deg)}
+#screen .modal:has(.results) .packGift{padding-block:3px;margin-bottom:6px}
+#screen .modal:has(.results) .packGift .uiIcon{width:32px;height:32px}
 @media(prefers-reduced-motion:no-preference){
  .packGift .uiIcon{animation:giftBow .45s ease-out}
  @keyframes giftBow{from{transform:scale(.6) rotate(14deg)}65%{transform:scale(1.12) rotate(-10deg)}}
@@ -8414,6 +8417,15 @@ function showPrizeCoins(prizes){
  roll(begin)
 }
 let recapReady=0
+// 按钮跟着手指停在半空时，说明放到按钮下面，把上面的地方让给小羊。
+function tuckNote(){
+ const box=$('.modal'),note=$('.modal .note'),bar=$('.modal>.actions')
+ const room=box.getBoundingClientRect().bottom-bar.getBoundingClientRect().bottom
+ note.classList.add('tucked');box.append(note)
+ const spare=room-note.offsetHeight
+ if(spare>=18){note.style.bottom=spare/2+'px';return}
+ note.classList.remove('tucked');$('.results').before(note)
+}
 function recap(scroll=0){
  if(!state.last.length){toast('开一包，就有记录啦');return}
  const justOpened=state.pending!==null||!!state.chain
@@ -8446,13 +8458,14 @@ function recap(scroll=0){
  const bestTrait=peak.traits.find(t=>t.rank>=3)
  const gifts=cards.filter(c=>c.gift).length
  const prizes=prizeList().filter(p=>cards.some(c=>c.won?.includes(p.key)))
- modal('recap',cards.length===5?packTitle(cards[0].theme,cards[0].chosen)+'开好了！':'已开 '+cards.length/5+' 包 · '+cards.length+' 只',
+ modal('recap',cards.length===5?(cards[0].theme&&packs[cards[0].theme]?.name||'年包')+'开好了！':'已开 '+cards.length/5+' 包 · '+cards.length+' 只',
  '<div class="scroll"><div class="spread"><b>新图鉴 +'+fresh+'</b><b class="row">'+art('coin')+'+'+money(total)+'</b></div>'+(gifts?'<p class="giftLine packGift">'+art('themeGift')+'送你 '+gifts+' 个主题包</p>':'')+
  prizes.map(p=>btn('usePrize',rewardBadge(p)+'<span>'+prizeText(p)+'</span>','plain','data-key="'+p.key+'"','giftLine prizeRow')).join('')+
  (cards.some(c=>c.receipts?.length)?'<div class="perks">'+cards.flatMap(c=>Array.isArray(c.receipts)?c.receipts.map(x=>x?.key):[]).filter((v,i,a)=>['seek','jackpot'].includes(v)&&a.indexOf(v)===i).map(key=>'<span>✦ '+({seek:'寻羊铃',jackpot:'一个小目标'})[key]+'</span>').join('')+'</div>':'')+
  '<div class="note">本次最值钱的羊　'+btn('result',catalog[peak.id].name,'plain','data-n="'+winner+'"','winner')+(bestTrait?' · '+tag(bestTrait.rank,traits[bestTrait.rank][bestTrait.idx]):'')+'<br>'+(afterPack?.join?'回去拍照会带上它，还能换一只。':photo?'点小羊看特质，看完就能回去拍照。':afterPack?'选好后，把年画发给朋友。':'点小羊看特质，拍合照或派它去串门。')+'</div>'+
  '<div class="grid results">'+order.map((i,j)=>(cards.length>5&&j%5===0?'<b class="packRow">第 '+(i/5+1)+' 包 · '+packTitle(cards[i].theme,cards[i].chosen)+'</b>':'')+thumb(cards[i],'result',i)).join('')+'</div></div>',
  afterPack?btn('resumePhoto',afterPack.label,'primary'):btn('five','五连开')+btn('again','再开一包','primary'),afterPack?()=>close():close,true)
+ tuckNote()
  if(justOpened&&prizes.length)showPrizeCoins(prizes)
  recapReady=performance.now()+300
  $('.scroll').scrollTop=scroll
