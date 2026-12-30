@@ -742,7 +742,6 @@ footer button.plain{font-size:12px}
 
 .thumb img.mystery,.lineup button.waiting img.mystery{filter:brightness(0);opacity:.54}
 .unknownSeat{display:grid;place-items:center;height:48px;font:bold 28px serif;color:#9e7362}
-.seriesBook{margin:12px 0;background:#f8e9cc;padding:12px;border-radius:12px}.seriesBook summary{cursor:pointer;font-weight:800}.seriesBook button{width:50%;padding:9px 0;font-size:13px}
 
 /* 动画层只覆盖插画，卡片按钮仍能立即响应。 */
 .entryArt,.hopArt,.skillArt{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:2}
@@ -852,12 +851,12 @@ footer button.plain{font-size:12px}
  --heart:path("M1 2H2V1H5V2H7V1H10V2H11V3H12V6H11V7H10V8H9V9H8V10H7V11H5V10H4V9H3V8H2V7H1V6H0V3H1Z");
  --check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath fill='%23411a32' d='M1 5h2v2h2V5h2V3h2V1h2v4H9v2H7v2H5v2H3V9H1z'/%3E%3C/svg%3E")
 }
-:is([data-do=prevPack],[data-do=nextPack],[data-do=prev],[data-do=back],.sealing [data-do=close],[data-do=likeHere],[data-do=favorite])::before,
-:is([data-do=next],.visitRow,.albumPage [data-do=memories])::after,
+:is([data-do=leaf],[data-do=prevPack],[data-do=nextPack],[data-do=prev],[data-do=back],.sealing [data-do=close],[data-do=likeHere],[data-do=favorite])::before,
+:is(.prizeRow,[data-do=next],.visitRow,.albumPage [data-do=memories])::after,
 .swatchEntry>i,.thumb .fav{
  content:'';display:inline-block;flex:none;width:12px;height:12px;background:currentColor;clip-path:var(--arrow)
 }
-:is([data-do=prevPack],[data-do=prev],[data-do=back],.sealing [data-do=close])::before{transform:scaleX(-1)}
+:is([data-do=leaf][data-n="-1"],[data-do=prevPack],[data-do=prev],[data-do=back],.sealing [data-do=close])::before{transform:scaleX(-1)}
 .packPicker :is([data-do=prevPack],[data-do=nextPack])::before{margin-inline:6px;transform:scale(2)}
 .packPicker [data-do=prevPack]::before{transform:scale(-2,2)}
 :is([data-do=likeHere],[data-do=favorite])::before,.thumb .fav{clip-path:var(--heart);color:var(--berry)}
@@ -902,6 +901,39 @@ footer button.plain{font-size:12px}
  #packet:has(#fortuneCount:not([hidden])) #foil{top:31px}
  .shop #fortuneCount{font-size:12px;padding:2px 5px;top:3%;transform:none}
 }
+
+/* 同一时间只铺一页，换页和检索都不挤占羊圈。 */
+.leafNav{display:grid;grid-template-columns:44px 1fr 44px;gap:4px;align-items:center}
+.leafNav button{height:44px}
+.leafNav select{font:inherit;font-size:17px;font-weight:900;color:var(--dark);background:#ffe296;border:2px solid;border-radius:9px;text-align:center;height:42px;width:100%}
+.goals{display:grid;gap:6px}
+.goal,.prizeRow.plain{display:flex;position:relative;gap:9px;align-items:center;text-align:left;width:100%;background:#ffedc6;color:var(--dark);border:1px solid #dfb37d;border-radius:10px;overflow:hidden;font-size:14px;padding:7px 10px 9px;line-height:1.35}
+.goal span,.prizeRow span{flex:1;min-width:0}
+.goal small{display:block;color:#885236;font-weight:700;font-size:12px}
+.goal strong{white-space:nowrap;font-size:13px}
+.goal img,.prizeRow img{width:32px;height:32px;object-fit:contain}
+.goal i{position:absolute;bottom:0;left:0;height:4px;background:#ed9c25}
+.goal.won{background:#e1f3c9;border-color:#95bb73}
+.goal.won strong,.eggBonus{color:var(--green);font-weight:900}
+.goal.won i{background:var(--green)}
+.packTotal{margin:10px 0 12px;font-size:14px}
+#pages .lineup button{position:relative;min-width:0}
+#pages .lineup img{aspect-ratio:132/126;object-fit:contain}
+#pages .lineup b{white-space:normal;overflow-wrap:anywhere}
+#pages .lineup .owned:before{background:#ffe27e var(--check) center no-repeat}
+#pages .teamSheet p{color:inherit}
+.eggBonus{display:block;margin:6px 0;font-size:13px}
+.prizeRow.plain{border:2px solid #bb7633;background:#ffe49c;padding:8px}
+.prizeWallet{display:flex;align-items:center;justify-content:center;gap:4px;position:fixed;pointer-events:none;z-index:5;background:var(--paper);border-radius:9px;border:2px solid var(--dark);font:bold clamp(12px,3vw,17px) monospace}
+.prizeWallet img{width:18px;height:18px;image-rendering:pixelated}
+.prizeWallet .flyingCoin{position:absolute;left:6px}
+@media(max-width:369px){
+ .goal{gap:6px;font-size:13px;padding-inline:6px}
+ .goal img{width:27px;height:27px}
+ #pages .lineup button.plain{grid-template-columns:36px minmax(0,1fr)}
+}
+button.goal.won{justify-content:flex-start;text-align:left;padding:7px 10px 9px;border:1px solid #95bb73;color:var(--dark)}
+button.goal.won:after{content:'';background:currentColor;clip-path:var(--arrow);width:12px;height:12px}
 
 #screen{min-width:0}
 .groupList{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
@@ -985,6 +1017,14 @@ footer button.plain{font-size:12px}
  .photoLine{font-size:12px}
  .photoDesk{gap:5px}
 }
+
+.deskPanel.frame{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 5px}
+.deskPanel.frame button{font-size:12px;line-height:1.1;display:flex;flex-flow:column;align-items:center;gap:2px}
+.deskPanel.frame .frameSet{background:#ffe094;padding-inline:4px}
+.deskPanel.frame .frameSample{width:18px;height:23px}
+.deskPanel.frame .locked:not(.selected){border-style:dashed;background:#efe2c9;box-shadow:none;color:#795044}
+.frameProof{position:absolute;inset:0;background:#fff2cd;display:grid;place-items:center;cursor:pointer}
+.frameProof img{width:100%;pointer-events:none}
 </style>
 </head>
 <body>
@@ -5046,7 +5086,7 @@ function awardPrizes(){
  }
  return fresh
 }
-const prizeText=p=>p.title+'，'+(p.step===1?'主题包 +1，':'')+'羊币 +'+money(p.coins)
+const prizeText=p=>p.title+'，'+(p.step===1?'主题包 +1，':p.step===2?themeName(p.page)+'相框，':'')+'羊币 +'+money(p.coins)
 // 开包以外达成的，锁里先读最新存档再给，两个标签页不会各发一次。
 function settlePrizes(late=false){
  return settle(()=>{
@@ -5100,66 +5140,104 @@ function meetNeighbors(actors,t,dragged=null){
    }
  }
 }
-// 宝宝手帐记下已经带回家的那一只。未见过的故事不提前揭底。
-function nurseryBook(){
- const children=catalog.filter(s=>s.baby)
- const home=children.filter(s=>countOf(s.id))
- const notes=home.map(s=>{
-   const c=residentCard(state.book[s.id])
-   return btn('member',art(c)+'<b>'+s.name+'</b><small>'+personality(c)+'</small>','plain','data-n="'+s.id+'"','owned')
- }).join('')
- return '<section class="teamSheet nursery"><div class="spread"><h3>宝宝手帐　'+home.length+' / '+children.length+'</h3>'+
-   btn('teamPack','拆宝宝包','secondary','data-n="'+packs.findIndex(p=>p.groups?.includes(nursery))+'"','small')+'</div>'+
-   (notes?'<div class="lineup">'+notes+'</div>'+btn('babyPhoto','拍张成长照','secondary','','teamPhoto'):'<p class="sub">第一只宝宝羊回家后，这里会记下它的小习惯。</p>')+'</section>'
-}
-function collectionSheets(){
- return '<details class="seriesBook"><summary>新邻居 · '+(series.length-12)+' 个系列</summary>'+series.slice(12).map((label,i)=>{
-   const team=catalog.filter(s=>s.group===i+12)
-   return btn('browseSeries',label+'　'+team.filter(s=>countOf(s.id)).length+' / '+team.length,'plain','data-n="'+(i+12)+'"','small')
- }).join('')+'</details>'
-}
 function openSeries(index){
  if(!packs[index])return
  if(!state.treat.left){toast('开年包会送主题包，到时再来选');return}
  setPlan('theme',index)
  preparePack(1)
 }
-function teamSheet(team,title,group){
- const n=team.filter(s=>countOf(s.id)).length
- return '<section class="teamSheet"><div class="spread"><h3>'+title+'　'+n+' / '+team.length+'</h3>'+btn('teamPack','拆'+packs[homePack[team[0].id]].name,'secondary','data-n="'+homePack[team[0].id]+'"','small')+'</div>'+
- '<div class="lineup">'+team.map(s=>btn('member',(concealed(s)&&s.rank===4?'<span class="unknownSeat">?</span>':art(residentCard(state.book[s.id])||s.id,concealed(s)?'mystery':''))+'<b>'+(concealed(s)?'？？？':s.name)+'</b><small>'+(concealed(s)?'待揭晓':s.title||ranks[s.rank])+'</small>','plain','data-n="'+s.id+'"',''+(countOf(s.id)?'owned':'waiting'))).join('')+'</div>'+
- (n>=2?btn('teamPhoto','拍合照　·　'+n+' 只','secondary','data-n="'+group+'"','teamPhoto'):'')+'</section>'
+// 记录只读原来的 book 和 discoveries。主题归属也包括从旧系列单独调包的羊。
+// 这五只只在全卡池。以后归入主题的羊会自动离开年包记录。
+const rareOnly=new Set([192,193,195,196,198])
+const leafNames=['难得一见',...packs.slice(1).map(p=>p.name),'年包','彩蛋']
+const yearLeaf=packs.length
+const leafFor=s=>homePack[s.id]||(rareOnly.has(s.id)?0:yearLeaf)
+const eggLeaf=leafNames.length-1
+const leafOrder=[...packs.slice(1).map((p,i)=>i+1),yearLeaf,0,eggLeaf]
+const themeName=k=>packs[k].name.replace(/包$/,'')
+function rewardBadge(p){
+ if(p.step===1)return art('themeGift')
+ if(p.step===2)return frameSample(p.page)
+ return art('coin')
 }
-function memoryBook(scroll=0,query='',back=close){
+function rewardsFor(k){
+ const n=pageCount(k)
+ return '<div class="goals">'+prizeList().filter(p=>p.page===k).map(p=>{
+   const goal=pageGoals[k][p.step-1],got=state.prizes?.includes(p.key)
+   const label=['','主题包 ×1',themeName(k)+'相框','羊币奖励'][p.step]
+   const body=rewardBadge(p)+'<span><b>第'+'一二三'[p.step-1]+'版 · '+label+'</b><small>羊币 +'+money(p.coins)+'</small></span>'+
+     '<strong>'+(got?(p.step===2?'去拍照':'已达成'):n+' / '+goal)+'</strong><i style="width:'+Math.min(100,n/goal*100)+'%"></i>'
+   if(got&&p.step===2)return btn('usePrize',body,'plain','data-key="'+p.key+'" aria-label="使用'+label+'"','goal won')
+   return '<div class="goal'+(got?' won':'')+'">'+body+'</div>'
+ }).join('')+'</div>'
+}
+function members(team,baby=false){
+ return '<div class="lineup">'+team.map(s=>{
+   const c=residentCard(state.book[s.id]),hidden=concealed(s)
+   const label=hidden?'待揭晓':s.rank===4?'UR · 盖章':baby&&c?personality(c):s.title||ranks[s.rank]
+   return btn('member',(hidden&&s.rank===4?'<span class="unknownSeat">?</span>':previewArt(c||{id:s.id},hidden?'mystery':''))+
+     '<b>'+(hidden?'？？？':s.name)+'</b><small>'+label+'</small>','plain','data-n="'+s.id+'"',c?'owned':'waiting')
+ }).join('')+'</div>'
+}
+function packLeaf(k){
+ const team=catalog.filter(s=>leafFor(s)===k)
+ if(k===yearLeaf)return '<section class="teamSheet"><h3>年包里的小羊</h3>'+members(team.filter(s=>s.rank<4||countOf(s.id)))+'</section>'
+ const stamps=team.filter(s=>s.rank===4&&countOf(s.id)&&s.group!==10&&s.group!==11&&s.group!==nursery)
+ if(!k)return '<section class="teamSheet"><h3>难得一见</h3>'+(stamps.length?members(stamps):'<p>遇见过的稀有羊会在这里盖章。</p>')+'</section>'
+ const list=team.filter(s=>s.rank<4),owned=s=>countOf(s.id)
+ const group=k===4?10:k===5?11:k===9?nursery:null
+ const special=team.filter(s=>s.group===group),n=special.filter(owned).length
+ const title=k===4?'GOAT 山羊队':k===5?'今晚开黑':'宝宝手帐'
+ const first=group===null?'':'<section class="teamSheet'+(k===9?' nursery':'')+'"><h3>'+title+'　'+n+' / '+special.length+'</h3>'+
+   members(k===9?special.filter(owned):special,k===9)+
+   (k===9?(n?btn('babyPhoto','拍张成长照','secondary','','teamPhoto'):'<p>宝宝回家后，这里会记下它的小习惯。</p>'):
+   n>=2?btn('teamPhoto','拍合照　·　'+n+' 只','secondary','data-n="'+group+'"','teamPhoto'):'')+'</section>'
+ const rest=list.filter(s=>s.group!==group||k===9&&!owned(s))
+ return rewardsFor(k)+'<div class="spread packTotal"><b>已集 '+pageCount(k)+' / '+list.length+' 只</b>'+
+   btn('teamPack','拆'+packs[k].name,'secondary','data-n="'+k+'"','small')+'</div>'+first+
+   (rest.length?'<section class="teamSheet">'+members(rest)+'</section>':'')+
+   (stamps.length?'<section class="teamSheet"><h3>额外盖章 · UR</h3>'+members(stamps)+'</section>':'')
+}
+function memoryBook(scroll=0,query='',back=close,k=1){
  const item=(id,icon)=>btn('member',icon,'plain','data-n="'+id+'" aria-label="'+catalog[id].name+'"')
- const rows=moments.map((m,i)=>{
+ const prizes=k===eggLeaf?prizeList():[]
+ const rows=k!==eggLeaf?'':moments.map((m,i)=>{
    const done=complete(m),n=momentCount(m)
-   if(m.secret&&!done)return ''
+   if(m.secret&&!done)return '<div class="memory"><h3>隐藏彩蛋</h3><p class="sub">让掉了袜子的宝宝靠近能吸走东西的羊。</p><small class="eggBonus">触发得羊币 '+money(prizes.find(p=>p.egg===m.key).coins)+'</small></div>'
+   const prize=prizes.find(p=>p.egg===m.key)
+   const bonus='<small class="eggBonus">'+(state.prizes?.includes(prize.key)?'已得':'触发得')+'羊币 '+money(prize.coins)+'</small>'
    if(m.encounter){
      const found=done||n===m.ids.length
      const hint=found?'在草地上让它们靠近，来做客的羊也能参加。':m.hint
      const mystery=m.ice?'小卖部的秘密 '+(iceRecipes.indexOf(m)+1):m===market?'夜市的秘密':'代码铺的秘密'
      return '<div class="memory '+(done?'earned':'')+'"><div class="spread"><h3>'+(done?m.title:mystery)+'</h3>'+
        (done?btn('replay','重看','secondary','data-n="'+i+'"','small'):'<b>'+n+' / '+m.ids.length+'</b>')+'</div><div class="memoryCast">'+
-       recipeIds(m).map(id=>countOf(id)?item(id,art(residentCard(state.book[id]))):done?art(id,'shadow'):'<span class="unknownSeat">?</span>').join('')+'</div><p class="sub">'+(done?m.line:hint)+'</p></div>'
+       recipeIds(m).map(id=>countOf(id)?item(id,art(residentCard(state.book[id]))):done?art(id,'shadow'):'<span class="unknownSeat">?</span>').join('')+'</div><p class="sub">'+(done?m.line:hint)+'</p>'+bonus+'</div>'
    }
    const ids=[...new Set(m.ids)]
    const task=m.key==='allstars'?'收齐山羊队的 '+goatTeam.length+' 位成员':ids.map(id=>(concealed(catalog[id])?'神秘来客':catalog[id].name)+(ids.length===1?' × '+m.ids.length:'')).join(' ＋ ')
    return '<div class="memory '+(done?'earned':'')+'"><div class="spread"><h3>'+(done?m.title:['等一桌牌友','等一场巡游','等一场流星雨','等一朵祥云','等额度刷新','等人上线','等年货到家','集齐山羊队'][i])+'</h3>'+
    (done?btn('replay','重看','secondary','data-n="'+i+'"','small'):'<b>'+n+' / '+m.ids.length+'</b>')+'</div>'+
    '<div class="memoryCast">'+(m.key==='allstars'?[]:m.ids).map((id,j)=>concealed(catalog[id])?'<span class="unknownSeat">?</span>':item(id,art(id,countOf(id)>=(m.ids.slice(0,j+1).filter(v=>v===id).length)?'':'shadow'))).join('')+'</div>'+
-   '<p class="sub">'+(done?m.line:task)+'</p></div>'
+   '<p class="sub">'+(done?m.line:task)+'</p>'+bonus+'</div>'
  }).join('')
- modal('memories','收集册',searchControl('memorySearch','搜羊名、昵称或系列')+'<div class="scroll"><div id="memoryHits" class="grid" hidden></div><div id="pages">'+teamSheet(goatTeam,'GOAT 山羊队',10)+teamSheet(memeTeam,'今晚开黑',11)+nurseryBook()+collectionSheets()+'<h3>相遇小剧场　'+milestones.filter(complete).length+' / '+milestones.length+'</h3>'+rows+'</div></div>',back===close?btn('book','图鉴'):'',back)
+ const nav='<div class="leafNav">'+btn('leaf','','plain','data-n="-1" aria-label="上一页"')+
+   '<select id="leaf" aria-label="选择收集册页">'+leafOrder.map(i=>'<option value="'+i+'"'+(i===k?' selected':'')+'>'+leafNames[i]+'</option>').join('')+'</select>'+
+   btn('leaf','','plain','data-n="1" aria-label="下一页"')+'</div>'
+ const eggs=k===eggLeaf?'<h3>相遇小剧场　'+moments.filter(complete).length+' / '+moments.length+'</h3><p class="eggBonus">全部触发'+(state.prizes?.includes('egg-all')?'已得':'得')+'羊币 '+money(prizes.at(-1).coins)+'</p>'+rows:''
+ modal('memories','收集册',searchControl('memorySearch','搜羊名、昵称或系列')+nav+'<div class="scroll"><div id="memoryHits" class="grid" hidden></div><div id="pages">'+
+   (k===eggLeaf?eggs:packLeaf(k))+'</div></div>',(back===close?btn('book','图鉴'):'')+
+   (k===eggLeaf?btn('leafJump','主题包','secondary','data-n="1"'):btn('leafJump','彩蛋','secondary','data-n="'+eggLeaf+'"')),back)
+ $('#leaf').onchange=e=>memoryBook(0,'',back,+e.target.value)
  const input=$('#memorySearch')
  if(input){
    input.value=query
    input.oninput=()=>{
      const q=input.value.trim(),grid=$('#memoryHits')
-     grid.hidden=!q;$('#pages').hidden=!!q
+     $('.leafNav').hidden=!!q;grid.hidden=!q;$('#pages').hidden=!!q
      grid.innerHTML=q?catalog.filter(s=>!concealed(s)&&named(s.id,q)).map(s=>thumb(matchedCard(s.id,q),'member',s.id,!state.book[s.id])).join('')||'<p class="empty">还没找到，换个名字试试</p>':''
      $('.scroll').scrollTop=0
-     paintPreviews(grid)
+     paintPreviews(q?grid:$('#pages'))
    }
    input.oninput()
  }
@@ -7872,9 +7950,51 @@ function thumb(c,act,param,hidden=false){
   (act==='result'?art:previewArt)(c,hidden?(concealed(s)?'mystery':'shadow'):'')+(hidden&&concealed(s)?'？？？':s.name)+(!hidden&&nickname(c)?'<small class="alias">'+labelFor(c)+'</small>':'')+(act==='entry'&&s.rank<2?'<small>'+Object.keys(entry?.looks||{}).length+' / 48</small>':'')+(state.hearts.includes(c.id)?'<span class="fav" aria-label="喜欢"></span>':'')+
   (act==='result'?'<small style="color:'+colors[best(c)]+'">'+(c.traits.length?ranks[Math.max(...c.traits.map(t=>t.rank))]+' 特质':'+'+compact(valueOfSheep(c)))+'</small>':''),'secondary','data-n="'+param+'"','thumb')
 }
+function usePrize(key){
+ const p=prizeList().find(p=>p.key===key)
+ if(!p||!state.prizes?.includes(key))return
+ if(p.step===1&&state.treat.left)return openSeries(p.page)
+ const y=$('.scroll').scrollTop
+ const back=activeView==='memories'?returnCollection():()=>recap(y)
+ if(p.step===2)return groupCamera(back,{framePage:p.page})
+ memoryBook(0,'',back,p.page||eggLeaf)
+}
+// 只在这一轮第一次结算时播放。回看、返回和刷新都不补播，不写入存档。
+function showPrizeCoins(prizes){
+ paintWallet()
+ const row=$('.prizeRow')
+ if(!row||reduced)return
+ const wallet=$('#wallet'),box=wallet.getBoundingClientRect(),start=row.getBoundingClientRect()
+ const badge=document.createElement('div')
+ badge.className='prizeWallet'
+ badge.setAttribute('aria-hidden','true')
+ badge.innerHTML=wallet.innerHTML
+ Object.assign(badge.style,{top:box.top+'px',left:box.left+'px',width:box.width+'px',height:box.height+'px'})
+ screenBox.append(badge)
+ const sum=prizes.reduce((n,p)=>n+p.coins,0),amount=badge.querySelector('span')
+ const begin=performance.now(),end=state.coins
+ const dx=start.left+20-box.left-18,dy=start.top+18-box.top-box.height/2
+ for(let i=0;i<3;i++){
+   const coin=badge.querySelector('img').cloneNode()
+   coin.className='flyingCoin'
+   badge.append(coin)
+   coin.animate([ {transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate('+(dx*.6-14*i)+'px,'+dy*.3+'px)'},{transform:'none'} ],
+     {duration:420,delay:60*i,easing:'ease-in',fill:'backwards'}).onfinish=()=>coin.remove()
+ }
+ function roll(t){
+   if(!badge.isConnected)return
+   const elapsed=t-begin
+   if(elapsed>=940){badge.remove();return}
+   amount.textContent=compact(end-Math.round(sum*(1-phase01(elapsed,390,780))))
+   if(elapsed>800)badge.style.opacity=(940-elapsed)/140
+   requestAnimationFrame(roll)
+ }
+ roll(begin)
+}
 let recapReady=0
 function recap(scroll=0){
  if(!state.last.length){toast('开一包，就有记录啦');return}
+ const justOpened=state.pending!==null||!!state.chain
  tear=direction=0;state.pending=null;state.chain=0;save();auto=false
  const cards=state.last
  if(waitingInvite){
@@ -7903,13 +8023,15 @@ function recap(scroll=0){
  order.unshift(...featured)
  const bestTrait=peak.traits.find(t=>t.rank>=3)
  const gifts=cards.filter(c=>c.gift).length
+ const prizes=prizeList().filter(p=>cards.some(c=>c.won?.includes(p.key)))
  modal('recap',cards.length===5?packTitle(cards[0].theme,cards[0].chosen)+'开好了！':'已开 '+cards.length/5+' 包 · '+cards.length+' 只',
  '<div class="scroll"><div class="spread"><b>新图鉴 +'+fresh+'</b><b class="row">'+art('coin')+'+'+money(total)+'</b></div>'+(gifts?'<p class="giftLine packGift">'+art('themeGift')+'送你 '+gifts+' 个主题包</p>':'')+
- prizeList().filter(p=>cards.some(c=>c.won?.includes(p.key))).map(p=>'<p class="giftLine">'+prizeText(p)+'</p>').join('')+
+ prizes.map(p=>btn('usePrize',rewardBadge(p)+'<span>'+prizeText(p)+'</span>','plain','data-key="'+p.key+'"','giftLine prizeRow')).join('')+
  (cards.some(c=>c.receipts?.length)?'<div class="perks">'+cards.flatMap(c=>Array.isArray(c.receipts)?c.receipts.map(x=>x?.key):[]).filter((v,i,a)=>['seek','jackpot'].includes(v)&&a.indexOf(v)===i).map(key=>'<span>✦ '+({seek:'寻羊铃',jackpot:'一个小目标'})[key]+'</span>').join('')+'</div>':'')+
  '<div class="note">本次最值钱的羊　'+btn('result',catalog[peak.id].name,'plain','data-n="'+winner+'"','winner')+(bestTrait?' · '+tag(bestTrait.rank,traits[bestTrait.rank][bestTrait.idx]):'')+'<br>'+(afterPack?.join?'回去拍照会带上它，还能换一只。':photo?'点小羊看特质，看完就能回去拍照。':afterPack?'选好后，把年画发给朋友。':'点小羊看特质，拍合照或派它去串门。')+'</div>'+
  '<div class="grid results">'+order.map((i,j)=>(cards.length>5&&j%5===0?'<b class="packRow">第 '+(i/5+1)+' 包 · '+packTitle(cards[i].theme,cards[i].chosen)+'</b>':'')+thumb(cards[i],'result',i)).join('')+'</div></div>',
  afterPack?btn('resumePhoto',afterPack.label,'primary'):btn('five','五连开')+btn('again','再开一包','primary'),afterPack?()=>close():close,true)
+ if(justOpened&&prizes.length)showPrizeCoins(prizes)
  recapReady=performance.now()+300
  $('.scroll').scrollTop=scroll
 }
@@ -11171,7 +11293,7 @@ function tablePlan(count){
  })
 }
 
-const photoEffects=['原色','金箔','飘雪','梅花','三缺一','财神到','拆年包','满格了']
+const photoEffects=['原色','金箔','飘雪','梅花','三缺一','财神到','拆年包','满格了','牧场','年夜饭','上班','山羊队','开黑','街坊','汽水','放映','宝宝']
 // 照片往里收一圈再装相框，羊和饭菜都不会被图案挡住。
 const photoInset=.88
 function finishPhoto(cv,effect){
@@ -11196,7 +11318,28 @@ function finishPhoto(cv,effect){
    for(let i=0;i<=ny;i++)for(const x of [a/2,W-a/2])draw(x,55+i*(H-110)/ny,i)
  }
  const dark='#58283e',gold='#ffc33f',light='#fff7d9'
- if(effect===1){
+ if(effect>=8){
+   const k=effect-7,[paper,edge]=frameTiles[k]
+   mat(paper,edge)
+   const tile=(x,y,size)=>at(Math.round(x),Math.round(y),size,()=>paintTile(k,r))
+   along(k===8?25:45,(x,y,i)=>{
+     const side=x<25||x>W-25
+     if(k===8){
+       // 胶片的齿孔与画格。
+       for(const d of [-1,1])r(x+(side?d*8:0)-2,y+(side?0:d*10)-2,4,4,light)
+       r(x-(side?5:9),y-(side?9:7),side?10:18,side?18:14,i%2?'#765584':'#564168')
+     }else if(k===1&&i%2){
+       for(const d of [-5,3])r(x-10,y+d,20,3,'#ac603e')
+       for(const d of [-8,0,8]){r(x+d-2,y-8,4,16,'#ffdf9e');r(x+d-2,y-8,4,2,light)}
+     }else if(i%2){
+       for(const d of [-1,1]){
+         r(x+4*d-2,y+4*d-2,4,4,edge)
+         r(x-4*d-1,y+4*d-1,3,3,light)
+       }
+     }else tile(x,y,side?1.55:2)
+   })
+   for(const x of [19,W-19])for(const y of [19,H-19])tile(x,y,3)
+ }else if(effect===1){
    mat('#b42a35','#ffd15c')
    r(7,7,W-14,2,'#ffc94f');r(7,H-9,W-14,2,'#ffc94f');r(7,7,2,H-14,'#ffc94f');r(W-9,7,2,H-14,'#ffc94f')
    along(13,(x,y,i)=>{const s=i%3+2;r(x-s/2+i*7%5-2,y-s/2+i*5%7-3,s,s,i%2?'#ffe69a':'#f0a93a')})
@@ -11256,6 +11399,45 @@ function finishPhoto(cv,effect){
    corners(1.5,()=>{r(-6,-15,12,4,light);r(-10,-12,20,27,light);r(-8,-10,16,23,'#2b2140');for(let j=0;j<4;j++)r(-6,-8+j*5,12,4,'#4fe3ae')})
  }
  g.restore()
+}
+
+// 顺序与合照码一致，只在末尾追加。线稿、亮面、主色、阴影、点缀。
+const frameTiles=[null,
+ ['#548953','#ffd56d','#513044','#fff9da','#ffc930','#ea8336','#97e17c',[
+ '....wwww....','...wwwwww...','.wwwwwwwwww.','wwwwyyyywwww','wwwyyooyywww','.wwwyooywww.','..wwwwwwww..','...wwwwww...','.....gg.....','.ggg.gg.ggg.','..gggggggg..','....gggg....']],
+ ['#93223a','#ffca58','#5a1834','#fff0b1','#ffb82c','#ff5344','#af1d34',[
+ '.....yy.....','...yyyyyy...','..kkkkkkkk..','.ooogoogooo.','ooowgoogoooo','ooowgoogoooo','ogwogoogoogo','.ogggooggoo.','..kkkkkkkk..','....yyyy....','.....yy.....','....y..y....']],
+ ['#234e77','#9aefed','#282744','#fcf8e4','#ffd059','#69c7e5','#e26757',[
+ '..kkkkkkkk..','.kooooooook.','.kowwoowwok.','.kowowoowok.','.koowwoowok.','.kooooooook.','.kkkkkkkkkk.','....kkkk....','...wwwwww...','.yyyyyyyyyy.','yyyyyggyyyyy','.kkkkkkkkkk.']],
+ ['#156658','#ffce56','#38213c','#ffffff','#ffe899','#ed9935','#ff6346',[
+ '..yyyyyyyy..','kyyywwyyyyyk','yoyywwyyyyooy','yoyywwyyyyooy','.oyyyyyyyyo.','..ooyyyyoo..','....oyyo....','.....yy.....','....oyyo....','...kkkkkk...','..kkyyyykk..','..kkkkkkkk..']],
+ ['#322462','#76f2ec','#1b143d','#fff5eb','#8ef9ea','#9165ed','#ff608c',[
+ '............','..yyy..yyy..','.yooooooooy.','yoowooooogoy','yowwwooogowy','yoowooooogoy','yoooowwooooy','yoooyyyyoooy','yooy....yooy','yyy......yyy','............','............']],
+ ['#a64246','#ffbd78','#57213e','#fff0ce','#ffd85b','#ff6256','#53c9be',[
+ '..yyyyyyyy..','.yywwyywwyy.','oowwoowwooww','oowwoowwooww','.o.woow.oo.w','.kkkkkkkkkk.','.kggggkwyyk.','.kgwwgkwyyk.','.kggggkoook.','.kyyyykowok.','.kooookoook.','kkkkkkkkkkkk']],
+ ['#1385a3','#b7fff0','#203154','#efffff','#fedd4f','#ff4f56','#58ecdd',[
+ '.......ww...','....ww..w...','...kkkkkk...','..kwggggwk..','..koowwook..','..kowwwook..','..kwwwyyok..','..koyyywok..','..koowwook..','..koowwook..','..kwwwwwwk..','...kkkkkk...']],
+ ['#2c233e','#f4bd63','#241934','#fff2d6','#ffcf71','#ff6862','#815e8a',[
+ '........www.','.....wwwkkk.','..wwwkkkww..','..kkkwww....','.kkkkkkkkkk.','.wwkkwwkkww.','.kkkkkkkkkk.','.kooooooook.','.koyyyyyyok.','.kooooooook.','.kkkkkkkkkk.','............']],
+ ['#e790a5','#ffedaf','#682f55','#fff6da','#ffce52','#ff7292','#76ccd3',[
+ '.....yy.....','....ywwy....','....ywwy....','yyyyywwyyyyy','ywwwwwwwwwwy','.ywwwwwwwwy.','..ywkoowky..','..ywwwwwwy..','..ywwyywwy..','..ywy..ywy..','.yy......yy.','............']]
+]
+function paintTile(k,r){
+ const [,,...colors]=frameTiles[k],rows=colors.pop()
+ rows.forEach((row,y)=>{
+   for(let x=0;x<row.length;x++)if(row[x]!=='.')r(x-6,y-6,1,1,colors['kwyog'.indexOf(row[x])])
+ })
+}
+const frameSamples=new Map()
+function frameSample(k){
+ if(!frameSamples.has(k)){
+   const cv=surface(288,384),g=cv.getContext('2d')
+   g.fillStyle='#fff1c8';g.fillRect(0,0,288,384)
+   g.drawImage(sheep(catalog[packs[k].cover]),12,58,264,252)
+   finishPhoto(cv,k+7)
+   frameSamples.set(k,cv.toDataURL())
+ }
+ return '<img class="frameSample" alt="'+photoEffects[k+7]+'相框样式" src="'+frameSamples.get(k)+'">'
 }
 
 ;
@@ -12246,7 +12428,7 @@ async function render(target,list,style,width,watch,animate=false,table=0){
  if(!g.getImageData(4,4,1,1).data[3])throw Error('画布超过设备上限')
  return plan
 }
-function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=false,pair,lead}={}){
+function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=false,pair,lead,framePage=0}={}){
  const all=actors(),own=all.filter(a=>!a.visit)
  const saved=readSaved().filter(row=>own.some(a=>a.key===row.key))
  const yard=()=>all.filter(a=>a.inView&&validNow(a))
@@ -12264,7 +12446,10 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
  }
  if(shot)list=fromPicture(shot.cards)
  if(pair)list=fromPicture([pair.left,pair.right])
- let unique=true,effect=shot?.effect||0,relayPhoto=!!shot,undo=null,words='',tab=shot?'scene':'cast',table=shot?.table||0
+ const hasFrame=k=>state.prizes?.includes('page-'+k+'-2')
+ // 来图携带的框直接显示，不解锁到本机。
+ let effect=shot?.effect||(framePage&&hasFrame(framePage)?framePage+7:0)
+ let themed=effect>=8,unique=true,relayPhoto=!!shot,undo=null,words='',tab=shot?'scene':framePage?'frame':'cast',table=shot?.table||0
  let style=shot?.style||(list.length===1?'雪地':'饭桌')
  const picture=()=>({cards:list.map(a=>photoShape(a.card)),style,effect,table})
  function addToPhoto(cards,replace=false){
@@ -12421,6 +12606,7 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
      return b
    }
    function openTab(key){
+     film.querySelector('.frameProof')?.remove()
      tab=key;panel.className='deskPanel '+key;panel.replaceChildren();label()
      if(key==='scene')for(const s of scenes){
        const full=n>capacity(s)
@@ -12434,9 +12620,29 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
      if(key==='scene'&&style==='饭桌')option('换桌菜<small>'+feasts[table].name+'</small>',false,()=>{
        table=(table+1)%feasts.length;openTab(key);draw()
      },'swapFeast').id='swapFeast'
-     if(key==='frame')photoEffects.forEach((name,i)=>{
-       option('<i class="frame'+i+'"></i>'+name,i===effect,()=>{effect=i;openTab(key);draw()}).dataset.frame=i
-     })
+     if(key==='frame'){
+       const toggle=()=>{themed=!themed;openTab(key)}
+       photoEffects.forEach((name,i)=>{
+         if((i>=8)!==themed)return
+         const k=i-7,locked=themed&&!hasFrame(k)
+         const hint=locked?packs[k].name+'集到 '+pageGoals[k][1]+' 只可用':''
+         const b=option((themed?frameSample(k):'<i class="frame'+i+'"></i>')+name,i===effect,()=>{
+           if(locked){
+             film.querySelector('.frameProof')?.remove()
+             film.insertAdjacentHTML('beforeend','<div class="frameProof">'+frameSample(k)+'</div>')
+             const proof=film.querySelector('.frameProof')
+             proof.onclick=()=>openTab(key)
+             print.textContent='返回我的合照'
+             $('.photoCount').textContent=hint
+             return
+           }
+           effect=i;openTab(key);draw()
+         },locked?'locked':'')
+         b.dataset.frame=i
+         if(locked)b.setAttribute('aria-label','预览'+name+'相框，'+hint)
+       })
+       option(themed?'普通相框':'主题相框',false,toggle,'frameSet')
+     }
      if(key==='words'){
        panel.innerHTML='<input id="wishText" type="text" autocomplete="off" maxlength="40" placeholder="写一句祝福，印在图上" aria-label="照片上的祝福">'+btn('#nextWish','换一句')+'<p class="deskNote">最多 20 个字。不想打字就点「换一句」</p>'
        const input=byKey('wishText')
@@ -12512,6 +12718,7 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
      preparePack()
    }
    print.onclick=()=>{
+     if(film.querySelector(".frameProof")){openTab(tab);return}
      if(!list.every(validNow)){pose('有来客回家了，已更新照片');return}
      rememberCast()
      download(img.src,'像素小羊_合照_'+seated().length+'只.png')
@@ -12766,7 +12973,9 @@ function photoCode(cards,style,effect=0,table=0){
  // 旧照片逐字节保持原样。只有超出 18 位时整张照片才升级为四位一席。
  const wide=cards.some(c=>(c.id*48+(c.look||0))*4+(c.persona||0)>=2**18)
  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
- return 'photo1-'+extra+(wide?'~':'')+(effect?'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnop'[6*(effect-1)+scene]:scene)+cards.map(c=>{
+ // 原有七款仍按六个场景共用一个字符。新增相框单独写在场景扩展之后。
+ const frame=effect>=8?'.F'+alphabet[effect-8]:''
+ return 'photo1-'+extra+frame+(wide?'~':'')+(effect&&!frame?'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnop'[6*(effect-1)+scene]:scene)+cards.map(c=>{
    const n=(c.id*48+(c.look||0))*4+(c.persona||0)
    if(n>=2**24)throw Error('请升级合照版本')
    return (wide?alphabet[n>>18]:'')+alphabet[n>>12&63]+alphabet[n>>6&63]+alphabet[n&63]
@@ -12780,6 +12989,8 @@ function readPhoto(token){
  }
  const extra=/^photo1-\.([1-6ab])/.exec(token)?.[1]
  if(extra)token='photo1-'+token.slice(9)
+ const frame=/^photo1-\.F([A-I])/.exec(token)?.[1]
+ if(frame)token='photo1-'+token.slice(10)
  const wide=token.startsWith('photo1-~')
  if(wide)token='photo1-'+token.slice(8)
  const pattern=wide?/^photo1-[0-5A-Za-p](?:[\w-]{4}){1,30}$/:/^photo1-[0-5A-Za-p](?:[\w-]{3}){1,30}$/
@@ -12797,6 +13008,10 @@ function readPhoto(token){
  const i='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnop'.indexOf(token[7])
  const shot={style:photoScenes[i<0?+token[7]:i%6],effect:1+Math.floor(i/6),cards}
  if(i<0)delete shot.effect
+ if(frame){
+   if(i>=0)throw Error('合照相框重复')
+   shot.effect=8+chars.indexOf(frame)
+ }
  if(extra>='a')shot.style=laterScenes['ab'.indexOf(extra)]
  else if(extra&&shot.style==='饭桌')shot.table=+extra
  return shot
@@ -12922,15 +13137,13 @@ layer.addEventListener('click',e=>{
 })
 function returnCollection(){
  const y=$('.scroll').scrollTop,q=$('#memorySearch')?.value||''
- const back=$('.modal').back,expanded=$('.seriesBook')?.open
+ const back=$('.modal').back,leaf=Number($('#leaf')?.value)
  if(activeView==='book'){
    const old={...filter}
    return ()=>{Object.assign(filter,old);gallery(y,back)}
  }
  return ()=>{
-   memoryBook(y,q,back)
-   if(expanded)$('.seriesBook').open=true
-   $('.scroll').scrollTop=y
+   memoryBook(y,q,back,leaf)
  }
 }
 function returnGuests(){
@@ -12962,7 +13175,9 @@ const actions={
  auto:(_,el)=>{if($('.flip .collect').classList.contains('turned'))turnCard();auto=!auto;el.textContent=auto?'暂停':state.chain?'自动连开':'自动翻';scheduleNext()},
  teamPhoto:group=>groupPortrait(group),
  babyPhoto:()=>groupPortrait(nursery),
- browseSeries:id=>{const back=returnCollection();Object.assign(filter,{q:'',group:id,mode:'全部',rank:-1});gallery(0,back)},
+ leaf:dir=>memoryBook(0,'',$('.modal').back,leafOrder[($('#leaf').selectedIndex+dir+leafOrder.length)%leafOrder.length]),
+ leafJump:k=>memoryBook(0,'',$('.modal').back,k),
+ usePrize:(_,el)=>usePrize(el.dataset.key),
  teamPack:openSeries,member:id=>inspect(matchedCard(id,$('#memorySearch')?.value||''),returnCollection()),
  memories:()=>memoryBook(0,'',activeView==='book'?returnCollection():close),replay,help:()=>help(),close,
  book:()=>{filter.q='';gallery(0,activeView==='memories'?returnCollection():close)},wallet:()=>ledger(),visit:()=>visit(),last:()=>recap(),
