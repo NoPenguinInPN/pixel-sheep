@@ -4000,14 +4000,22 @@ function drawResident(ctx,s,pose,facing='right'){
    if(yardPrints.size>=380)yardPrints.delete(yardPrints.keys().next().value)
    yardPrints.set(key,print)
  }
+ // 滑动时不做细缩放，停下后下一帧就恢复。
+ if(performance.now()<coastUntil)ctx.imageSmoothingEnabled=false
  ctx.drawImage(print,-25,-42,50,48)
 }
 
+let panFrame=0
 function panYard(y){
  // 滚动中复用站姿，停下后立即恢复走路与眨眼。小羊圈不走这条路径。
  if(Math.abs(y-yardOffset)>6&&yardActors.length>60)coastUntil=performance.now()+130
  yardOffset=Math.round(Math.max(0,Math.min(yardMax,y)))
- drawField(performance.now())
+ // 手指一帧里会动好几次，只在下一帧画一次。
+ if(!panFrame)panFrame=requestAnimationFrame(t=>{
+   panFrame=0
+   if(!layer.hidden)return
+   drawField(t);lastTick=t
+ })
 }
 // 搜索指给人看的那只。圈住它几秒，点它才打开卡片。
 let spotlight=null,yardPan=0
@@ -4232,7 +4240,7 @@ function drawField(t,advance=true){
  floaters=floaters.filter(p=>t-p.at<720)
 }
 function tick(t){
- if(!document.hidden&&layer.hidden&&t-lastTick>((arrivals.length||showcase||crackerStart)?32:65)&&(!reduced||!lastTick||floaters.length||showcase||crackerStart||waiting.length||moving)){drawField(t);lastTick=t}
+ if(!document.hidden&&layer.hidden&&!panFrame&&t-lastTick>((arrivals.length||showcase||crackerStart)?32:65)&&(!reduced||!lastTick||floaters.length||showcase||crackerStart||waiting.length||moving)){drawField(t);lastTick=t}
  requestAnimationFrame(tick)
 }
 new ResizeObserver(fitYard).observe(field)
