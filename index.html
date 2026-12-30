@@ -1942,56 +1942,6 @@ function stepHooves(b,kind,m,shade){
  })
 }
 
-// 牌桌近席从背面看。耳朵夹在后脑和背毛中间，尾巴在最前。
-function seatedBack(b,s,palette,decoration,clothing,look,hide,jersey){
- const {shape,rect,stroke,spark,spot,group}=b
- const [fur,shade,shine]=palette
- const dark=s.face==='k'
- const visible=k=>!hide.includes(k)
- if(visible('hair')){
-   shape([44,179,44,146,53,146,53,131,71,131,71,118,87,118,87,109,114,109,114,99,153,99,153,107,177,107,177,119,195,119,195,132,207,132,207,147,216,147,216,188,47,188],fur)
-   stroke([87,136,87,128,102,128,102,121,119,121],shine,7)
- }
- for(const side of [-1,1]){
-   group(129,0,()=>{
-     b.g.scale(side,1)
-     if(visible('ears')){
-       shape([69,148,85,148,85,154,102,154,102,167,112,167,112,184,105,184,105,196,81,196,81,182,71,182],dark?'#65394d':pink)
-       rect(85,170,11,16,rose)
-     }
-     if(visible('horns')&&decoration!=='none'){
-       group(79,127,()=>{
-         shape([-31,-14,-21,-14,-21,-27,9,-27,9,-20,23,-20,23,-10,31,-10,31,17,19,17,19,27,-11,27,-11,19,-23,19,-23,9,-31,9],decoration==='ivory'?cream:wood)
-         stroke([5,10,12,10,12,-6,-7,-6,-7,8],plum,7)
-         rect(-17,-19,15,7,gold)
-       },decoration==='short'?.65:1)
-     }
-   })
- }
- if(visible('coat')&&clothing!=='plain'){
-   shape([51,163,205,163,205,202,50,202],clothing==='cape'?navy:red)
-   rect(60,172,136,6,gold)
- }
- if(visible('body')){
-   shape([26,204,26,186,41,186,41,171,61,171,61,163,87,163,87,155,113,155,113,150,149,150,149,157,184,157,184,168,202,168,202,181,220,181,220,196,233,196,233,226,226,226,226,248,212,248,212,262,190,262,190,278,164,278,164,288,91,288,91,281,65,281,65,269,48,269,48,259,32,259,32,244,21,244,21,205],fur)
-   stroke([35,221,35,239,45,239,45,253,61,253,61,263,80,263,80,271,104,271],shade,10)
-   stroke([58,196,58,186,76,186,76,179,92,179],shine,9)
-   if(s.wool==='s'){spot(55,206,59,42,cocoa);spot(100,157,54,37,ink)}
-   if(s.wool==='n'){spark(65,202,.85);spark(171,227);spark(129,177,.51)}
- }
- if(visible('mark')){
-   const marking=Math.floor(look/4)%4
-   if(marking===1)spot(158,189,39,32,wood)
-   if(marking===2)stroke([162,196,162,185,176,185,176,208,150,208],wood,7)
-   if(marking===3)spark(177,201,1.1)
- }
- if(jersey)jersey(b)
- if(visible('body'))group(0,jersey?33:0,()=>{
-   shape([104,234,97,234,97,212,106,212,106,203,123,203,123,195,143,195,143,207,155,207,155,231,145,231,145,240,113,240,113,234],fur,plum,7)
-   stroke([113,215,113,224,129,224,129,217,139,217],shade,7)
- })
-}
-
 ;
 function littleGuest(s,pose=0){
  const k=s.kind,move=pose===9||pose===7,dy=move?-6:pose===8?4:0
@@ -2778,7 +2728,7 @@ let rigStyle={...defaultStyle}
 let plum=rigStyle.ink
 const framePlan={
   0:{}, 1:{front:-13,head:-3,ear:-3}, 2:{blink:true},
-  3:{back:true}, 4:{hind:-13,ear:3}, 5:{head:-6,ear:-4},
+  3:{}, 4:{hind:-13,ear:3}, 5:{head:-6,ear:-4},
   6:{head:4,ear:4,blink:true}, 7:{head:-8,ear:-8,joy:true},
   8:{head:5,ear:5,wind:true}, 9:{head:-7,ear:-9,beat:true}, 10:{head:-2,ear:3,settle:true}
 }
@@ -2839,14 +2789,12 @@ function makeRig(s,pose=0,options={}){
  const flax='#ffe1a4',blush='#ffadae',golden='#ffc351'
  const anchored=(x,y,draw,scale=1)=>group(16+x,-43+y,draw,scale)
  const side=kind==='rest'||kind==='graze'
- if(!motion.back&&side)return sidePose(c,s,kind,pose,look,[fur,shade,shine],face,hide,{decoration,fringe,clothing,...options})
+ if(side)return sidePose(c,s,kind,pose,look,[fur,shade,shine],face,hide,{decoration,fringe,clothing,...options})
  function feet(){
-   if(hat==='god'&&!motion.back){group(16,0,()=>stepHooves(b,'lamb',motion,shade2));return}
-   if(s.mood==='dizzy'&&!motion.back)return
+   if(hat==='god'){group(16,0,()=>stepHooves(b,'lamb',motion,shade2));return}
    stepHooves(b,side?'round':kind,motion,shade2)
  }
  function body(){
-   if(suit?.ball)return
    if(hat==='god'&&clothing==='robe'){
      shape([56,148,213,148,213,236,55,236],fur)
      return
@@ -2906,8 +2854,7 @@ function makeRig(s,pose=0,options={}){
      stroke([51,215,57,215,57,207,65,207,65,200,73,200],'#ffcbba',6)
      if(look>=16){
        g.save()
-       if(suit?.ear)g.translate(...suit.ear)
-       else if(s.badge==='melon'||['bear','pillow','sock'].includes(s.baby))g.translate(184,-17)
+       if(s.badge==='melon'||['bear','pillow','sock'].includes(s.baby))g.translate(184,-17)
        rect(55,242,6,14,'#db8338')
        spot(45,251,25,25,plum);spot(50,256,15,15,look<32?red:blue);rect(52,257,5,5,white)
        g.restore()
@@ -3122,27 +3069,13 @@ function makeRig(s,pose=0,options={}){
    g.restore()
    if(slot==='prop')propAccent(b,prop,motion)
  }
- if(s.baby){
+ // 第一步和普通幼羊共用原尺寸。其他宝宝仍沿用自己的配件坐标。
+ const nurseryPose=s.baby&&!suit
+ if(nurseryPose){
    g.save();g.translate(16,27);g.scale(.88,.88)
  }
- if(motion.back||options.back){
-   anchored(0,0,()=>{
-     cell('feet',feet)
-     seatedBack(b,s,[fur,shade2,shine],decoration,clothing,look,hide,options.jersey)
-   })
-   if(s.baby)g.restore()
-   return c
- }
- const layers=suit&&costumeLayers(b,s,motion,suit,fur,shade,faceY)
- if(layers){
-   if(layers.behind)cell('body',layers.behind)
-   g.save()
-   const {scale=1,x=0,y=0}=suit
-   g.translate((22*(1-scale)+x)*7,(38*(1-scale)+y)*7)
-   g.scale(scale,scale)
-   if(suit.reverse){g.translate(308,0);g.scale(-1,1)}
- }
- if(suit?.ball)hide.push('feet','hair')
+ const layers=suit&&costumeLayers(b,s,motion,fur,shade,faceY)
+ if(layers?.behind)cell('body',layers.behind)
  anchored(0,0,()=>{
    cell('feet',feet)
    cell('body',body)
@@ -3154,17 +3087,11 @@ function makeRig(s,pose=0,options={}){
    g.translate(hat==='god'?-20:0,faceY)
    if(!hide.includes('body')&&decoration==='ram')rect(46,143,51,40,fur)
    cell('ears',ears);cell('face',faceShape)
-   if(!suit?.flat)cell('hair',hair)
+   cell('hair',hair)
    if(s.baby||suit?.headMark)cell('mark',marking)
    cell('ears',nearEar);cell('eyes',expression)
    cell('horns',hornPair);cell('hat',headwear)
    if(s.pin&&!hide.includes('hat'))drawClip(b,s,motion)
-   if(s.mood==='dizzy')cell('feet',()=>{
-     for(const x of [52,170]){
-       spot(x,251,45,48,plum);spot(x+6,258,33,34,'#663352')
-       rect(x+12,263,20,7,'#a46270')
-     }
-   })
    if(s.badge&&!hide.includes('hat'))drawBadge(b,s,motion)
    g.restore()
    cell('prop',carried)
@@ -3173,12 +3100,11 @@ function makeRig(s,pose=0,options={}){
      companion(b,238,233-faceY,true,motion)
    }
  })
- if(s.baby){
+ if(nurseryPose){
    g.restore()
    cell('prop',()=>babyProps(b,s,motion,faceY))
  }
  if(layers){
-   g.restore()
    if(layers.head)cell('hat',layers.head)
    if(layers.front)cell('prop',layers.front)
  }
@@ -3204,26 +3130,19 @@ function sheep(s,pose=0,facing='right'){
 }
 
 ;
-// 冰块、雪球、补位、情绪价值、穿书、套娃、卡点、大年初一迈不开腿，先用回原样，等重画。
-// 编号只在渲染时查表。把原有骨架和道具一起放在 44 × 42 的像素网格上。
+// 只记录衣帽与毛色。体型、面部和站姿全部由 makeRig 决定。
 const costumes={
- 237:{scale:.82,x:-1},308:{scale:.8},
- 6:{wool:'berry'},23:{wool:'w',mark:[45,0]},
- 9:{wool:'w',mark:[41,0]},58:{wool:'w',scale:.89,x:-2},2:{wool:'honey'},
- 100:{hat:'curl',scale:.89,mark:[12,-125],headMark:true},18:{wool:'rice',mark:[17,-126],headMark:true},
- 306:{scale:.78,x:-5},
- 243:{scale:.86,x:-4},233:{wool:'y'},295:{scale:.72,x:-3},
- 309:{scale:.8,y:-1},316:{flat:true,x:-2},
- 305:{scale:.85},318:{scale:.78,x:5},
- 302:{palette:['#1d837e','#145e64','#58cbbc'],reverse:true},283:{scale:.86},289:{scale:.81,x:-3},
- 250:{scale:.76,x:-5},298:{scale:.81},
- 256:{scale:.92,x:-3},
- 336:{scale:.94,x:-5,y:-1,palette:['#ff9d40','#db5835','#ffe88d']},
- 186:{hat:'curl',wool:'berry',scale:.88}
+ 290:{},12:{},254:{},263:{},293:{},319:{},300:{hat:'phones'},199:{hat:'curl'},
+ 237:{},308:{},6:{wool:'berry'},23:{wool:'w',mark:[45,0]},
+ 9:{wool:'w',mark:[41,0]},58:{wool:'w'},2:{wool:'honey'},
+ 100:{hat:'curl'},18:{wool:'rice',mark:[17,-126],headMark:true},306:{},
+ 243:{},233:{wool:'y'},295:{},309:{},316:{hat:'bangs'},
+ 305:{},318:{},302:{palette:['#1d837e','#145e64','#58cbbc']},
+ 283:{},289:{},250:{},298:{},256:{},310:{},
+ 336:{palette:['#ff9d40','#db5835','#ffe88d']},186:{hat:'curl',wool:'berry'}
 }
-function costumeLayers(b,s,m,suit,fur,shade,faceY){
+function costumeLayers(b,s,m,fur,shade,faceY){
  const {rect:r,shape,stroke,group}=b
- const {scale=1}=suit
  const edge=plum,hoof='#814355',light='#ffebaf',orange='#fc8037'
  const path=(points,col,w=1.1)=>shape(points,col,edge,w)
  const line=(points,col=edge,w=1)=>stroke(points,col,w)
@@ -3243,62 +3162,135 @@ function costumeLayers(b,s,m,suit,fur,shade,faceY){
    fill(n,col)
  }
  function paw(x,y){box(x,y,4,4,hoof);r(x+1,y,2,1,pink)}
- function stool(){
-   for(const x of [9,30])box(x,33,4,7,wood)
-   box(6,31,32,4,ochre);r(7,31,30,1,light)
- }
  function star(x,y,size,col){
-   const rays=(n,color)=>{r(x-n,y-1,n*2+1,3,color);r(x-1,y-n,3,n*2+1,color)}
-   rays(size,edge);r(x-size+1,y,size*2-1,1,col);r(x,y-size+1,1,size*2-1,col)
-   r(x-1,y-1,3,3,col);r(x,y,1,1,white)
+   if(size>2){
+     r(x-size,y-1,2*size+1,3,edge);r(x-1,y-size,3,2*size+1,edge)
+     r(x-1,y-1,3,3,col)
+   }
+   const span=size>2?size-1:size
+   r(x-span,y,2*span+1,1,col);r(x,y-span,1,2*span+1,col);r(x,y,1,1,white)
  }
- const lift=Math.round(faceY*scale/7),up=m.beat||m.joy?-1:0
- // 背景、帽子和手持物按整格移动，毛色和表情使用原骨架。
+
+ // 44 × 42 是配件的绘图网格。树枝和帽沿跟着头动，手持物跟着前蹄轻抬。
+ const lift=faceY/7,up=m.beat||m.joy?-1:m.front?-.6:0
  const layer=(fn,dy=0)=>()=>group(0,dy*7,fn,7)
+ const crown=fn=>layer(fn,Math.max(-.65,lift))
  const draw={}
  switch(s.id){
- case 237: // 嘴替。喇叭口在脸外，嘴和握把都接上。
-   draw.front=layer(()=>{
-     box(27,28,5,9,navy)
-     path([21,24,27,24,27,24,32,24,32,22,35,22,35,18,39,18,39,32,35,32,35,31,31,31,31,29,27,29,27,28,21,28],red)
-     r(22,25,4,2,cream);r(32,24,6,2,'#ff8b66');r(35,21,3,2,white)
-     box(38,17,4,17,wine);r(38,18,1,15,light)
-     paw(24,30)
-   },lift)
+ case 290: // 冰块。透明方冰只顶在额头上，切面留一道反光。
+   draw.head=crown(()=>{
+     box(16,2,12,10,'#559ace',1.3)
+     r(17,3,10,6,'#a7eff5');r(18,9,9,2,'#6dc6eb')
+     r(17,3,9,1,white);r(17,4,1,5,white);r(26,4,1,5,'#d6feff')
+     for(let j=0;j<4;j++)r(19+j,7-j,1.5,1.5,white)
+     r(23,8,1,1,white);star(29,4,2,light)
+   })
    break
- case 308: // 夯爆了。五屉由下往上收，蒸笼边保留竹节。
+ case 12: // 雪球。小雪堆顺着头毛落下，短围巾留在胸口。
    draw.head=layer(()=>{
-     for(let i=0;i<5;i++){
-       const x=11+Math.floor(i/2),y=15-i*3,w=45-2*x
-       box(x,y,w,3,i%2?'#db812e':'#f39c39')
-       r(x+1,y,w-2,1,light)
-       for(let j=x+3;j<x+w-2;j+=6)r(j,y+1,1,2,wood)
-     }
-     r(19,2,7,1,edge)
-   },Math.max(0,lift))
-   break
- case 263: // 情绪价值。纸巾露出折角，下方留出凳腿。
-   draw.behind=layer(stool)
+     path([10,15,10,12,14,12,14,10,19,10,19,8,22,8,22,6,27,6,27,8,30,8,30,10,28,10,28,11,24,11,24,10,21,10,21,12,18,12,18,14,14,14,14,15],white,.85)
+     r(12,13,4,1,'#92d5ed');r(18,11,3,1,'#92d5ed');r(25,9,4,1,'#92d5ed')
+     star(7,11,2,white);star(35,9,2,white);r(33,12,1,1,white)
+   },lift)
    draw.front=layer(()=>{
-     box(16,24,22,10,'#2b9893');r(17,24,20,3,mint)
-     r(21,25,12,1,navy)
-     path([23,25,23,22,21,22,21,20,27,20,27,21,31,21,31,24,30,24,30,25],white,.85)
-     r(27,22,2,3,'#b7ebfa')
-     r(25,28,2,3,cream);r(28,28,2,3,cream);r(26,30,3,2,cream)
-     paw(14,26);paw(35,26)
+     path([15,27,19,27,19,28,28,28,28,27,32,27,32,30,28,30,28,31,20,31,20,34,16,34,16,31,14,31,14,28,15,28],blue)
+     r(16,28,3,1,'#80d9ff');r(20,29,9,1,'#80d9ff');r(16,32,4,1,white)
+   })
+   break
+ case 254: // 补位。两条凳腿在右前蹄外侧，凳面夹在胳膊下面。
+   draw.front=layer(()=>{
+     for(const x of [31,39]){
+       box(x,29,2,7,wood,.4);r(x,30,1,5,ochre)
+     }
+     r(33,32,6,2,cocoa);r(33,32,6,.6,gold)
+     box(29,26,13,4,wood);r(30,26,11,2,orange);r(31,26,9,1,light)
+     box(25,28,6,4,fur);paw(28,28)
    },up)
    break
- case 6: // 棉花糖。留白的纸棒和螺纹在脸外读成一根。
+ case 263:
    draw.front=layer(()=>{
-     path([26,23,29,23,29,25,32,25,32,27,35,27,35,29,38,29,38,31,41,31,41,34,37,34,37,32,34,32,34,30,31,30,31,28,28,28,28,26,26,26],white,.85)
-     for(let i=0;i<4;i++)r(29+i*3,25+i*2,1,3,rose)
-   },lift)
+     box(26,28,15,7,'#238789')
+     r(27,28,13,2,mint);r(30,29,8,1,navy)
+     path([32,29,32,27,31,27,31,25,34,25,34,24,38,24,38,26,36,26,36,29],white,.85)
+     r(34,26,2,3,'#b7ebfa')
+     r(32,31,4,2,cream);r(33,33,2,1,cream);r(33,31,2,.7,'#238789')
+     paw(24,30);paw(38,30)
+   },up)
    break
- case 12: // 雪球。用完整的雪团替代肚皮与蹄子。
-   draw.fleece=layer(()=>{
-     circle(21,21,17,shade);circle(21,20,16,fur,null)
-     line([24,7,24,10,22,10,22,13,18,13,18,10,20,10]);r(8,13,2,5,white);r(10,11,2,2,white);r(14,32,3,2,white)
+ case 293: // 穿书。折页从中缝向两边翻起，书签垂在耳侧。
+   draw.head=crown(()=>{
+     path([10,4,15,4,15,5,19,5,19,6,25,6,25,5,30,5,30,4,35,4,35,10,27,10,27,12,18,12,18,10,10,10],navy)
+     path([11,2,17,2,17,3,20,3,20,4,24,4,24,3,28,3,28,2,34,2,34,8,27,8,27,9,24,9,24,10,20,10,20,9,17,9,17,8,11,8],cream,.85)
+     r(21,4,1,6,wood)
+     for(const y of [4,6]){r(13,y,4,1,ochre);r(26,y,5,1,ochre)}
+     r(30,6,2,7,red);r(30,13,1,1,red)
    })
+   break
+ case 319: // 套娃。小羊沿用本体的刘海、毛色和单边眨眼。
+   draw.front=layer(()=>{
+     box(30,27,11,9,shade,2);box(30,23,11,8,fur,2)
+     for(const x of [29,40])box(x,27,2,3,pink,.5)
+     box(31,26,9,5,cream,1,edge)
+     r(34,25,3,2,fur);r(33,28,2,1,edge);r(37,27,1,2,edge);r(35,29,1,1,rose)
+     r(31,33,9,1,gold);r(34,32,3,3,gold);r(35,33,1,1,red)
+     paw(26,30)
+   },up)
+   break
+ case 300: // 卡点。耳机沿用听歌羊，灯随前蹄起落。
+   draw.front=layer(()=>{
+     box(31,30,4,5,navy);r(32,31,1,3,mint)
+     box(29,26,10,6,navy)
+     for(let i=0;i<3;i++){
+       const h=[2,4,3][(i+(m.front?1:m.hind?2:0))%3]
+       r(30+3*i,31-h,2,h,[mint,gold,pink][i])
+     }
+     paw(27,31)
+   },up)
+   break
+ case 199:
+   draw.head=crown(()=>{
+     circle(22,7,5,gold);circle(22,7,4,red,null)
+     r(19,5,2,1,orange);r(20,4,3,1,orange)
+     for(const x of [10,25]){
+       box(x+3,9,4,3,cream,.7,wine)
+       box(x,11,10,2,cream,.7,wine);r(x+4,10,2,2,white)
+     }
+     for(const x of [12,32])star(x,6,2,gold)
+   })
+   draw.front=layer(()=>{
+     box(18,28,15,4,red)
+     circle(32,30,3,gold)
+     path([25,29,29,29,29,31,35,31,35,29,39,29,39,32,37,32,37,35,27,35,27,32,25,32],ochre)
+     r(28,32,9,2,gold);r(31,29,3,1,white)
+     paw(23,29);paw(37,29)
+   },up)
+   break
+ case 237: // 嘴替
+   draw.front=layer(()=>{
+     box(31,30,3,4,navy)
+     path([27,28,32,28,32,26,35,26,35,24,38,24,38,22,41,22,41,34,38,34,38,33,35,33,35,32,27,32],red)
+     r(29,29,3,2,cream);r(35,27,5,1,pink);r(34,31,5,1,wine)
+     box(39,21,3,14,wine);r(39,22,1,12,orange)
+     paw(27,30)
+     for(const y of [18,21])r(40,y-2,2,1,gold)
+   },up)
+   break
+ case 308: // 五层竹蒸笼
+   draw.head=crown(()=>{
+     for(let i=0;i<5;i++){
+       const x=13+Math.floor(i/2),y=10-2*i,w=45-2*x
+       box(x,y,w,2,i%2?ochre:'#f5a843',.6)
+       r(x+1,y,w-2,.6,light)
+       for(let j=x+3;j<x+w-1;j+=5)r(j,y+.6,1,.8,wood)
+     }
+     r(20,1,5,1,cocoa)
+   })
+   break
+ case 6: // 棉花糖，纸棒从嘴角向下伸出
+   draw.front=layer(()=>{
+     path([26,24,29,24,29,26,32,26,32,28,35,28,35,30,38,30,38,32,41,32,41,35,37,35,37,33,34,33,34,31,31,31,31,29,28,29,28,27,26,27],white,.95)
+     for(let i=0;i<4;i++)r(29+i*3,26+i*2,1,3,rose)
+   },lift)
    break
  case 23: // 斑斑。三块大斑错开耳朵和花色标记。
    draw.fleece=layer(()=>{
@@ -3312,291 +3304,203 @@ function costumeLayers(b,s,m,suit,fur,shade,faceY){
      box(5,19,9,11,edge,2,null);box(19,28,9,6,edge,2,null)
    })
    draw.head=layer(()=>{
-     box(12,10,8,7,edge,2,null);r(15,9,5,3,edge)
-     box(27,9,5,8,edge,1,null)
+     box(13,11,7,6,edge,2,null);r(15,10,5,3,edge)
+     box(27,11,5,6,edge,1,null)
    },lift)
    break
- case 58: // 贪吃。两侧腮帮和还没吃完的胡萝卜。
+ case 58: // 贪吃
    draw.front=layer(()=>{
-     for(const x of [14,30]){
-       circle(x,25,3,'#633944')
-       r(x-1,24,3,1,rose)
-     }
-     path([18,36,18,34,21,34,21,32,24,32,24,29,27,29,27,26,30,26,30,24,35,24,35,26,37,26,37,31,35,31,35,33,31,33,31,34,26,34,26,36],orange)
-     r(29,27,4,1,light);r(26,30,3,1,light);r(31,31,2,2,wood)
-     path([33,25,33,20,36,20,36,23,39,23,39,21,42,21,42,25,39,25,39,28,36,28],mint)
-     paw(16,31)
+     path([16,27,22,28,28,28,28,31,24,31,24,33,21,33,21,35,18,35,18,31,16,31],jade,.9)
+     r(18,29,8,1,mint);r(20,31,2,1,light)
+     path([27,33,30,33,30,31,32,31,32,29,34,29,34,26,38,26,38,27,40,27,40,32,38,32,38,34,35,34,35,35,27,35],orange)
+     r(34,29,3,1,light);r(31,32,3,1,gold);r(36,32,2,1,wood)
+     path([36,26,36,22,38,22,38,20,40,20,40,24,42,24,42,27,39,27,39,29],mint)
+     r(38,24,1,3,jade);paw(26,30)
    },up)
    break
- case 2: // 奶盖沿额角淌下。
+ case 2: // 奶茶色羊毛和滴落的奶盖
    draw.head=layer(()=>{
-     path([8,17,8,13,11,13,11,10,14,10,14,8,20,8,20,6,28,6,28,9,32,9,32,11,34,11,34,15,36,15,36,20,33,20,33,16,27,16,27,15,22,15,22,18,19,18,19,16,14,16,14,20,11,20,11,17],cream)
+     path([8,16,8,13,11,13,11,10,14,10,14,8,20,8,20,6,28,6,28,9,32,9,32,11,34,11,34,15,36,15,36,19,33,19,33,15,27,15,27,14,22,14,22,17,19,17,19,15,14,15,14,19,11,19,11,16],cream)
      r(17,10,6,2,white);r(27,13,3,1,'#edc9a5')
    },lift)
    break
  case 100:
-   draw.head=layer(()=>{
-     path([17,5,29,5,29,9,28,9,28,13,18,13,18,9,17,9],white)
-     box(16,3,14,3,cocoa);r(18,7,10,4,wood);r(22,8,3,2,light)
-   },lift)
-   draw.front=layer(()=>{
-     line([17,27,20,31,25,31,29,27],blue,1.5)
-     box(16,30,15,9,white);r(16,30,15,2,blue)
-     r(18,33,4,4,'#6db6ad');r(24,34,6,1,blue);r(24,36,4,1,blue)
-   })
-   break
- case 18:
-   draw.fleece=layer(()=>{
-     path([5,23,11,23,11,26,18,26,18,28,22,28,22,27,30,27,30,31,27,31,27,34,23,34,23,33,19,33,19,35,14,35,14,34,10,34,10,32,7,32,7,30,5,30],wood,.8)
-     box(10,29,16,4,cocoa,1,null);r(6,26,5,4,cocoa)
-     for(let i=0;i<9;i++)r(8+i*2,26+i*5%7,1,1,i%2?orange:edge)
+   draw.head=crown(()=>{
+     path([18,4,28,4,28,8,27,8,27,11,19,11,19,8,18,8],white)
+     box(17,2,12,2,cocoa,.5);r(19,6,8,3,wood);r(22,6,3,2,light)
    })
    draw.front=layer(()=>{
-     box(20,22,11,4,cocoa,1,null);r(22,21,2,2,wood);r(25,22,2,1,cream)
-     r(18,23,1,2,cocoa);r(31,21,2,1,cocoa);r(27,26,1,2,cocoa)
+     line([18,27,21,30,25,30,28,27],navy,1.2)
+     box(18,29,11,5.5,white);r(18,29,11,1.5,blue)
+     r(19,31,3,3,'#6db6ad');r(23,31,5,1,blue);r(23,33,3,1,blue)
+   })
+   break
+ case 18: // 可可色的小围兜，嘴角留两颗饼干屑
+   draw.front=layer(()=>{
+     path([15,27,19,27,19,28,30,28,30,32,28,32,28,34,19,34,19,33,17,33,17,31,15,31],cocoa)
+     r(19,29,10,2,wood);r(22,31,3,2,light)
+     r(21,24,3,2,cocoa);r(26,24,3,2,cocoa);r(23,26,4,1,wood)
+     for(const [x,y] of [[20,24],[23,25],[27,24],[29,23]])r(x,y,1.5,1.5,cocoa)
    },lift)
    break
- case 306:
+ case 306: // 袖章、作业本
    draw.front=layer(()=>{
-     box(6,26,6,5,red);r(6,28,6,1,gold)
-     for(let i=0;i<7;i++){
-       const x=26+i%2,y=33-5*i
-       box(x,y,15,4,[blue,red,jade][i%3])
-       r(x+3,y+1,12,2,cream);r(x+4,y+1,6,1,white)
+     box(12,28,6,4,red);r(12,29,6,1,gold)
+     for(let i=0;i<3;i++){
+       const x=29+i%2,y=33-3*i
+       box(x,y,12,2,[blue,wine,jade][i],.5)
+       r(x+2,y+.4,10,1.2,cream);r(x+3,y+.4,5,.5,white)
      }
-     paw(23,31);paw(36,35)
+     paw(26,30)
    },up)
-   break
- case 293:
-   draw.front=layer(()=>{
-     path([4,24,11,24,11,25,16,25,16,27,22,27,22,25,31,25,31,24,39,24,39,36,30,36,30,37,24,37,24,39,19,39,19,37,13,37,13,36,4,36],blue)
-     path([6,23,12,23,12,24,17,24,17,26,23,26,23,24,29,24,29,23,37,23,37,34,28,34,28,35,24,35,24,37,19,37,19,35,14,35,14,34,6,34],cream,.9)
-     r(21,27,1,9,ochre)
-     for(let y=26;y<=32;y+=3){r(8,y,7,1,wood);r(27,y,8,1,wood)}
-     box(25,30,6,8,fur);paw(27,35);paw(15,24)
-   })
    break
  case 243:
    draw.front=layer(()=>{
-     line([20,24,24,24],rose,2);circle(32,25,9,'#e45586')
-     circle(32,24,8,'#ff92bd',null)
-     r(28,19,4,2,white);r(27,21,2,3,white);r(35,29,2,1,pink)
+     line([26,24,28,26,31,26],rose,1.6)
+     circle(36,27,5,'#db4686')
+     circle(36,26,4,'#ff8abb',null)
+     r(33,23,3,1,white);r(32,24,1,2,white);r(38,29,2,1,pink)
    },lift)
    break
- case 233: // 桃酥。裂纹分布在毛团边缘，脸中间留净。
-   draw.behind=layer(()=>{
-     circle(21,21,17,wood)
-     circle(21,20,16,ochre,null)
-     for(const [x,y] of [[8,12],[16,7],[28,7],[35,13],[7,26],[30,33]])r(x,y,2,2,light)
-   })
+ case 233: // 桃酥。用酥黄色花纹和小碎屑，保留羊毛外轮廓。
    draw.head=layer(()=>{
-     line([16,9,16,12,18,12,18,15,15,15,15,17],cocoa,1.4)
-     line([31,12,28,12,28,14,30,14,30,16],cocoa,1.3)
+     line([16,10,16,12,18,12,18,15,15,15,15,17],wood,1.2)
+     line([30,12,28,12,28,14,30,14,30,16],wood,1.2)
      r(12,14,2,1,cream);r(25,9,2,1,cream)
    },lift)
-   draw.fleece=layer(()=>{
-     line([5,23,8,23,8,26,11,26,11,29,9,29,9,32],cocoa,1.4)
-     line([26,34,26,31,23,31,23,29,25,29,25,27],cocoa,1.4)
-     for(const [x,y] of [[8,20],[14,30],[28,29],[17,32]])r(x,y,2,1,cream)
-   })
+   draw.front=layer(()=>{
+     circle(35,30,5,ochre);circle(35,29,4,gold,null)
+     line([32,26,34,26,34,29,37,29,37,31],wood,.8)
+     r(33,31,2,1,white);r(37,27,1,1,white);paw(27,30)
+   },up)
    break
  case 295:
-   draw.head=layer(()=>{
-     box(11,2,29,12,white,3);circle(12,14,2,white)
-     box(15,10,21,2,blue)
-     for(const [x,y] of [[16,7],[27,7],[21,5]]){
-       box(x,y,8,3,ochre);r(x+1,y,5,1,gold)
+   draw.head=crown(()=>{
+     box(13,2,23,8,white,2);circle(11,11,1.5,white)
+     box(16,8,16,1.5,blue,.5)
+     for(const [x,y] of [[17,5],[25,5],[21,4]]){
+       box(x,y,6,2,ochre,.5);r(x+1,y,4,.6,gold)
      }
-     r(23,5,1,2,red);r(31,6,2,2,jade)
-   },Math.max(lift,0))
-   break
- case 309:
-   draw.behind=layer(()=>{
-     for(const x of [5,35]){box(x,10,4,16,fur);paw(x,8)}
+     r(23,4,1,1,red);r(28,5,2,1,jade)
    })
-   draw.head=layer(()=>{
-     path([5,5,39,5,39,9,36,9,36,12,32,12,32,14,12,14,12,12,8,12,8,9,5,9],red)
-     box(4,4,36,4,wine);r(6,4,32,1,gold);r(12,10,19,1,gold)
-     r(9,9,2,2,pink)
-   },lift)
    break
- case 316:
-   draw.head=layer(()=>{
-     path([6,17,6,9,32,9,32,11,34,11,34,16,31,16,31,15,27,15,27,16,21,16,21,15,12,15,12,17],fur)
-     r(7,10,24,1,'#ffe4ea')
-     for(const x of [10,16,28])r(x,12,1,3,shade)
-   },lift)
+ case 309: // 接好运，金边聚宝盆
    draw.front=layer(()=>{
-     path([30,31,40,16,41,16,41,20,32,32],white,.8);path([38,32,34,16,35,16,37,19,40,32],cream,.8)
-     r(35,24,2,2,ochre)
-     for(const x of [30,38]){circle(x,33,3,red);circle(x,33,1,white)}
-     paw(26,29)
+     path([25,29,41,29,41,31,39,31,39,33,37,33,37,35,29,35,29,33,27,33,27,31,25,31],red)
+     box(25,28,16,2,wine,.5);r(26,28,14,1,gold);r(30,32,6,1,gold)
+     paw(23,29);paw(38,29)
+   },up)
+   draw.head=crown(()=>{star(16,6,3,gold);star(26,4,2.5,gold);star(33,10,2,orange)})
+   break
+ case 316: // 齐刘海与小剪刀
+   draw.front=layer(()=>{
+     path([31,31,41,19,41,23,34,32],white,.9)
+     path([38,32,35,20,37,20,40,32],cream,.9)
+     r(36,27,2,2,ochre)
+     for(const x of [32,39]){circle(x,32,2,red);circle(x,32,1,white,null)}
+     paw(27,30)
    },up)
    break
  case 305:
-   draw.head=layer(()=>{
-     path([3,7,7,7,7,5,9,5,9,2,12,2,12,7,15,7,15,10,14,10,14,13,3,13],pink)
-     r(4,8,3,5,red);r(9,7,2,1,white)
-     circle(22,8,5,gold);r(21,5,2,6,ochre);r(19,7,6,2,ochre);r(19,5,2,1,white)
-     path([30,6,34,6,34,3,37,3,37,6,41,6,41,9,39,9,39,13,36,13,36,11,34,11,34,13,31,13,31,9,30,9],mint)
-   },Math.max(lift,0))
+   draw.head=crown(()=>{
+     path([7,7,10,7,10,5,12,5,12,3,14,3,14,7,17,7,17,9,16,9,16,12,7,12],pink)
+     r(8,8,2,4,red);r(12,7,2,1,white)
+     circle(23,6,4,gold);r(22,4,2,5,ochre);r(21,6,5,1,ochre);r(20,4,1,1,white)
+     path([29,7,32,7,32,4,35,4,35,7,39,7,39,9,37,9,37,12,34,12,34,10,33,10,33,12,30,12,30,9,29,9],mint)
+   })
    break
- case 318: // 残影以三段错位的背毛收尾。
+ case 318: // 倍速，残影从背侧露出，双箭头朝前
    draw.behind=layer(()=>{
      for(let i=0;i<3;i++){
-       const x=2+i*4,y=16-i*2
-       path([x,y+4,x+2,y+4,x+2,y+1,x+6,y+1,x+6,y,x+14,y,x+14,y+17,x+3,y+17,x+3,y+15,x,y+15],['#d5f4fc','#57b6e2',blue][i],.85)
+       const x=1+i*3,y=15-i*3
+       path([x,y+5,x+2,y+5,x+2,y+2,x+5,y+2,x+5,y,x+13,y,x+13,y+12,x,y+12],['#d5f4fc','#57b6e2',blue][i],.8)
      }
-     for(let i=0;i<3;i++)r(2+(i%2)*4,22+i*4,12,1,white)
-   })
-   break
- case 290:
-   draw.behind=layer(()=>{
-     box(4,3,36,36,blue,3);box(5,4,34,33,'#c7f7ff',2,null)
-     box(8,7,28,28,'#8acaec',2,null)
    })
    draw.front=layer(()=>{
-     r(6,6,32,30,'#c4fbff47')
-     for(const [x,y,n] of [[7,14,8],[8,18,11],[27,36,10],[34,35,4]]){
-       for(let i=0;i<n;i++)r(x+i,y-i,2,2,'#ffffffcd')
-     }
-     star(35,9,3,white)
-   })
+     box(23,28,14,6,navy)
+     for(const [x,y] of [[1,26],[3,29],[6,32]]){r(x,y,6,1,blue);r(x,y-1,4,1,white)}
+     for(const x of [25,31])path([x,28.5,x+5,31,x,33.5],gold,.6)
+   },up)
    break
  case 302:
    draw.front=layer(()=>{
-     box(21,28,14,6,navy)
-     for(const x of [23,29])path([x,31,x+5,28,x+5,34],mint,.5)
-   })
-   break
- case 254:
-   draw.behind=layer(()=>{
-     for(const x of [7,32])box(x,14,3,19,wood)
-     box(6,15,30,5,ochre);r(7,15,27,1,light)
-     stool()
-   })
-   draw.front=layer(()=>{
-     for(const x of [13,25]){box(x,28,6,6,fur);paw(x+1,32)}
-   })
+     box(20,28,15,6,navy)
+     for(const x of [22,28])path([x,31,x+5,28.5,x+5,33.5],mint,.6)
+   },up)
    break
  case 283:
-   draw.head=layer(()=>{
-     path([8,6,11,6,11,4,16,4,16,2,29,2,29,4,34,4,34,6,37,6,37,11,34,11,34,14,29,14,29,11,24,11,24,14,13,14,13,12,8,12],light)
-     for(const [x,y,c] of [[12,9,red],[17,6,ochre],[23,5,jade],[30,7,blue]])circle(x,y,1,c)
-     r(17,10,4,2,rose);r(30,11,3,2,wood)
-   },Math.max(lift,0))
+   draw.head=crown(()=>{
+     path([9,5,12,5,12,3,17,3,17,2,28,2,28,3,33,3,33,5,36,5,36,9,33,9,33,11,28,11,28,9,24,9,24,11,14,11,14,10,9,10],light)
+     for(const [x,y,c] of [[13,7,red],[18,5,ochre],[23,5,jade],[30,6,blue]])circle(x,y,1,c)
+     r(17,8,4,1.5,rose);r(29,9,3,1,wood)
+   })
    break
  case 289:
-   draw.head=layer(()=>{
-     for(let i=0;i<5;i++)r(21,4+i*2,21,2,[red,orange,gold,mint,blue][i])
-     path([5,15,5,13,7,13,7,10,10,10,10,7,13,7,13,4,15,4,15,2,19,2,19,5,22,5,22,8,25,8,25,11,28,11,28,15],'#b7ebfa')
-     line([17,4,17,8,15,8,15,11,13,11,13,14],white,2)
-     r(7,12,4,2,blue);r(19,10,5,4,'#7ca3e1')
-   },Math.max(lift,0))
+   draw.head=crown(()=>{
+     for(let i=0;i<5;i++)r(21,3+i*1.5,21,1.5,[red,orange,gold,mint,blue][i])
+     path([9,12,9,10,12,10,12,8,15,8,15,5,18,5,18,2,22,2,22,5,25,5,25,8,28,8,28,10,30,10,30,12],'#b7ebfa')
+     line([20,4,20,7,18,7,18,9,16,9,16,11],white,1.5)
+     r(11,11,4,1,blue);r(22,9,5,2,'#7ca3e1')
+   })
    break
- case 250: // 网柄从蹄间斜伸出去，兜口和网眼分层。
+ case 250:
    draw.front=layer(()=>{
-     line([23,33,33,13],edge,3);line([23,33,33,13],ochre,1.3)
-     path([27,6,27,4,38,4,38,6,41,6,41,14,37,14,37,17,28,17,28,14,25,14,25,6],'#ddffff')
-     for(let x=28;x<=38;x+=3)r(x,6,1,8,'#6ab3c9')
-     for(let y=7;y<=13;y+=3)r(26,y,14,1,'#6ab3c9')
-     box(24,3,17,4,red);r(26,4,13,1,cream)
-     paw(21,30)
+     line([30,32,36,26,38,14],edge,2.8);line([30,32,36,26,38,14],ochre,1.2)
+     path([30,6,41,6,41,12,39,12,39,15,33,15,33,13,31,13],'#ddffff')
+     for(let x=33;x<41;x+=3)r(x,6,1,7,'#6ab3c9')
+     for(let y=7;y<=12;y+=3)r(31,y,10,1,'#6ab3c9')
+     box(29,4,13,3,red);r(30,4,11,1,cream)
+     paw(28,30)
    },up)
    break
  case 298:
-   draw.head=layer(()=>{
-     path([10,13,10,11,14,11,14,6,17,6,17,3,24,3,24,5,26,5,26,11,24,11,24,15,17,15,17,13],mint)
-     box(25,6,4,4,orange);r(22,6,2,2,edge)
-     box(14,9,6,4,jade);r(11,12,5,2,blue)
-     for(const x of [18,22])r(x,14,1,2,ochre)
-   },lift)
-   break
- case 300:
-   draw.behind=layer(()=>{
-     for(let i=0;i<3;i++){
-       const x=5+i*12
-       box(x,33,10,6,[mint,gold,rose][i]);r(x+1,33,8,2,white)
-       r(x+1,37,8,2,[jade,ochre,wine][i])
-     }
-   })
-   break
- case 319:
-   draw.front=layer(()=>{
-     path([5,26,10,26,10,28,17,28,17,30,27,30,27,28,34,28,34,26,39,26,39,32,36,32,36,36,31,36,31,39,13,39,13,37,9,37,9,34,5,34],wine)
-     // 小一号的自己用同样的梅红毛和齐刘海，下面露出木壳金边。
-     box(14,24,16,11,fur,3);box(16,27,12,7,cream,2)
-     r(17,27,10,1,shade)
-     for(const x of [13,29])box(x,28,2,4,pink)
-     for(const x of [18,25])r(x,29,1,2,edge)
-     r(21,31,2,1,rose);r(11,35,22,2,gold)
-     for(const x of [9,34])star(x,31,2,light)
+   draw.head=crown(()=>{
+     path([8,11,12,11,12,9,15,9,15,5,18,5,18,2,24,2,24,4,26,4,26,8,24,8,24,10,16,10,16,12,8,12],mint)
+     box(25,5,4,3,orange);r(22,4,2,2,edge);r(22,4,1,1,white)
+     box(14,7,6,3,jade);r(9,11,5,1,blue);r(16,7,3,1,mint)
+     for(const x of [18,22])r(x,9,1,2,ochre)
+     r(19,3,5,1,light);r(25,6,3,1,gold)
    })
    break
  case 256:
    draw.front=layer(()=>{
-     line([30,26,22,36],edge,5);line([30,26,22,36],navy,3)
-     circle(35,25,6,edge);circle(35,25,5,'#74678e',null)
-     for(let i=0;i<3;i++){r(32+i*2,22,1,6,navy);r(32,22+i*2,6,1,navy)}
-     r(32,21,4,1,white);r(28,30,4,2,rose);paw(22,31)
+     line([36,25,29,33],edge,4);line([36,25,29,33],navy,2)
+     circle(37,25,4,'#82719a')
+     for(let i=0;i<3;i++){r(35+i*2,22,1,5,navy);r(35,22+i*2,5,1,navy)}
+     r(35,21,4,1,white);r(32,29,3,2,rose);paw(27,30)
    },up)
    break
- case 199: // 大年初一。金边斗篷垂到蹄边，红日跟着额头起落。
-   draw.behind=layer(()=>{
-     path([11,23,33,23,33,25,36,25,36,29,39,29,39,33,41,33,41,36,34,36,34,38,9,38,9,36,3,36,3,33,5,33,5,29,8,29,8,25,11,25],wine)
-     for(const side of [-1,1])group(22,0,()=>{
-       b.g.scale(side,1)
-       path([9,25,13,25,13,29,15,29,15,34,18,34,18,35,10,35,10,37,5,37],red,.8)
-       line([8,36,10,36,10,34,17,34],gold,1.5)
-     })
-   })
-   draw.head=layer(()=>{
-     circle(22,9,7,gold);circle(22,9,6,red,null)
-     r(18,5,5,1,orange);r(17,6,2,2,orange)
-     for(const x of [9,26]){
-       box(x+2,11,5,4,cream,1,wine)
-       box(x,13,10,2,cream,1,wine);r(x+3,12,4,2,cream)
-     }
-     for(const x of [10,34])star(x,7,3,gold)
-   },Math.max(0,lift))
+ case 336: // 学步车的把手低于下巴，车轮在蹄子前方。
    draw.front=layer(()=>{
-     box(13,28,18,5,red)
-     circle(23,31,4,gold)
-     path([15,30,19,30,19,32,27,32,27,30,31,30,31,34,29,34,29,36,17,36,17,34,15,34],ochre)
-     r(18,33,10,2,gold);r(21,29,4,1,white)
-     paw(13,30);paw(29,30)
-   },up+1)
-   break
- case 336: // 第一步。脚上的学步鞋照旧交替抬起，双蹄搭住车把。
-   draw.front=layer(()=>{
-     line([21,29,28,29,32,35],edge,3)
-     line([21,29,28,29,32,35],mint,1.4)
-     box(26,31,15,6,'#34b9bc');r(27,31,13,1,white)
-     for(const x of [28,38]){
-       circle(x,37,2,red);r(x,37,1,1,light)
-     }
-     box(35,26,5,5,gold);r(38,27,1,1,edge);r(40,29,2,1,orange)
-     for(const x of [20,26]){
-       box(x,28,3,3,hoof);r(x+1,28,2,1,pink)
-     }
+     line([28,29,32,29,34,35],edge,2.5);line([28,29,32,29,34,35],mint,1.2)
+     box(31,32,11,5,'#34b9bc');r(32,32,9,1,white)
+     for(const x of [33,39]){circle(x,37,2,red);r(x,37,1,1,light)}
+     box(36,27,4,5,gold);r(38,28,1,1,edge);r(40,30,2,1,orange)
+     paw(26,29)
    })
    break
- case 186: // 桃花仙。枝梢有花苞，桃花从耳边斜开到头顶。
-   draw.head=layer(()=>{
-     line([5,20,9,20,9,15,15,15,15,11,23,11,23,8,30,8,30,5,37,5],edge,2)
-     line([29,9,33,9,33,12,37,12],wood,1.5)
-     for(const [x,y] of [[6,12],[16,6],[26,11],[35,3]])box(x,y,4,2,mint)
-     for(const [x,y] of [[11,16],[20,9],[30,6]]){
+ case 186:
+   draw.head=crown(()=>{
+     line([6,16,10,16,10,13,15,13,15,9,23,9,23,7,30,7,30,5,37,5],edge,1.5)
+     line([29,7,33,7,33,10,37,10],wood,1.5)
+     for(const [x,y] of [[7,10],[15,5],[25,10],[34,3]])box(x,y,4,2,mint)
+     for(const [x,y] of [[11,13],[20,7],[30,6]]){
        group(x,y,()=>{
          path([-2,-4,2,-4,2,-2,5,-2,5,1,3,1,3,4,1,4,1,3,-1,3,-1,4,-3,4,-3,1,-5,1,-5,-2,-2,-2],pink,.9)
          for(const [a,b] of [[0,-2],[-3,0],[3,0],[-2,2],[2,2]])r(a-.5,b-1,1.5,1,white)
-         r(-2,-1,4,2,rose);r(-1,-2,2,4,rose)
-         r(-1,-1,2,2,gold)
-       },.9)
+         r(-2,-1,4,2,rose);r(-1,-2,2,4,rose);r(-1,-1,2,2,gold)
+       },.87)
      }
-     circle(37,12,2,rose);r(36,11,2,1,pink)
+     circle(37,11,2,rose);r(36,10,2,1,pink)
      r(6,25,2,3,rose);r(36,31,2,2,pink);r(35,32,1,1,rose)
-   },Math.max(0,lift))
+   })
+   break
+ case 310: // 眩晕只影响表情和绕额的星星。
+   draw.head=crown(()=>{
+     line([8,8,8,6,15,6,15,5,29,5,29,6,36,6,36,9,30,9,30,10,16,10,16,9,9,9],wood,.9)
+     const shift=m.beat?4:m.front?2:m.hind?-2:0
+     star(11+shift,8,3,gold);star(22+shift,5,3,rose);star(33-shift,9,3,gold)
+   })
    break
  }
  return draw
@@ -3625,7 +3529,7 @@ function drawGoat(s,pose=0,free=false,facing='right'){
     const motion=framePlan[pose]||{},kick=motion.beat||motion.joy
     const cv=surface(308,294),{g,rect:r,shape,stroke,spot,spark,group}=brush(cv)
     const faceY=motion.head||0
-    const back=motion.back,left=!back&&facing==='left'
+    const left=facing==='left'
     function badge(){
      if(key==='RESET'){
        stroke([181,214,181,209,155,209,155,216,149,216,149,225,155,225,155,231,177,231,177,225],trim,6)
@@ -3640,13 +3544,7 @@ function drawGoat(s,pose=0,free=false,facing='right'){
        }))
      }
     }
-    function jersey(b){
-      // seatedBack 的局部原点在 (16,-43)，给尾巴留出下摆。
-      b.shape([43,194,43,180,63,180,63,167,89,167,89,158,167,158,167,167,194,167,194,180,211,180,211,198,201,198,201,230,55,230,55,194],shirt,plum,7)
-      for(const x of [64,184])b.rect(x,182,7,30,trim)
-      b.rect(85,221,85,4,trim)
-    }
-    const base=makeRig(catalog[0],pose,{mood,fringe:['CLAY','DAWN'].includes(key)?'round':'tuft',back,jersey:back?jersey:null})
+    const base=makeRig(catalog[0],pose,{mood,fringe:['CLAY','DAWN'].includes(key)?'round':'tuft'})
     if(left){g.translate(cv.width,0);g.scale(-1,1)}
     function horn(x,y,k){
       group(x,y+faceY,()=>{
@@ -3658,17 +3556,6 @@ function drawGoat(s,pose=0,free=false,facing='right'){
     }
 
     const helmet=key==='RACING'||key==='SCARLET'
-    if(back){
-      horn(83,73,1)
-      horn(211,73,1)
-      g.drawImage(base,0,0)
-      if(helmet){
-        shape([57,104,57,75,75,75,75,54,99,54,99,42,191,42,191,54,215,54,215,75,233,75,233,104,218,104,218,119,72,119,72,104],shirt,plum,8)
-        r(69,91,151,8,trim)
-      }
-      group(143,151,()=>{g.scale(1.45,1.45);g.translate(-170,-219);badge()})
-      return cv
-    }
     if(!helmet)horn(225,Math.max(65,61-faceY),1.03)
     g.drawImage(base,0,0)
     if(!helmet)horn(96,75,1.05)
