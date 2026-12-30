@@ -1621,7 +1621,7 @@ function stepHooves(b,kind,m,shade){
 }
 
 // 牌桌近席从背面看。耳朵夹在后脑和背毛中间，尾巴在最前。
-function seatedBack(b,s,palette,decoration,clothing,look,hide){
+function seatedBack(b,s,palette,decoration,clothing,look,hide,jersey){
  const {shape,rect,stroke,spark,spot,group}=b
  const [fur,shade,shine]=palette
  const dark=s.face==='k'
@@ -1663,10 +1663,11 @@ function seatedBack(b,s,palette,decoration,clothing,look,hide){
    if(marking===2)stroke([162,196,162,185,176,185,176,208,150,208],wood,7)
    if(marking===3)spark(177,201,1.1)
  }
- if(visible('body')){
+ if(jersey)jersey(b)
+ if(visible('body'))group(0,jersey?33:0,()=>{
    shape([104,234,97,234,97,212,106,212,106,203,123,203,123,195,143,195,143,207,155,207,155,231,145,231,145,240,113,240,113,234],fur,plum,7)
    stroke([113,215,113,224,129,224,129,217,139,217],shade,7)
- }
+ })
 }
 
 ;
@@ -2489,7 +2490,7 @@ function brush(canvas){
 function makeRig(s,pose=0,options={}){
  plum=rigStyle.ink
  if(s.group===12&&s.kind)return littleGuest(s,pose)
- if(s.group===10)return drawGoat(s,pose)
+ if(s.group===10)return drawGoat(s,pose,false,options.facing)
  const c=surface(308,294),b=brush(c)
  const {g,shape,stroke,rect,group,spot,spark}=b
  const motion=framePlan[pose]||{},look=s.look||0
@@ -2795,10 +2796,10 @@ function makeRig(s,pose=0,options={}){
  if(s.baby){
    g.save();g.translate(16,27);g.scale(.88,.88)
  }
- if(motion.back){
+ if(motion.back||options.back){
    anchored(0,0,()=>{
      cell('feet',feet)
-     seatedBack(b,s,[fur,shade2,shine],decoration,clothing,look,hide)
+     seatedBack(b,s,[fur,shade2,shine],decoration,clothing,look,hide,options.jersey)
    })
    if(s.baby)g.restore()
    return c
@@ -2838,10 +2839,19 @@ function makeRig(s,pose=0,options={}){
  return c
 }
 const poseCache=new Map()
-function sheep(s,pose=0){
- const key=[s.id,s.look||0,s.mood,pose].join('.')
+// 普通羊沿用画布镜像。球衣朝向在画稿内处理，以便号码始终正读。
+function orient(ctx,s,left,back=false){
+ if(s.group===10)return back?'back':left?'left':'right'
+ if(left)ctx.scale(-1,1)
+ return 'right'
+}
+function poseKey(s,pose,facing){
+ return [s.id,s.look||0,s.mood,pose,facing].join('.')
+}
+function sheep(s,pose=0,facing='right'){
+ const key=poseKey(s,pose,facing)
  if(poseCache.has(key))return poseCache.get(key)
- const img=makeRig(s,pose)
+ const img=makeRig(s,pose,{facing})
  if(poseCache.size>=135)poseCache.delete(poseCache.keys().next().value)
  poseCache.set(key,img)
  return img
@@ -2865,12 +2875,34 @@ const teamKits={
  CLAY:['#ed6538','#fff6c8','happy'], MID:['#a51937','#ffde71','blank'],
  DAWN:['#592e94','#ffd445','stern'], SCARLET:['#dc2835','#ffe890','stern']
 }
-function drawGoat(s,pose=0,free=false){
+function drawGoat(s,pose=0,free=false,facing='right'){
     const key=s.mark,[shirt,trim,mood]=teamKits[key]
     const motion=framePlan[pose]||{},kick=motion.beat||motion.joy
-    const base=makeRig(catalog[0],pose,{mood,fringe:['CLAY','DAWN'].includes(key)?'round':'tuft'})
     const cv=surface(308,294),{g,rect:r,shape,stroke,spot,spark,group}=brush(cv)
     const faceY=motion.head||0
+    const back=facing==='back'||motion.back,left=!back&&facing==='left'
+    function badge(){
+     if(key==='RESET'){
+       stroke([181,214,181,209,155,209,155,216,149,216,149,225,155,225,155,231,177,231,177,225],trim,6)
+       stroke([171,214,184,214,184,203],trim,5)
+     }else if(key==='SCARLET'){
+       for(let i=0;i<7;i++)spark(143+(i%4)*16+(i>3?8:0),i>3?227:212,.4,trim)
+     }else{
+       const size=s.number.length===3?5:6
+       const left=170-Math.floor(size*(4*s.number.length-1)/2)
+       ;[...s.number].forEach((d,i)=>jerseyDigits[d].split('/').forEach((row,j)=>{
+         for(let k=0;k<3;k++)if(row[k]==='1')r(left+size*(4*i+k),207+5*j,size,5,trim)
+       }))
+     }
+    }
+    function jersey(b){
+      // seatedBack 的局部原点在 (16,-43)，给尾巴留出下摆。
+      b.shape([43,194,43,180,63,180,63,167,89,167,89,158,167,158,167,167,194,167,194,180,211,180,211,198,201,198,201,230,55,230,55,194],shirt,plum,7)
+      for(const x of [64,184])b.rect(x,182,7,30,trim)
+      b.rect(85,221,85,4,trim)
+    }
+    const base=makeRig(catalog[0],pose,{mood,fringe:['CLAY','DAWN'].includes(key)?'round':'tuft',back,jersey:back?jersey:null})
+    if(left){g.translate(cv.width,0);g.scale(-1,1)}
     function horn(x,y,k){
       group(x,y+faceY,()=>{
        shape([0,0,-8,0,-8,-15,-17,-15,-17,-28,-27,-28,-27,-40,-39,-40,-39,-53,-23,-53,-23,-48,-9,-48,-9,-41,4,-41,4,-31,15,-31,15,-19,24,-19,24,14,0,14],'#efa544',plum,8/k)
@@ -2881,29 +2913,30 @@ function drawGoat(s,pose=0,free=false){
     }
 
     const helmet=key==='RACING'||key==='SCARLET'
+    if(back){
+      horn(83,73,1)
+      horn(211,73,1)
+      g.drawImage(base,0,0)
+      if(helmet){
+        shape([57,104,57,75,75,75,75,54,99,54,99,42,191,42,191,54,215,54,215,75,233,75,233,104,218,104,218,119,72,119,72,104],shirt,plum,8)
+        r(69,91,151,8,trim)
+      }
+      group(143,151,()=>{g.scale(1.45,1.45);g.translate(-170,-219);badge()})
+      return cv
+    }
     if(!helmet)horn(225,Math.max(65,61-faceY),1.03)
     g.drawImage(base,0,0)
     if(!helmet)horn(96,75,1.05)
-    if(motion.back)return cv
     // 下摆顺着原有身体收进去，保留卷卷羊的蹄子、脸颊和原本的耳朵。
     group(0,0,()=>{
      shape([98,188,119,188,119,193,146,193,146,199,195,199,195,193,216,193,216,187,239,187,239,207,230,207,230,221,218,221,218,232,207,232,207,243,116,243,116,233,100,233,100,221,92,221,92,202,98,202],shirt,plum,7)
      stroke([110,205,110,217,119,217,119,224,139,224],trim,5)
      stroke([221,204,221,213,212,213,212,222,197,222],trim,5)
-     if(key==='RESET'){
-       stroke([181,214,181,209,155,209,155,216,149,216,149,225,155,225,155,231,177,231,177,225],trim,6)
-       stroke([171,214,184,214,184,203],trim,5)
-     }else if(key==='SCARLET'){
-       for(let i=0;i<7;i++)spark(143+(i%4)*16+(i>3?8:0),i>3?227:212,.4,trim)
-     }else{
-       const size=s.number.length===3?5:6
-       const left=170-Math.floor(size*(4*s.number.length-1)/2)
-       if(key==='DRIBBLE')for(const x of [123,142,190,209])r(x,203,7,23,white)
-       if(key==='FLIGHT')r(124,205,8,18,jade)
-       ;[...s.number].forEach((d,i)=>jerseyDigits[d].split('/').forEach((row,j)=>{
-         for(let k=0;k<3;k++)if(row[k]==='1')r(left+size*(4*i+k),207+5*j,size,5,trim)
-       }))
-     }
+     if(key==='DRIBBLE')for(const x of [123,142,190,209])r(x,203,7,23,white)
+     if(key==='FLIGHT')r(124,205,8,18,jade)
+     // 围绕胸口中心反画一次，抵消整羊的水平镜像。
+     if(left){g.translate(340,0);g.scale(-1,1)}
+     badge()
     })
     group(0,faceY,()=>{
       stroke([157,184,157,191,164,191,164,198,173,198,173,191,181,191,181,184],plum,6)
@@ -3804,7 +3837,6 @@ function setYard(){
  if(guestRows.length)count.textContent+=' · 客 '+guestRows.length
  if(filtered)count.textContent='已筛选 · '+yardActors.length+' 只'
  count.classList.toggle('active',filtered)
- count.disabled=editing||(!ids.length&&!guestRows.length&&!filtered)
  count.setAttribute('aria-label','筛选羊圈，'+count.textContent)
  field.style.touchAction=yardMax||editing||ids.length?'none':'pan-y'
  $('#yardSwitch').hidden=!yardMax
@@ -3817,11 +3849,11 @@ function setYard(){
 // 羊圈单只羊固定显示 44×42，画布按三倍绘制。只缓存最终像素，和大卡面分开。
 const yardPrints=new Map()
 let coastUntil=0
-function drawResident(ctx,s,pose){
- const key=[s.id,s.look||0,s.mood,pose].join('.')
+function drawResident(ctx,s,pose,facing='right'){
+ const key=poseKey(s,pose,facing)
  let print=yardPrints.get(key)
  if(!print){
-   const source=poseCache.get(key)||makeRig(s,pose)
+   const source=poseCache.get(key)||makeRig(s,pose,{facing})
    print=surface(138,132)
    const g=print.getContext('2d')
    g.imageSmoothingEnabled=true
@@ -3909,7 +3941,7 @@ function grassPath(height){
  }
  return trail
 }
-function drawField(t){
+function drawField(t,advance=true){
  let {ctx,e,star,r}=ground
  updateEdge()
  ctx.save();ctx.translate(0,-yardOffset)
@@ -3930,7 +3962,9 @@ function drawField(t){
  function draw(a){
    if(moving?.a!==a&&(a.homeY<yardOffset-25||a.homeY>yardOffset+332))return
    let phase=t/1000+a.phase
-   const walk=wander(a,t)
+   // 松手只重绘落点。旁边的羊等下一次动画帧再迈步。
+   if(advance)a.walking=wander(a,t)
+   const walk=a.walking
    let pose=phase%4.1<.19?2:walk&&phase%.52<.26?1:0
    if(pose===0&&phase%3<.6)pose=5
    if(walk&&pose===0)pose=4
@@ -3943,9 +3977,9 @@ function drawField(t){
    const y=a.y-(pose===1?1:0)-Math.round(10*Math.sin(hop*Math.PI)+beatLift)
    e(a.x,a.y-1,14,2,'#32885686')
    ctx.save();ctx.translate(a.x,y)
-   // 偶尔点头或轻弹，停止拖动和播放彩蛋时才恢复。
+   // 偶尔点头或轻弹，只让手中那只暂停。
    const rank=catalog[a.id].rank
-   if(rank>=3&&!reduced&&!editing&&!moving&&!showcase&&!hop&&!walk){
+   if(rank>=3&&!reduced&&!editing&&moving?.a!==a&&!showcase&&!hop&&!walk){
      const f=(phase%(rank===4?7:9))/.78
      if(f<1){
        const hopBeat=Math.sin(f*Math.PI)
@@ -3953,21 +3987,20 @@ function drawField(t){
        ctx.rotate(Math.sin(f*2*Math.PI)*.055)
      }
    }
-   // 队服号码和重置徽章需要始终正读。
-   if(a.flip&&catalog[a.id].group!==10)ctx.scale(-1,1)
+   const facing=orient(ctx,catalog[a.id],a.flip,a.back)
    const info=state.book[a.id]
    const actor=a.v?model(a.card):info?model(residentCard(info)):catalog[a.id]
    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'
    const beat=Math.floor(phase*7)%42
    if(a.custom){pose=reduced?0:actionFrames[Math.max(0,Math.floor((t-(a.lift||0))/155))%actionFrames.length];star(a.x,a.y-40,gold,2)}
-   else if(!reduced&&hasTrick(actor)&&beat<8&&!hop)pose=actionFrames[beat]
+   else if(!reduced&&hasTrick(actor)&&beat<8&&!hop&&!(walk&&actor.group===10))pose=actionFrames[beat]
    if(a.i===3&&!hop&&(player||residents.some(v=>v.custom)))pose=3
    if(a.custom||hop||yardActors.length<=60){
-     const sprite=a.custom?a.custom(pose):sheep(actor,pose)
+     const sprite=a.custom?a.custom(pose):sheep(actor,pose,facing)
      inkSprite(ctx,sprite,-22,-39,44,42,hop?'halo':'trim')
-   }else drawResident(ctx,actor,t<coastUntil?0:pose)
+   }else drawResident(ctx,actor,t<coastUntil?0:pose,facing)
    ctx.restore()
-   if(!reduced&&!editing&&!moving&&!showcase){
+   if(!reduced&&!editing&&moving?.a!==a&&!showcase){
      const tier=catalog[a.id].rank,legend=tier===4
      const beat=phase%(legend?7:9)
      if(tier>=3&&beat<1.3){
@@ -4118,11 +4151,13 @@ function refreshEditor(){
  $('#arrange').textContent=editing?'完成':'布置'
  $('#arrange').classList.toggle('working',editing)
  $('#editBar').hidden=!editing
+ $('#yardCount').disabled=editing||(!residents.length&&!guestRows.length&&!yardFilter&&!Object.keys(state.book).length)
  $('#roam').textContent=g.roam?'自由走动 ✓':'原地待着'
  $('#roam').setAttribute('aria-pressed',g.roam)
 }
 function editYard(){
  if(!Object.keys(state.book).length){toast('先开一包，接自己的小羊回家');return}
+ const filtered=!!yardFilter
  clearYardFilter()
  editing=!editing
  if(editing){
@@ -4130,12 +4165,14 @@ function editYard(){
    showcase=null;arrivals=[]
    for(const a of residents)a.showAt=0
  }else{layoutBefore=null;moving=null;save()}
- setYard();drawField(performance.now())
+ if(filtered)setYard()
+ else refreshEditor()
+ drawField(performance.now())
 }
 function undoLayout(){
  if(!layoutBefore)return
  state.pasture=JSON.parse(layoutBefore)
- moving=null;save();editYard()
+ moving=null;setYard();save();editYard()
 }
 function roster(scroll=0,query=$('#rosterQuery')?.value||''){
  const g=garden()
@@ -4184,12 +4221,12 @@ function hitSheep(x,y,actors=residents){
  return actors.filter(a=>performance.now()>=(a.showAt||0)&&Math.abs(x-a.x)<21&&y<=a.y+2&&y>a.y-39)
  .sort((a,b)=>b.y-a.y)[0]
 }
-let settleAt=0,comboTimer
+let comboTimer
 function grabSheep(e,actor){
  const [x,y]=fieldPoint(e),a=actor||hitSheep(x,y)
  if(!a)return
  if(a.i<4){toast('四只麻将羊一起开桌，可在「选羊」里收起');return}
- moving={a,dx:a.x-x,dy:a.y-y,cursorY:y-yardOffset}
+ moving={a,origin:[a.x,a.y],dx:a.x-x,dy:a.y-y,cursorY:y-yardOffset}
 }
 function moveSheep(e){
  const [x,y]=fieldPoint(e),m=moving
@@ -4207,14 +4244,24 @@ function updateEdge(){
  yardOffset=offset
 }
 function dropSheep(cancel){
- const {a,active,quick}=moving
+ const {a,active,quick,origin}=moving
  moving=null
  if(active&&!cancel&&!tableZone(a.x,a.y)){
    const other=residents.filter(b=>a!==b&&b.i>=4)
-   const spots=spotsFor()
+   const now=performance.now(),spots=spotsFor()
+   function land(actor,[x,y]){
+     spots[actor.id]=[x,y]
+     actor.x=actor.homeX=x
+     actor.y=actor.homeY=y
+     actor.restUntil=now+1800
+     actor.back=false
+     actor.walking=false
+   }
    const hit=other.find(b=>Math.hypot(a.x-b.x,(a.y-b.y)*1.12)<9)
    if(hit){
-     spots[hit.id]=[a.homeX,a.homeY];spots[a.id]=[hit.homeX,hit.homeY]
+     const start=[a.homeX,a.homeY]
+     land(a,[hit.homeX,hit.homeY])
+     land(hit,start)
      toast('两只羊换了位置')
    }else{
      // 接近时往最近的空隙挪一点，保留原有羊群的站位。
@@ -4227,54 +4274,63 @@ function dropSheep(cancel){
          if(free(x,y)){point=[x,y];break}
        }
      }
-     if(!point){toast('这里挤满了，试试旁边的草地');setYard();return}
-     spots[a.id]=point
+     if(!point){
+       ;[a.x,a.y]=origin
+       toast('这里挤满了，试试旁边的草地');drawField(now,false);return
+     }
+     land(a,point)
    }
-   const now=performance.now()
-   settleAt=now+4800
    nextMeeting=now+1450
    if(quick)save()
-   setYard()
-   const landed=residents.find(b=>b.id===a.id)
-   if(landed){
-     const drink=[266,267,268,269,290,291].includes(a.id)
-     if(drink){
-       clearTimeout(comboTimer)
-       const check=()=>{
-         if(!layer.hidden||!residents.includes(landed)||moving)return
-         meetNeighbors(yardActors,performance.now(),landed)
-         drawField(performance.now())
-       }
-       const completeMix=yardActors.some(lead=>[266,267].includes(lead.id)&&[268,269,290].every(id=>
-         yardActors.some(b=>b.id===id&&Math.hypot(lead.x-b.x,(lead.y-b.y)*1.12)<76)))
-       if(completeMix)check()
-       else comboTimer=setTimeout(check,1250)
-     }else meetNeighbors(yardActors,now,landed)
-   }
-   sound('step');drawField(now);return
+   const drink=[266,267,268,269,290,291].includes(a.id)
+   if(drink){
+     clearTimeout(comboTimer)
+     const check=()=>{
+       if(!layer.hidden||!residents.includes(a)||moving)return
+       meetNeighbors(yardActors,performance.now(),a)
+       drawField(performance.now(),false)
+     }
+     const completeMix=yardActors.some(lead=>[266,267].includes(lead.id)&&[268,269,290].every(id=>
+       yardActors.some(b=>b.id===id&&Math.hypot(lead.x-b.x,(lead.y-b.y)*1.12)<76)))
+     if(completeMix)check()
+     else comboTimer=setTimeout(check,1250)
+   }else meetNeighbors(yardActors,now,a)
+   sound('step');drawField(now,false);return
  }else if(!cancel)toast(active?'牌桌边要留出座位':'按住小羊，拖到草地上')
- setYard();drawField(performance.now())
+ ;[a.x,a.y]=origin
+ drawField(performance.now(),false)
 }
 function wander(a,t){
  if(a.i<4||moving?.a===a)return false
- if(editing||reduced||t<settleAt||!garden().roam||t<a.showAt){a.x=a.homeX;a.y=a.homeY;return false}
+ if(reduced||!garden().roam||t<a.showAt){a.x=a.homeX;a.y=a.homeY;a.back=false;return false}
+ if(t<a.restUntil)return false
  const period=5300+(a.id*157)%5100
- const cycle=t/period+a.phase
+ // 被移动的羊从落点开始下一步，不追赶原来走到一半的路线。
+ const cycle=a.restUntil?(t-a.restUntil)/period+Math.floor(a.phase):t/period+a.phase
  const turn=Math.floor(cycle),f=cycle-turn
  const angle=Math.sin(turn*51.63+a.phase)*Math.PI
  const radius=11+(a.id*31)%21
  const dist=radius*(f<.24?f/.24:f<.48?1:f<.73?(.73-f)/.25:0)
  let x=clampYard(a.homeX+Math.round(Math.cos(angle)*dist),22,298)
  let y=clampYard(a.homeY+Math.round(Math.sin(angle)*dist*.69),85,Math.min(maxSpotY,228+meadowEnd))
+ // 路线重新畅通时逐步跟上，不补跳刚才被挡住的一整段。
+ x=clampYard(x,a.x-2,a.x+2)
+ y=clampYard(y,a.y-2,a.y+2)
  // 到别的羊身边停下。保留原来的草地，不让空闲动作改变布置。
  for(const b of yardActors){
-   if(b===a||Math.abs(b.homeY-y)>67)continue
+   if(b===a||b===moving?.a||Math.abs(b.homeY-y)>67)continue
    if((b.x-x)**2+((b.y-y)*1.2)**2<(a.v||b.v?44:34)**2||tableZone(x,y)){
      x=a.x;y=a.y;break
    }
  }
  const dx=x-a.x,dy=y-a.y
- if(dx)a.flip=dx<0
+ if(dx||dy){
+   // 依整段路线定朝向，避免斜走时像素取整使背面与侧面交替闪动。
+   const sign=f<.24?1:-1
+   const vx=Math.cos(angle)*sign,vy=Math.sin(angle)*.69*sign
+   a.back=dy<=0&&vy<-Math.abs(vx)
+   if(dx)a.flip=dx<0
+ }
  a.x=x;a.y=y
  return !!(dx||dy)
 }
@@ -4581,9 +4637,11 @@ function walkIn(t){
    e(x,y-2,12,2,'#4c41424a')
    if(air<.24&&step>1)for(let d of [-1,1])r(x+d*12,y-3,3,2,cream)
    ctx.save();ctx.translate(x,y-h)
-   if(tx<150&&catalog[f.card.id].group!==10)ctx.scale(-1,1)
+   const dx=tx-160+f.lane*10*Math.PI*Math.cos(Math.PI*p)
+   const dy=ty-f.foot+24-10*Math.PI*Math.cos(Math.PI*p)
+   const facing=orient(ctx,catalog[f.card.id],dx<0,crossing||dy<-Math.abs(dx))
    ctx.imageSmoothingEnabled=true
-   ctx.drawImage(sheep(model(f.card),frame),-22,-39,44,42)
+   ctx.drawImage(sheep(model(f.card),frame,facing),-22,-39,44,42)
    ctx.restore()
    if(f.a.v)guestBadge(ctx,f.a.v,x,y-h-41)
  }
@@ -4691,7 +4749,7 @@ function showMoment(t){
      const lift=reduced||stunned||m.key==='market'||m.key==='lost-sock'?0:Math.round(Math.abs(Math.sin(p*25+i))*10)
      if(m.key!=='wealth')e(x+offset,y-4,25,4,'#40243845')
      ctx.save();ctx.translate(x+offset,y-lift)
-     if(i===cast.length-1&&(night||m.encounter)&&catalog[id].group!==10)ctx.scale(-1,1)
+     const facing=orient(ctx,catalog[id],i===cast.length-1&&(night||m.encounter))
      ctx.imageSmoothingEnabled=true
      const actor=model(m.actors?.[i]||residentCard(state.book[id])||{id})
      if(stunned){
@@ -4699,7 +4757,7 @@ function showMoment(t){
        for(const dx of [-17,0,17])star(dx,Math.round(-71+4*Math.sin(26*p+dx)),gold,3)
      }
      const pose=reduced||stunned?0:actionFrames[Math.floor(p*30+i)%actionFrames.length]
-     ctx.drawImage(sheep(stunned?{...actor,mood:'dizzy'}:actor,pose),-width/2,-width*.92,width,width*42/44)
+     ctx.drawImage(sheep(stunned?{...actor,mood:'dizzy'}:actor,pose,facing),-width/2,-width*.92,width,width*42/44)
      ctx.restore()
    })
    let caption=m.line
@@ -11137,12 +11195,14 @@ function toggleHeart(id){
 }
 // 只给弹层留一个系统返回位置。换页、翻牌和换场景不向历史逐次追加。
 let leavingLayer=false
+// 刷新后上一个历史项属于旧文档，下次开窗重新占位。
+if(history.state?.sheepLayer)history.replaceState(null,'')
 function armBack(){
  if(history.state?.sheepLayer||leavingLayer)return
  try{history.pushState({sheepLayer:true},'')}catch{}
 }
 function disarmBack(){
- if(!history.state?.sheepLayer)return
+ if(leavingLayer||!history.state?.sheepLayer)return
  leavingLayer=true
  history.back()
 }
