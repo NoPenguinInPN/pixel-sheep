@@ -1149,7 +1149,7 @@ const catalog = `
 瓜子羊 t p bangs seed wink 我没插嘴，但我全听见了。
 饺子羊 w p dumpling scarf happy 猜猜谁包到了那颗花生？
 汤圆羊 w k bowl spoon shy 漂起来就熟了，别再催啦。
-火锅羊 r p pot chop panic 别涮我，我是来添汤的。
+火锅羊 r p pot chop panic 汤我来添，菜你们先下。
 大葱羊 w p curl leek happy 这桌我负责装葱。
 年糕羊 y p orange rice sleepy 明年长高这事，交给我。
 糖葫芦 w b tuft sugar wink 一串六颗，你挑最大的。
@@ -1179,7 +1179,7 @@ const catalog = `
 气氛羊 r k glasses mic happy 哪桌不响，我去哪桌。
 带娃羊 t p bow duck panic 一转身，怎么又多了一个？
 钓鱼羊 c p strawhat fish calm 鱼没上钩，人挺开心。
-遛弯大爷 g b cap fan calm 路过三遍了，谁家炖的肉？
+遛弯大爷 g b cap fan calm 路过三遍了，谁家在炸丸子？
 广场舞 r p perm scarf wink 音响一开，谁也别想走。
 翻相册 t p bangs camera shy 这张别给别人看，特别是这张。
 压岁羊 y p tuft packet sleepy 压在枕头底下，睡得可香。
@@ -3204,20 +3204,21 @@ function sheep(s,pose=0,facing='right'){
 }
 
 ;
+// 冰块、雪球、补位、情绪价值、穿书、套娃、卡点、大年初一迈不开腿，先用回原样，等重画。
 // 编号只在渲染时查表。把原有骨架和道具一起放在 44 × 42 的像素网格上。
 const costumes={
- 237:{scale:.82,x:-1},308:{scale:.8},263:{scale:.84,y:-5},
- 6:{wool:'berry'},12:{ball:true},23:{wool:'w',mark:[45,0]},
+ 237:{scale:.82,x:-1},308:{scale:.8},
+ 6:{wool:'berry'},23:{wool:'w',mark:[45,0]},
  9:{wool:'w',mark:[41,0]},58:{wool:'w',scale:.89,x:-2},2:{wool:'honey'},
  100:{hat:'curl',scale:.89,mark:[12,-125],headMark:true},18:{wool:'rice',mark:[17,-126],headMark:true},
- 306:{scale:.78,x:-5},293:{scale:.9,y:-5,mark:[20,-127],headMark:true,ear:[-20,-44]},
+ 306:{scale:.78,x:-5},
  243:{scale:.86,x:-4},233:{wool:'y'},295:{scale:.72,x:-3},
  309:{scale:.8,y:-1},316:{flat:true,x:-2},
- 305:{scale:.85},318:{scale:.78,x:5},290:{scale:.83,y:-2},
- 302:{palette:['#1d837e','#145e64','#58cbbc'],reverse:true},254:{scale:.9,y:-6},283:{scale:.86},289:{scale:.81,x:-3},
- 250:{scale:.76,x:-5},298:{scale:.81},300:{scale:.94,y:-5},
- 319:{scale:.88,y:-4,mark:[12,-122],headMark:true},256:{scale:.92,x:-3},
- 199:{hat:'curl',scale:.76},336:{scale:.94,x:-5,y:-1,palette:['#ff9d40','#db5835','#ffe88d']},
+ 305:{scale:.85},318:{scale:.78,x:5},
+ 302:{palette:['#1d837e','#145e64','#58cbbc'],reverse:true},283:{scale:.86},289:{scale:.81,x:-3},
+ 250:{scale:.76,x:-5},298:{scale:.81},
+ 256:{scale:.92,x:-3},
+ 336:{scale:.94,x:-5,y:-1,palette:['#ff9d40','#db5835','#ffe88d']},
  186:{hat:'curl',wool:'berry',scale:.88}
 }
 function costumeLayers(b,s,m,suit,fur,shade,faceY){
@@ -4952,7 +4953,6 @@ function drawField(t,advance=true){
    const beat=Math.floor(phase*7)%42
    if(a.custom){pose=reduced?0:actionFrames[Math.max(0,Math.floor((t-(a.lift||0))/155))%actionFrames.length];star(a.x,a.y-40,gold,2)}
    else if(!reduced&&hasTrick(actor)&&beat<8&&!hop&&!(walk&&actor.group===10))pose=actionFrames[beat]
-   if(a.i===3&&!hop&&(player||residents.some(v=>v.custom)))pose=3
    if(a.custom||hop||yardActors.length<=60){
      const sprite=a.custom?a.custom(pose):sheep(actor,pose,facing)
      inkSprite(ctx,sprite,-22,-39,44,42,hop?'halo':'trim')
