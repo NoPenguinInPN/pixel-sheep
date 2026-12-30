@@ -1170,7 +1170,7 @@ const catalog = `
 救场羊 t p glasses orange wink 谁问工资，我就喊吃水果。
 亲戚羊 b p perm fan happy 记得我吗？你小时候我抱过你！
 红包羊 r p tuft packet wink 你收好，别让你妈看见。
-牌搭子 w k horn tile calm 就一圈，我真就打一圈。
+牌搭子 c p tuft - calm 就一圈，我真就打一圈。
 嗑唠羊 t b perm seed happy 人还没进门，消息先到了。
 合照羊 w p beret camera wink 别动，再拍最后一张。
 催饭羊 y p chef spoon stern 都坐好了没？我数碗了。
@@ -1282,7 +1282,7 @@ const catalog = `
 数星星的羊 n k comet orbit sleepy 我数星星，星星数你。
 金山羊 y k crown chest wink 山顶有风，还有点零钱。
 千灯羊 n p phoenix lantern happy 万家灯火，刚好有你那一盏。
-天命羊 m p god jade calm 这回，我替你把好运写进命里。
+天命羊 n p curl - calm 这回，我替你把好运写进命里。
 万事胜意 w p phoenix luck happy 愿你碰见的好事，比许的愿还多。
 龙抬头 r k dragon sun stern 一抬头，把春天顶出来了。
 空白传说 k p glitch error blank 找不到这只羊，可它就在这儿。
@@ -1540,7 +1540,7 @@ const nicknames={190:'财神羊',191:'开泰羊',196:'万事如意羊',198:'隐�
 for(const s of catalog)if(!s.name.endsWith('羊')){s.alias=s.name;s.name=nicknames[s.id]||s.name+'羊'}
 // 只改显示名。旧称依旧可检索，存档和串门码继续使用原编号。
 const readableNames={
-  85:'唠嗑羊',96:'压岁钱羊',101:'程序员羊',105:'设计师羊',106:'产品经理羊',
+  84:'打牌羊',85:'唠嗑羊',96:'压岁钱羊',101:'程序员羊',105:'设计师羊',106:'产品经理羊',
   129:'抢红包羊',148:'吸血鬼羊',159:'发明家羊',247:'村口咖啡羊',257:'背包只剩一格羊',264:'省字羊'
 }
 for(const [id,name] of Object.entries(readableNames)){
@@ -3110,6 +3110,27 @@ function makeRig(s,pose=0,options={}){
  }
  return c
 }
+// 共用正面剪影。返回原画大小的透明画布，调用处只负责摆放。
+let shadowSprite
+function frontSheepShadow(){
+ if(shadowSprite)return shadowSprite
+ const s=catalog[0],src=makeRig(s,0,{hide:['eyes']})
+ const g=src.getContext('2d'),pixels=g.getImageData(0,0,src.width,src.height)
+ const mask=makeRig(s,0,{hide:['feet','body','mark','coat','ears','hair','eyes','horns','hat','prop']})
+ const face=mask.getContext('2d').getImageData(0,0,src.width,src.height).data
+ const body=[57,39,69],edge=[117,88,130],cheek=[110,80,124]
+ const a=pixels.data
+ for(let i=0;i<a.length;i+=4){
+   if(a[i+3])a.set(a[i]<115?edge:face[i+3]?cheek:body,i)
+ }
+ g.putImageData(pixels,0,0)
+ // 只保留两点眼睛和短短的笑口，缩到羊圈尺寸仍有一格厚。
+ g.fillStyle='#e2c8ea'
+ for(const x of [130,205])g.fillRect(x,129,15,20)
+ g.fillRect(164,157,8,8);g.fillRect(184,157,8,8);g.fillRect(170,163,16,8)
+ shadowSprite=src
+ return src
+}
 const poseCache=new Map()
 // 普通羊沿用画布镜像。球衣朝向在画稿内处理，以便号码始终正读。
 function orient(ctx,s,left){
@@ -3132,6 +3153,7 @@ function sheep(s,pose=0,facing='right'){
 ;
 // 只记录衣帽与毛色。体型、面部和站姿全部由 makeRig 决定。
 const costumes={
+ 84:{},195:{},
  290:{},12:{},254:{},263:{},293:{},319:{},300:{hat:'phones'},199:{hat:'curl'},
  237:{},308:{},6:{wool:'berry'},23:{wool:'w',mark:[45,0]},
  9:{wool:'w',mark:[41,0]},58:{wool:'w'},2:{wool:'honey'},
@@ -3177,6 +3199,39 @@ function costumeLayers(b,s,m,fur,shade,faceY){
  const crown=fn=>layer(fn,Math.max(-.65,lift))
  const draw={}
  switch(s.id){
+ case 84: // 打牌羊。菱格贝雷帽和一手红黑花色。
+   draw.head=crown(()=>{
+     box(12,6,18,6,'#982951',2)
+     box(16,4,15,6,'#dc4163',2)
+     r(19,4,8,1,pink);r(23,2,3,2,edge)
+     r(13,10,16,2,navy)
+     path([20,8,23,5,26,8,23,11],gold,.65);r(22,7,2,2,white)
+   })
+   draw.front=layer(()=>{
+     path([28,26,34,24,37,31,31,34],cream)
+     box(32,23,6,10,white)
+     path([35,26,40,25,42,32,36,34],white)
+     r(30,27,2,2,red);r(34,25,2,3,edge);r(33,26,4,1,edge)
+     r(37,28,3,2,red);r(38,30,1,1,red)
+     paw(30,31)
+   },up)
+   break
+ case 195: // 天命羊。北斗星盘、青色云肩与指向北极星的天枢杖。
+   draw.head=crown(()=>{
+     circle(22,8,6,navy);circle(22,8,5,'#6397db',null)
+     circle(22,8,4,navy,null)
+     for(const [x,y] of [[16,7],[27,7],[21,2],[21,12]])r(x,y,2,2,light)
+     path([12,10,14,8,18,11,26,11,31,8,32,10,28,14,16,14],'#39b6bc')
+     star(22,8,3,light);r(18,12,8,1,mint)
+   })
+   draw.front=layer(()=>{
+     path([11,29,17,31,23,31,29,29,28,32,20,35,13,33],'#4fc7ce')
+     r(15,32,7,1,navy);star(20,33,2,light)
+     line([32,34,37,20],edge,3);line([32,34,37,20],light,1)
+     path([33,21,37,16,41,21,37,25],'#46cdce')
+     star(37,21,2,white);paw(30,30)
+   },up)
+   break
  case 290: // 冰块。透明方冰只顶在额头上，切面留一道反光。
    draw.head=crown(()=>{
      box(16,2,12,10,'#559ace',1.3)
@@ -3301,7 +3356,7 @@ function costumeLayers(b,s,m,fur,shade,faceY){
    break
  case 9: // 花斑。大块黑白毛穿过背、鬓角和腹侧。
    draw.fleece=layer(()=>{
-     box(5,19,9,11,edge,2,null);box(19,28,9,6,edge,2,null)
+     box(5,19,9,11,edge,2,null);circle(23,31,3,edge,null);circle(25,30,2,edge,null)
    })
    draw.head=layer(()=>{
      box(13,11,7,6,edge,2,null);r(15,10,5,3,edge)
@@ -3666,7 +3721,7 @@ const rims={
  halo:[['#ffd565',18,.24],['#ffdb6c',12,.5],['#ffe481',6,1]],
  hard:[['#311730',4,1]]
 }
-function inkSprite(ctx,sprite,x,y,w,h,mode='trim'){
+function inkSprite(ctx,sprite,x,y,w,h,mode='trim',scale=1){
  if(mode==='source')return ctx.drawImage(sprite,x,y,w,h)
  let cache=edgeCache.get(sprite)
  if(!cache){cache={};edgeCache.set(sprite,cache)}
@@ -3677,7 +3732,8 @@ function inkSprite(ctx,sprite,x,y,w,h,mode='trim'){
    for(const [color,step,alpha] of rims[mode]){
      b.globalCompositeOperation='source-over';b.clearRect(0,0,width,height)
      // 只往上下左右挪，拐角自然缺一格，看着比方角圆。
-     for(const [i,j] of [[0,step],[step,0],[0,-step],[-step,0]])b.drawImage(sprite,pad+i,pad+j)
+     const d=Math.max(1,Math.round(step*scale))
+     for(const [i,j] of [[0,d],[d,0],[0,-d],[-d,0]])b.drawImage(sprite,pad+i,pad+j)
      b.globalCompositeOperation='source-in';b.fillStyle=color;b.fillRect(0,0,width,height)
      g.globalAlpha=alpha;g.drawImage(band,0,0)
    }
@@ -4644,10 +4700,9 @@ function setYard(persist=true){
  const {show,visits}=yardSelection()
  const filtered=!!yardFilter
  const old=JSON.stringify(state.pasture)
- seats=show.includes(tileId)&&countOf(tileId)>=4?4:0
- residents=meadow(show,visits)
+ residents=planGames(show,visits,performance.now())
  yardActors=residents.concat(guestRows)
- meadowEnd=Math.max(0,...yardActors.map(a=>a.homeY-228))
+ meadowEnd=Math.max(0,...yardActors.map(a=>a.scene&&!bench.length?0:a.homeY-228),...circles.map(c=>c.y-150))
  limitYard()
  $('#yardTitle').textContent=ids.length?(garden().liked?'喜欢的羊':'我的羊圈'):'我的羊圈'
  const out=ids.filter(visibleHere).length
@@ -4672,7 +4727,12 @@ function drawResident(ctx,s,pose,facing='right'){
    const g=print.getContext('2d')
    g.imageSmoothingEnabled=true
    g.imageSmoothingQuality='high'
-   inkSprite(g,source,9,9,132,126,'trim')
+   // 先缩到羊圈实际分辨率，再按相同的比例给小图描边。
+   const small=surface(132,126)
+   const pen=small.getContext('2d')
+   pen.imageSmoothingEnabled=true;pen.imageSmoothingQuality='high'
+   pen.drawImage(source,0,0,132,126)
+   inkSprite(g,small,9,9,132,126,'trim',132/308)
    if(yardPrints.size>=380)yardPrints.delete(yardPrints.keys().next().value)
    yardPrints.set(key,print)
  }
@@ -4700,10 +4760,11 @@ function locate(find,label){
  const a=yardActors.find(find)
  if(!a)return false
  const start=performance.now(),from=yardOffset
- const goal=Math.max(0,Math.min(yardMax,a.homeY-yardView*.64))
+ const goal=Math.max(0,Math.min(yardMax,(a.scene?.y??a.homeY)-yardView*.64))
  arrivals=[];showcase=null
  for(const b of yardActors)b.showAt=0
- a.restUntil=start+5200;a.x=a.homeX;a.y=a.homeY;a.walking=false
+ a.restUntil=start+5200
+ if(!a.scene){a.x=a.homeX;a.y=a.homeY;a.walking=false}
  spotlight={a,label,until:start+4800}
  const scroll=t=>{
    if(spotlight?.a!==a)return
@@ -4803,13 +4864,13 @@ function drawField(t,advance=true){
  ctx.drawImage(landscape,0,238,320,26,0,238+meadowEnd,320,26)
  drawPole(t)
  for(let i=0;i<10;i++){
-   let x=Math.round((t/70+37*i)%330)-5,y=4+(i*3)%25;r(x,y,3,1,'#ffffff90')
+   let x=Math.round(((reduced?0:t/70)+37*i)%330)-5,y=4+(i*3)%25;r(x,y,3,1,'#ffffff90')
  }
  function draw(a){
    if(moving?.a!==a&&(a.homeY<yardOffset-25||a.homeY>yardOffset+332))return
-   let phase=t/1000+a.phase
+   let phase=reduced?1:t/1000+a.phase
    // 松手只重绘落点。旁边的羊等下一次动画帧再迈步。
-   if(advance)a.walking=wander(a,t)
+   if(advance&&t>=coastUntil)a.walking=wander(a,t)
    const walk=a.walking
    let pose=phase%4.1<.19?2:walk&&phase%.52<.26?1:0
    if(pose===0&&phase%3<.6)pose=5
@@ -4817,10 +4878,7 @@ function drawField(t,advance=true){
    let hop=a.lift?Math.max(0,1-(t-a.lift)/520):0
    if(t<a.showAt)return
    if(moving?.a===a){e(a.x,a.y-1,18,5,tableZone(a.x,a.y)?red:cream);star(a.x,a.y-44,gold,3)}
-   const player=seats&&a.i<seats
-   if(player&&seats===3&&!reduced)a.flip=Math.floor(t/970+a.i)%2===0
-   const beatLift=player&&seats===4&&!reduced&&Math.floor(t/1000)%4===a.i?Math.max(0,Math.sin(t%1000/470*Math.PI))*4:0
-   const y=a.y-(pose===1?1:0)-Math.round(10*Math.sin(hop*Math.PI)+beatLift)
+   const y=a.y-(pose===1?1:0)-Math.round(10*Math.sin(hop*Math.PI))
    e(a.x,a.y-1,14,2,'#32885686')
    ctx.save();ctx.translate(a.x,y)
    // 偶尔点头或轻弹，只让手中那只暂停。
@@ -4835,7 +4893,9 @@ function drawField(t,advance=true){
    }
    const facing=orient(ctx,catalog[a.id],a.flip)
    const info=state.book[a.id]
-   const actor=a.v?model(a.card):info?model(residentCard(info)):catalog[a.id]
+   const card=a.card||residentCard(info)
+   if(a.displayCard!==card){a.displayCard=card;a.display=card&&model(card)}
+   const actor=a.display||catalog[a.id]
    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'
    const beat=Math.floor(phase*7)%42
    if(a.custom){pose=reduced?0:actionFrames[Math.max(0,Math.floor((t-(a.lift||0))/155))%actionFrames.length];star(a.x,a.y-40,gold,2)}
@@ -4845,7 +4905,7 @@ function drawField(t,advance=true){
      inkSprite(ctx,sprite,-22,-39,44,42,hop?'halo':'trim')
    }else drawResident(ctx,actor,t<coastUntil?0:pose,facing)
    ctx.restore()
-   if(!reduced&&moving?.a!==a&&!showcase){
+   if(!reduced&&t>=coastUntil&&moving?.a!==a&&!showcase){
      const tier=catalog[a.id].rank,legend=tier===4
      const beat=phase%(legend?7:9)
      if(tier>=3&&beat<1.3){
@@ -4863,21 +4923,18 @@ function drawField(t,advance=true){
      ground.stamp('wwww/...w/..w./.w../wwww',a.x+10,y-29-dy,{w:white})
      if(dy>1)ground.stamp('www/..w/.w./www',a.x+16,y-33-dy,{w:white})
    }
-   if(seats===4&&a.i<3&&Math.floor(t/1100)%8===a.i){
-     const high=phase%1<.5?2:0
-     ground.r(a.x+12,y-36-high,2,4,gold)
-     ground.r(a.x+12,y-31-high,2,2,gold)
-   }
    if(a.v)guestBadge(ctx,a.v,a.x,y-41)
    else if(state.hearts.includes(a.id))ground.stamp('rr.rr/rrrrr/.rrr./..r..',a.x-2,y-40,{r:red})
  }
  if(spotlight&&(t>spotlight.until||!yardActors.includes(spotlight.a)))spotlight=null
  const found=spotlight?.a
- const sorted=yardActors.filter(a=>a!==moving?.a&&a!==found&&a.homeY>=yardOffset-25&&a.homeY<=yardOffset+332).sort((a,b)=>a.y-b.y)
+ stepGames(t)
+ const sorted=yardActors.filter(a=>!a.scene&&a!==moving?.a&&a!==found&&a.homeY>=yardOffset-25&&a.homeY<=yardOffset+yardView+48).sort((a,b)=>a.y-b.y)
  const split=sorted.findIndex(a=>a.y>=140)
  const boundary=split<0?sorted.length:split
  for(let i=0;i<boundary;i++)draw(sorted[i])
- if(seats===4||residents.some(a=>a.custom))drawTable(t)
+ if(!circles.length&&residents.some(a=>a.custom))drawTable(t)
+ else drawCircles(t)
  for(let i=boundary;i<sorted.length;i++)draw(sorted[i])
  if(!residents.length&&!guestRows.length)ctxLabel(yardFilter?'没有符合条件的小羊，点「管理」换个条件':!Object.keys(state.book).length?'拆开第一包，接小羊回家吧':'点「管理」，选几只小羊来玩',160,145)
  if(arrivals.length){ctx.save();ctx.translate(0,meadowEnd);openGate(t);ctx.restore()}
@@ -4885,7 +4942,7 @@ function drawField(t,advance=true){
  if(found&&found!==moving?.a){
    const beat=reduced?0:Math.sin(t/170)
    e(found.x,found.y-1,25+Math.round(beat*2),8,'#fff6d9');e(found.x,found.y-1,21,6,'#ffcf4a')
-   draw(found)
+   if(!found.scene)draw(found)
    const top=found.y-49-Math.round(Math.abs(beat)*4)
    for(let i=0;i<5;i++)r(found.x-5+i,top+i,11-i*2,1,'#d72f3c')
    ctxLabel(spotlight.label+'，点它看看',Math.max(62,Math.min(258,found.x)),top-9)
@@ -4904,7 +4961,7 @@ function drawField(t,advance=true){
  floaters=floaters.filter(p=>t-p.at<720)
 }
 function tick(t){
- if(!document.hidden&&layer.hidden&&!panFrame&&t-lastTick>((arrivals.length||showcase||crackerStart)?32:65)&&(!reduced||!lastTick||floaters.length||showcase||crackerStart||waiting.length||moving)){drawField(t);lastTick=t}
+ if(!document.hidden&&layer.hidden&&!panFrame&&t-lastTick>((arrivals.length||showcase||crackerStart)?32:65)&&(!reduced||!lastTick||floaters.length||showcase||crackerStart||waiting.length||moving||(circles.length||fourth)&&t-lastTick>500)){drawField(t);lastTick=t}
  requestAnimationFrame(tick)
 }
 new ResizeObserver(fitYard).observe(field)
@@ -4982,8 +5039,8 @@ function visibleHere(id){
  return g.liked?state.hearts.includes(id):!g.hidden.includes(id)
 }
 const spotsFor=()=>garden().liked?garden().album:garden().spots
-const tableZone=(x,y)=>seats===4&&Math.abs(x-160)<71&&y>91&&y<206
-function meadow(ids,visits){
+const tableZone=(x,y)=>inCircle(x,y)
+function meadow(ids,visits,extras){
  const points=yardFilter?{}:spotsFor(),anchors=[],pending=[]
  // 纵向每 96 格一段。候选点只和本段及相邻两段比较，最远有效距离是 90。
  const rows=[]
@@ -5004,8 +5061,7 @@ function meadow(ids,visits){
    }
    return limit
  }
- const playing=seats===4
- const target=ids.filter(id=>!playing||id!==tileId)
+ const target=ids
  let floor=228
  // 长羊圈多留几条弧形走道，不使用行列编号作为站位。
  for(const id of target){
@@ -5015,7 +5071,7 @@ function meadow(ids,visits){
    floor=Math.max(floor,p[1])
  }
  // 临时来客共用空地搜索，不写入自家羊的坐标或图鉴。
- for(let i=0;i<visits.length;i++)pending.push(-1-i)
+ for(let i=0;i<visits.length+extras.length;i++)pending.push(-1-i)
  let seed=18917
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  for(const id of pending){
@@ -5041,16 +5097,15 @@ function meadow(ids,visits){
    }
    if(!choice)choice={id,x:88,y:floor}
    place(choice)
-   if(id>=0)points[id]=[choice.x,choice.y]
+   if(id>=0&&(!circles.length||!goodSpot(points[id])))points[id]=[choice.x,choice.y]
  }
- guestRows=anchors.filter(a=>a.id<0).map(({id,x,y},i)=>{
+ guestRows=anchors.filter(a=>a.id<0&&-a.id<=visits.length).map(({id,x,y},i)=>{
    const v=visits[-1-id],card=decode(v.code)
    return {v,card,id:card.id,i:i+4,x,y,homeX:x,homeY:y,phase:card.id*13.64+i*5.13+1,flip:x>160,lift:0}
  })
  const list=anchors.filter(a=>a.id>=0).map(({id,x,y},i)=>({id,i:i+4,x,y,homeX:x,homeY:y,phase:id*13.64,flip:x>160,lift:0}))
- if(playing)for(let i=0;i<4;i++){
-   const [x,y]=locations[i]
-   list.push({id:tileId,i,x,y,homeX:x,homeY:y,phase:i*53,lift:0,flip:i===2})
+ for(const {id,x,y} of anchors)if(-id>visits.length){
+   list.push({...extras[-1-id-visits.length],x,y,homeX:x,homeY:y,flip:x>160})
  }
  return list
 }
@@ -5120,7 +5175,7 @@ let comboTimer
 function grabSheep(e,actor){
  const [x,y]=fieldPoint(e),a=actor||hitSheep(x,y)
  if(!a)return
- if(a.i<4){toast('四只麻将羊一起开桌，点上方的数量，在「选羊」里收起');return}
+ a.exit=null
  moving={a,origin:[a.x,a.y],dx:a.x-x,dy:a.y-y,cursorY:y-yardOffset}
 }
 function moveSheep(e){
@@ -5142,7 +5197,10 @@ function dropSheep(cancel){
  const {a,active,origin}=moving
  moving=null
  if(active&&!cancel&&!tableZone(a.x,a.y)){
-   const other=residents.filter(b=>a!==b&&b.i>=4)
+   if(a.scene||a.v||isPlayer(a.id)||a.paused||a.returned){
+     releaseSeat(a);drawField(performance.now(),false);return
+   }
+   const other=residents.filter(b=>a!==b&&!b.scene&&!b.paused&&!isPlayer(b.id))
    const now=performance.now(),spots=spotsFor()
    function land(actor,[x,y]){
      spots[actor.id]=[x,y]
@@ -5197,7 +5255,12 @@ function dropSheep(cancel){
  drawField(performance.now(),false)
 }
 function wander(a,t){
- if(a.i<4||moving?.a===a)return false
+ if(a.i<4||a.paused||moving?.a===a)return false
+ if(a.exit){
+   const p=(t-a.exit.start)/1150
+   if(!reduced&&p<1){[a.x,a.y]=slide(a.exit.from,[a.homeX,a.homeY],p);return true}
+   a.exit=null;a.x=a.homeX;a.y=a.homeY
+ }
  if(reduced||!garden().roam||t<a.showAt){a.x=a.homeX;a.y=a.homeY;return false}
  if(t<a.restUntil)return false
  const period=5300+(a.id*157)%5100
@@ -5212,10 +5275,11 @@ function wander(a,t){
  // 路线重新畅通时逐步跟上，不补跳刚才被挡住的一整段。
  x=clampYard(x,a.x-2,a.x+2)
  y=clampYard(y,a.y-2,a.y+2)
+ if(tableZone(x,y)){x=a.x;y=a.y}
  // 到别的羊身边停下。保留原来的草地，不让空闲动作改变布置。
  for(const b of yardActors){
    if(b===a||b===moving?.a||Math.abs(b.homeY-y)>67)continue
-   if((b.x-x)**2+((b.y-y)*1.2)**2<(a.v||b.v?44:34)**2||tableZone(x,y)){
+   if((b.x-x)**2+((b.y-y)*1.2)**2<(a.v||b.v?44:34)**2){
      x=a.x;y=a.y;break
    }
  }
@@ -5240,11 +5304,11 @@ function yardSelection(f=yardFilter){
  const visits=(!f||['院里全部','访客'].includes(f.kind))?guestList().filter(v=>{
    if(!present(v))return false
    const id=decode(v.code).id
-   if(!match(id)||unique&&seen.has(id))return false
+   if(!match(id)||unique&&seen.has(id)&&!isPlayer(id))return false
    seen.add(id)
    return true
  }):[]
- return {show:unique?show.filter(id=>id===tileId||!seen.has(id)):show,visits}
+ return {show:unique?show.filter(id=>isPlayer(id)||!seen.has(id)):show,visits}
 }
 function clearYardFilter(){
  if(yardFilter)yardOffset=unfilteredOffset
@@ -5307,7 +5371,7 @@ function openYardFilter(){
  if(!any)return
  function count(){
    const f=readYardFilter(),{show,visits}=yardSelection(f)
-   const n=show.length+visits.length+(show.includes(tileId)&&countOf(tileId)>=4?3:0)
+   const n=sceneCount(show,visits,f.unique)
    $('#herdTally').textContent=n?'确认后，羊圈里有 '+n+' 只。':'没有符合条件的羊，换个条件试试。'
    $('[data-do=showMatches]').disabled=!n
  }
@@ -5364,7 +5428,7 @@ function momentCount(m){
  const seen={}
  return recipeIds(m).filter(id=>{seen[id]=(seen[id]||0)+1;return countOf(id)>=seen[id]}).length
 }
-const complete=m=>m.encounter?!!state.discoveries?.includes(m.key):momentCount(m)===m.ids.length
+const complete=m=>!!state.discoveries?.includes(m.key)||!m.encounter&&momentCount(m)===m.ids.length
 function updateMoments(){
  $('#moments').innerHTML=art('ribbon')+'<span>收集册 <small>'+milestones.filter(complete).length+'/'+milestones.length+'</small></span>'
 }
@@ -5585,17 +5649,19 @@ function startWalk(t){
  const unique=new Set()
  // 先转到院门。先穿门、后转弯，最后一段减速，目标始终用整座羊圈的坐标。
  arrivals=crew.map((c,j)=>{
-   const player=seats===4&&c.id===tileId
-   const slot=player?Math.min(3,(c.count||countOf(tileId))-1):null
-   const a=c.visitor||residents.find(v=>v.id===c.id&&(!player||v.i===slot))
+   const player=isPlayer(c.id)
+   const slot=player?Math.min(3,(c.count||countOf(c.id))-1):null
+   const a=c.visitor||residents.find(v=>v.id===c.id&&(!player||v.copy===slot))||residents.find(v=>v.id===c.id)
+   if(!a)return null
    const start=t+440+j*(many?172:295)
    const through=start+370
    const dist=Math.hypot(a.x-160,a.y-foot+24)
    const end=through+Math.max(530,Math.min(1640,dist*7.5))
-   if(!unique.has(a)&&(c.visitor||c.count===1||c.id===tileId&&c.count<=4||!c.count&&countOf(c.id)===1))a.showAt=end
+   if(!unique.has(a)&&(c.visitor||c.count===1||player&&c.count<=4||!c.count&&countOf(c.id)===1))a.showAt=end
    unique.add(a)
    return {card:c,a,start,through,end,foot,lane:j%2?1:-1}
- })
+ }).filter(Boolean)
+ if(!arrivals.length)return
  gateClosing=arrivals.at(-1).through+90;gateEnds=gateClosing+390
  sound('gate')
 }
@@ -5651,6 +5717,8 @@ function replay(i){
  const m=moments[i]
  if(!m||!complete(m))return
  yardOffset=0;close();showcase={m,start:performance.now()}
+ const live=liveAct(m)
+ if(live)yardOffset=clampYard(live.y-yardView/2,0,yardMax)
 }
 function showMoment(t){
  const {ctx,e,star,r,line}=ground
@@ -5658,7 +5726,8 @@ function showMoment(t){
  if(showcase&&t-showcase.start>5300)showcase=null
  if(!showcase&&waiting.length){
    const m=waiting.shift()
-   if(m.key==='table'&&seats===4)yardOffset=Math.min(yardMax,Math.max(0,180-yardView))
+   const live=liveAct(m)
+   if(live)yardOffset=clampYard(live.y-yardView/2,0,yardMax)
    showcase={m,start:t}
  }
  if(!showcase)return
@@ -5668,24 +5737,19 @@ function showMoment(t){
  const strength=Math.min(1,9*p,9*(1-p))
  let subtitle=''
  ctx.globalAlpha=strength
- const live=m.key==='table'&&seats===4
+ const live=liveAct(m)
  // 矮屏把整段演出等比缩小，两侧补底色，不裁掉主角。
  const fit=live?1:Math.min(1,yardView/238)
  if(fit<1){r(0,0,320,yardView,'#4b2137');ctx.translate(160*(1-fit),0);ctx.scale(fit,fit);ctx.beginPath();ctx.rect(0,0,320,264);ctx.clip()}
- if(m.key==='table'&&seats!==4){
-   ctx.drawImage(landscape,0,0)
-   const prior=seats
-   seats=4
-   for(let i=0;i<4;i++){
-     if(i===1)drawTable(t)
-     const [x,y]=locations[i]
-     ctx.drawImage(sheep(catalog[tileId],i===3?3:0),x-22,y-39,44,42)
+ if(['table','parade','wealth','offline'].includes(m.key)){
+   if(!live){
+     ctx.drawImage(landscape,0,0)
+     specialMoment(m,t,p)
+     subtitle=m.line
    }
-   seats=prior
- }
- if(m.key!=='table'){
+ }else{
    ctx.drawImage(landscape,0,0)
-   const night=['sky','offline','refill','overtime','lost-sock'].includes(m.key),parade=['parade','loot','allstars'].includes(m.key)
+   const night=['sky','refill','overtime','lost-sock'].includes(m.key),parade=['loot','allstars'].includes(m.key)
    if(night){
      const sky=ctx.createLinearGradient(0,0,0,264)
      sky.addColorStop(0,'#161735f5');sky.addColorStop(.68,'#3820499e');sky.addColorStop(1,'#4220529e')
@@ -5704,10 +5768,10 @@ function showMoment(t){
        sockOrbit(reduced?.88:p)
      }else if(m.key==='overtime'){
        drawPatch(p,m.preview?m.cameo:state.resetCameo)
-     }else if(m.key==='refill'||m.key==='offline'){
-       const fill=m.key==='refill'?Math.min(1,p*2):Math.max(0,1-p*2)
+     }else if(m.key==='refill'){
+       const fill=Math.min(1,p*2)
        r(114,70,92,22,cream);r(206,76,4,10,cream);r(116,72,88,18,ink)
-       for(let j=0;j<10*fill;j++)r(119+j*8.4,75,6,12,m.key==='offline'||fill<.2?red:mint)
+       for(let j=0;j<10*fill;j++)r(119+j*8.4,75,6,12,fill<.2?red:mint)
      }else{
      e(160,83,17,14,'#efba75');e(160,83,16,13,'#161332')
      line(136,89,184,77,cream,1)
@@ -5718,16 +5782,6 @@ function showMoment(t){
    if(m.key==='market')drawScale(p)
    const x=reduced||night||m.encounter?160:Math.round(160+314*(2*p-1)**3)
    const y=night?195:parade?181:m.encounter?193:155
-   if(m.key==='wealth'){
-     for(let i=-5;i<=5;i++){
-       const h=i%2?11:15
-       e(x+i*19,y,19,h,'#d68a4b');e(x+i*19,y-3,19,h,cream)
-     }
-     for(let i=0;i<17;i++){
-       const a=x+i*14-112,b=y+17+(i*97+Math.floor(170*p))%47
-       e(a,b,4,4,ochre);e(a,b-1,3,3,gold);r(a-1,b-3,2,2,cream)
-     }
-   }
    if(parade){
      for(let i=0;i<40;i++)r((i*59+Math.floor(50*p))%320,(i*83+Math.floor(p*250))%220,2,4,i%2?red:gold)
      for(let i=0;i<3;i++){
@@ -5752,7 +5806,7 @@ function showMoment(t){
      const offset=(i-(cast.length-1)/2)*step
      const stunned=m.key==='overtime'&&i===1&&p>.46
      const lift=reduced||stunned||m.key==='market'||m.key==='lost-sock'?0:Math.round(Math.abs(Math.sin(p*25+i))*10)
-     if(m.key!=='wealth')e(x+offset,y-4,25,4,'#40243845')
+     e(x+offset,y-4,25,4,'#40243845')
      ctx.save();ctx.translate(x+offset,y-lift)
      const facing=orient(ctx,catalog[id],i===cast.length-1&&(night||m.encounter))
      ctx.imageSmoothingEnabled=true
@@ -5984,6 +6038,539 @@ function tableAsk(table,now){
  if(table.phase!=='wait'||now-lastAsk.at<4000||now-(lastAsk.by[table.kind]??-Infinity)<tableTime.ask)return ''
  lastAsk.at=now;lastAsk.by[table.kind]=now
  return tableKinds[table.kind].ask
+}
+
+;
+// 场面只借用院里现有的羊。仅用临时座号区分同种的几只，拖离后回到主页再入座。
+const games=[newTable('mahjong'),newTable('cards')]
+const isPlayer=id=>id===deckId||id===tileId
+let circles=[],released=new Map(),speech=null,stageFree=0
+const seatKey=a=>a.v||a.id+':'+(a.copy||0)
+const visibleCircle=c=>c.y+88>yardOffset&&c.y-102<yardOffset+yardView
+const inCircle=(x,y)=>circles.some(c=>Math.abs(x-c.x)<c.width&&Math.abs(y-c.y)<(c.height||76))
+const sitter=(id,card,v,copy=0)=>({id,card,v,copy,i:4+copy,phase:id*13.64+copy*5,lift:0})
+function tableCopies(id,n,unique){
+ const own=countOf(id)
+ if(own+n<tableKinds[id===deckId?'cards':'mahjong'].short)return unique&&n?0:1
+ const places=Math.max(0,4-n)
+ return Math.min(own,places+(unique?0:1))
+}
+function sceneCount(show,visits,unique){
+ const ids=visits.map(v=>decode(v.code).id)
+ return show.reduce((n,id)=>n+(isPlayer(id)?tableCopies(id,ids.filter(k=>k===id).length,unique):1),visits.length)
+}
+function station(c,x,y,width,now){
+ c.x=x;c.y=y;c.width=width
+ circles.push(c)
+ const start=reduced?now-3000:Math.max(stageFree,now)
+ stageFree=start+1500
+ c.start=start
+}
+function planGames(show,visits,now){
+ const prev=new Map(yardActors.map(a=>[seatKey(a),[a.x,a.y,!!a.scene]]))
+ circles=[];stageFree=0;speech=null
+ const visitors=visits.map(v=>{const card=decode(v.code);return sitter(card.id,card,v)})
+ const take=new Set(),extras=[]
+ const unique=yardFilter?.unique??oneOfEach()
+ for(const c of games){
+   const {id,short}=tableKinds[c.kind]
+   const info=state.book[id],own=[],guests=visitors.filter(a=>a.id===id)
+   if(show.includes(id)){
+     const top=residentCard(info),looks=[top,...Object.values(info.looks).filter(k=>k.look!==top.look)]
+     const n=tableCopies(id,guests.length,unique)
+     for(let i=0;i<n;i++)own.push(sitter(id,looks[i%looks.length],null,i))
+   }
+   const free=a=>!released.has(seatKey(a))
+   c.own=own.filter(free)
+   c.guests=guests.filter(free)
+   const before=c.game||tableKinds[c.kind].games[c.cast?.length]
+   c.retry=0
+   const event=stepTable(c,now,c.own.length,c.guests,[])
+   c.cast=c.seats.map(s=>s.guest||c.own[s.own])
+   if(c.cast.length<short)c.cast=[]
+   c.cast.forEach(a=>take.add(a))
+   c.change=event==='change'||before&&c.game&&before!==c.game?before:''
+   for(const a of own)if(!take.has(a))extras.push(a)
+ }
+ const active=games.filter(c=>c.cast.length)
+ for(const [j,c] of active.entries()){
+   station(c,active.length===1?160:84+j*152,139,74,now)
+   c.cast.forEach((a,i)=>{
+     const [x,y]=chair(c,i)
+     a.x=a.homeX=x;a.y=a.homeY=y
+     a.from=prev.get(seatKey(a))||[x+(x<c.x?-9:9),y+28]
+     a.i=i;a.scene=c
+   })
+ }
+ seats=games[0].cast.length
+ planActs(show,visitors,now)
+ const rest=show.filter(id=>!isPlayer(id))
+ const list=meadow(rest,visitors.filter(a=>!take.has(a)).map(a=>a.v),extras)
+ for(const c of active)for(const a of c.cast)(a.v?guestRows:list).push(a)
+ for(const a of [...list,...guestRows]){
+   const spot=released.get(seatKey(a))
+   if(spot){[a.x,a.y]=spot;a.homeX=a.x;a.homeY=a.y;a.paused=true}
+ }
+ bindActs(list,prev)
+ if(!reduced)for(const a of list.concat(guestRows)){
+   const from=prev.get(seatKey(a))
+   if(from?.[2]&&!a.scene&&!a.paused)a.exit={from,start:now}
+ }
+ const mahjong=games[0],m=moments[0]
+ if(mahjong.phase==='real'&&!complete(m)&&mahjong.cast.some(a=>a.v)){
+   ;(state.discoveries??=[]).push(m.key)
+   if(!waiting.includes(m))waiting.push(m)
+   save();settlePrizes()
+ }
+ return list
+}
+function chair(c,i){
+ const [dx,dy]=c.kind==='mahjong'?[[0,-31],[-45,9],[45,9],[0,51]][i]:
+   c.cast.length===4?[[0,-32],[-46,9],[46,9],[0,49]][i]:[[-31,-18],[31,-18],[0,44]][i]
+ return [c.x+dx,c.y+dy]
+}
+function releaseSeat(a){
+ released.set(seatKey(a),[a.x,a.y])
+ setYard(false)
+}
+function resetGames(){
+ games.forEach(resetTable)
+ released.clear();circles=[];acts=[];bench=[];fourth=null;speech=null
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)resetGames()
+ else if(layer.hidden){setYard(false);lastTick=0}
+})
+function speak(text,x,y,t){
+ if(!text||speech||showcase||spotlight||arrivals.length||y<yardOffset||y>yardOffset+yardView)return
+ speech={text,x,y,until:t+2800}
+}
+function stepGames(t){
+ if(speech&&t>=speech.until)speech=null
+ stepActs(t)
+ for(const c of games){
+   if(!c.cast?.length||!circles.includes(c))continue
+   const prev=c.passer
+   // 只在需要找人时扫描全院，平时沿用当前座位和路人。
+   let pool=prev?[prev]:[]
+   if(c.phase==='wait'&&t-c.since>=tableTime.wait&&t>=(c.retry||0)){
+     c.retry=t+1100
+     if(moving||showcase||arrivals.length||t<stageFree)continue
+     pool=yardActors.filter(a=>!a.scene&&!a.paused&&!a.custom&&a!==spotlight?.a&&a!==drag?.actor&&!(a.showAt>t))
+     pool.sort((a,b)=>Math.abs(a.y-c.y)-Math.abs(b.y-c.y))
+     pool=pool.filter(a=>!isPlayer(a.id)&&!catalog[a.id].baby&&!catalog[a.id].kid)
+     pool=pool.filter(a=>a.v).slice(0,4).concat(pool.filter(a=>!a.v).slice(0,4))
+   }
+   if(prev)prev.held=moving?.active&&moving.a===prev
+   const event=stepTable(c,t,c.own.length,c.guests,pool)
+   if(prev&&!c.passer){
+     prev.scene=null;prev.walking=false
+     if(prev.held)prev.returned=true
+     if(!prev.held){prev.x=prev.homeX;prev.y=prev.homeY}
+   }
+   if(event==='fetch'){
+     const a=c.passer
+     a.scene=c;c.origin=[a.x,a.y];c.pull=c.cast.length-1
+     if(reduced){c.since-=tableTime.fetch;stepTable(c,t,c.own.length,c.guests,[a])}
+     else stageFree=t+tableTime.fetch
+   }
+   if(c.y-80>=yardOffset&&c.y-80<yardOffset+yardView&&t>=c.start+1300&&!speech&&!showcase&&!arrivals.length){
+     speak(tableAsk(c,t),c.x,c.y-80,t)
+   }
+ }
+}
+function onVacancy(x,y){
+ return games.some(c=>{
+   if(!c.cast?.length||!['wait','fetch'].includes(c.phase))return false
+   const [u,v]=chair(c,c.cast.length)
+   return Math.abs(x-u)<21&&y<=v+2&&y>v-38
+ })
+}
+function emptySeat(x,y){
+ ground.ctx.drawImage(frontSheepShadow(),x-22,y-39,44,42)
+}
+function slide(a,b,f){
+ f=Math.max(0,Math.min(1,f));f=f*f*(3-2*f)
+ return [0,1].map(i=>Math.round(a[i]+(b[i]-a[i])*f))
+}
+function castSheepAt(a,x,y,mood,pose,left){
+ const {ctx,e}=ground
+ a.x=x;a.y=y;a.flip=left
+ e(x,y-1,15,2,'#32885686')
+ ctx.save();ctx.translate(x,y)
+ const s=a.card?model(a.card):model(residentCard(state.book[a.id])||{id:a.id})
+ const facing=orient(ctx,s,left)
+ drawResident(ctx,{...s,mood},pose,facing)
+ ctx.restore()
+ if(a.v)guestBadge(ctx,a.v.name?a.v:{name:"来客"},x+(x<130?-9:x>190?9:0),y-43)
+}
+function playSurface(c,t,turn,progress){
+ const {ctx,box,r,e,o,line,stamp}=ground,tiles=c.kind==='mahjong'
+ ctx.save();ctx.translate(c.x,c.y)
+ if(tiles){
+   for(const x of [-26,20]){box(x,3,6,14,wood);r(x+1,5,2,10,ochre)}
+   box(-30,-5,60,13,wood);r(-29,6,58,2,cocoa)
+   for(let j=0;j<23;j++){
+     const w=25+Math.floor(j/4)
+     r(-w,-21+j,w*2,1,ink)
+     if(j&&j<22)r(1-w,-21+j,w*2-2,1,ochre)
+     if(j>2&&j<20)r(4-w,-21+j,w*2-8,1,jade)
+   }
+   r(-27,3,54,1,gold)
+   for(let j=-3;j<=3;j++)box(j*6-2,-21,4,5,mint)
+   for(const x of [-21,-15,10,16]){box(x,-6,4,5,cream);r(x+1,-5,2,3,jade)}
+ }else{
+   o(0,1,52,26,'#a75343');e(0,0,50,24,'#f6bc67');e(0,0,46,21,'#bc4857')
+   for(let j=-3;j<=3;j++)stamp('.y./y.y/.y.',j*10-1,15-Math.abs(j),{y:gold})
+   for(const x of [-10,-7,-4]){box(x,-9,7,10,cream);r(x+1,-8,5,8,blue)}
+ }
+ const n=c.cast.length+(c.passer?1:0)
+ if(!tiles&&c.change&&t<1900){
+   // 先收拢旧牌，再从垫子中央向新座位逐一发牌。
+   const dealing=t>900
+   const count=dealing?c.cast.length:c.change==='斗地主'?3:4
+   for(let j=0;j<count;j++){
+     const u=dealing?Math.max(0,Math.min(1,(t-900-j*120)/520)):Math.max(0,1-t/850)
+     const ang=j*Math.PI*2/count
+     const x=Math.round(27*Math.cos(ang)*u),y=Math.round(14*Math.sin(ang)*u)
+     box(x-3,y-5,6,9,cream);r(x-2,y-4,4,7,blue)
+   }
+ }else if(c.game&&t>1250){
+   const [x,y]=chair(c,turn%n),f=1-Math.min(1,progress*2.6)
+   const a=Math.round(6+(x-c.x)*f*.54),b=Math.round(-9+(y-c.y)*f*.38)
+   box(a,b,tiles?5:7,tiles?7:10,cream)
+   if(tiles)r(a+1,b+1,3,4,turn%2?red:jade)
+   else stamp('r.r/rrr/.r.',a+2,b+3,{r:turn%2?red:navy})
+ }
+ // 桌面只摆水果与瓜子。
+ o(-18,-12,3,3,ochre);r(-19,-16,3,2,mint);r(-20,-13,2,2,gold)
+ for(let i=0;i<3;i++)line(14+i*3,-12+i%2,15+i*3,-10+i%2,ink)
+ ctx.restore()
+}
+function drawGame(c,t,p=null){
+ const {box,r,star,e,line}=ground,tiles=c.kind==='mahjong'
+ const age=p!=null?1600+p*5100:reduced?5200:t-c.start,elapsed=reduced?0:t-c.since
+ const fetch=c.phase==='fetch',leave=c.phase==='leave'
+ const n=c.cast.length+(c.passer?1:0),duo=!tiles&&n<4
+ const round=Math.floor(Math.max(0,age)/1360),turn=round%n,f=age/1360%1
+ const highlight=age%43000>39800
+ const changing=c.change&&age<1550
+ const vacancy=c.phase==='wait'||fetch
+ const group=c.passer?[...c.cast,c.passer]:c.cast
+ if((age>900||c.change)&&!tiles)playSurface(c,age,turn,f)
+ if(age>800||c.change){
+   for(let i=0;i<n+(vacancy&&!fetch?1:0);i++){
+     const [x,y]=chair(c,i)
+     if(tiles){
+       box(x-11,y-1,4,6,wood);box(x+7,y-1,4,6,wood);box(x-14,y-4,28,5,ochre)
+     }else{ground.o(x,y-2,18,6,wood);e(x,y-3,17,5,gold);e(x,y-4,13,4,'#ea7657')}
+   }
+   if(vacancy)emptySeat(...chair(c,c.cast.length))
+ }
+ const drawOne=(a,i)=>{
+   if(a===moving?.a||t<a.showAt)return
+   const passer=a===c.passer,seat=chair(c,i)
+   let [x,y]=seat,pose=0,face=c.game?'stern':'sleepy'
+   if(changing&&age<380&&i<3){
+     ;[x,y]=a.from;face="open"
+   }else if(!passer&&age<1400){
+     ;[x,y]=slide(a.from,seat,(age-(changing?380:0))/1000)
+     face=changing?'open':'happy';pose=age>0&&age%340<170?1:4
+   }else if(fetch&&(passer||i===c.pull)){
+     const stop=chair(c,n-1),side=c.origin[0]>c.x?-1:1
+     const catchAt=[c.origin[0]+side*38,c.origin[1]+6]
+     const p=(elapsed-1350)/2150
+     if(passer){
+       ;[x,y]=slide(c.origin,stop,p);x-=side*Math.round(17*Math.sin(Math.PI*Math.max(0,p)));face='blank'
+       if(p>0){y+=Math.round(2*Math.sin(t/57));line(x-17,y,x-24,y+2,cream,2);line(x+12,y-1,x+19,y-1,cream,2)}
+     }else{
+       ;[x,y]=p<0?slide(seat,catchAt,elapsed/1250):slide(catchAt,seat,p)
+       face=p<0?'happy':'stern'
+       if(p>=0){
+         const [u,v]=slide(c.origin,stop,p)
+         const end=u-side*Math.round(17*Math.sin(Math.PI*p))
+         line(x,y-8,end,v-7,cocoa,3);line(x,y-8,end,v-7,gold)
+       }
+     }
+     pose=t%280<140?1:4
+   }else if(passer&&leave){
+     ;[x,y]=slide(seat,[a.homeX,a.homeY],elapsed/1500);face='wink';pose=t%320<160?1:4
+   }else if(passer){
+     face=round%4===1?'panic':'blank'
+
+     if(!reduced&&elapsed%37000<2600)speak(['我就路过','我不会啊','这张能出吗'][Math.floor(elapsed/37000)%3],x,y+(a.v?13:-53),t)
+   }else if(c.game){
+     face=highlight?(i===turn?'happy':'panic'):i===turn?['wink','open','stern'][round%3]:'stern'
+     if(!reduced&&i===turn)y-=Math.round(4*Math.sin(f*Math.PI))
+     if(i===turn&&highlight)speak(tiles?(round%2?'碰！':'胡了！'):(round%2?'轮到我啦':'接上了！'),x,y-53,t)
+   }
+   if(p!=null){
+     face=p<.28?'sleepy':p<.52?'open':p<.76?'stern':i===3?'happy':i===1?'panic':'wink'
+     if(i===3)y+=Math.round(31*Math.max(0,1-p*2.8))
+     if(p>.76&&i===3)y-=Math.round(6*Math.sin((p-.76)*13))
+   }
+   castSheepAt(a,x,y,face,pose,passer&&round%3===1?x<c.x:x>c.x)
+   if(passer&&c.phase==='play'&&round%4===1){
+     box(x+11,y-17,7,10,white);r(x+12,y-16,5,8,blue);star(x+19,y-23,gold)
+   }
+   if(duo&&c.game&&i===0&&!changing){
+     box(x-11,y-36,22,4,ochre);box(x-7,y-42,14,7,'#f8b73e')
+     r(x-6,y-35,12,2,red);star(x,y-35,cream)
+   }
+ }
+ drawOne(group[0],0)
+ if(age>900&&tiles)playSurface(c,age,turn,f)
+ if(p!=null&&p>.52){
+   for(let i=0;i<Math.min(6,(p-.52)*24);i++){
+     box(c.x-18+i*6,c.y-8,5,8,cream);r(c.x-16+i*6,c.y-7,2,5,jade)
+   }
+   if(p>.76)star(c.x+20,c.y-11,gold,4)
+ }
+ for(let i=1;i<group.length;i++)drawOne(group[i],i)
+}
+function drawCircles(t){
+ for(const c of circles){
+   if(!visibleCircle(c)&&c.phase!=='fetch'&&c.phase!=='leave')continue
+   const p=showcase&&liveAct(showcase.m)===c?(reduced?.48:Math.min(1,(t-showcase.start)/5100)):null
+   if(c.ids)drawAct(c,t,p)
+   else drawGame(c,t,p)
+ }
+ if(speech&&!showcase&&!spotlight&&!arrivals.length)ctxLabel(speech.text,clampYard(speech.x,40,280),speech.y)
+}
+
+;
+// 选角按羊种去重，同种中来客优先。位置只在本轮有效，不写入布置。
+const teamIds='五排 掉线 补位 蹲草丛 忘关麦 带路 等我回来 再来一把 鼠鼠 猛攻 跑刀 见好就撤 背包只剩一格'.split(' ').map(n=>sheepId(n+'羊'))
+const foods=catalog.filter(s=>/香菜|大白菜|大葱|蘑菇|腊肠|大蒜|花生|年糕|饺子|炸酥肉|荷包蛋|小笼包/.test(s.name)).map(s=>s.id)
+const potId=sheepId('火锅羊'),danceId=sheepId('广场舞羊'),herbId=sheepId('香菜羊')
+let acts=[],bench=[],fourth=null,nextAct=0
+function planActs(show,visitors,now){
+ const ids=new Set([...show.filter(id=>!released.has(id+':0')),...visitors.filter(a=>!released.has(a.v)).map(a=>a.id)])
+ const ready=set=>set.filter(id=>ids.has(id))
+ const squad=ready(teamIds),dish=ready(foods).sort((a,b)=>(b===herbId)-(a===herbId))
+ const choices=[]
+ if(squad.length>=5)choices.push({kind:'team',ids:squad.slice(0,5)})
+ if(moments[1].ids.every(id=>ids.has(id)))choices.push({kind:'lion',ids:moments[1].ids})
+ if(ids.has(potId)&&dish.length>=2)choices.push({kind:'pot',ids:[potId,...dish.slice(0,2)]})
+ if(ids.has(danceId))choices.push({kind:'dance',ids:[danceId]})
+ const tables=circles.length
+ acts=choices.splice(0,3-tables);bench=choices;nextAct=now+49000
+ fourth=squad.length===4?squad[0]:null
+ for(const [i,c] of acts.entries()){
+   const row=tables?1+Math.floor(i/2):acts.length===3&&i?1:0
+   const single=acts.length===1||!tables&&acts.length===3&&!i
+   const right=!tables&&acts.length===3?i===2:i===1
+   const x=single?160:right?237:83
+   const y=tables?283:acts.length===3?106+row*101:146
+   station(c,x,y,single?131:78,now)
+   c.height=acts.length===3?51:66
+ }
+}
+function bindActs(actors,prev){
+ if(!acts.length&&fourth==null)return
+ const all=[...guestRows,...actors],byId=new Map()
+ for(const a of all)if(!a.paused&&!a.scene&&!byId.has(a.id))byId.set(a.id,a)
+ for(const c of [...acts,...bench]){
+   c.cast=c.ids.map(id=>byId.get(id))
+   if(acts.includes(c))enterAct(c,prev)
+ }
+ fourth=byId.get(fourth)
+}
+function enterAct(c,prev){
+ c.cast.forEach((a,i)=>{
+   a.scene=c
+   a.from=prev?.get(seatKey(a))||[c.x+(i%2?-50:50),c.y+22]
+   a.x=c.x;a.y=c.y;a.walking=false
+ })
+}
+function leaveAct(c){
+ for(const a of c.cast){
+   a.scene=null;a.walking=false
+   a.x=a.homeX;a.y=a.homeY
+ }
+}
+function stepActs(t){
+ if(moving||showcase||arrivals.length||t<stageFree||!acts.length&&!fourth)return
+ if(fourth&&!fourth.scene&&Math.abs(fourth.y-yardOffset-yardView/2)<yardView/2&&t-(lastAsk.by.team??-Infinity)>30000&&t-lastAsk.at>4000&&!speech){
+   speak('四等一',fourth.x,fourth.y-49,t);lastAsk.by.team=lastAsk.at=t
+ }
+ if(reduced)return
+ if(bench.length&&t>=nextAct&&!spotlight){
+   const next=bench.shift()
+   nextAct=t+47000
+   if(next.cast.some(a=>a.scene)){bench.push(next);return}
+   const old=acts.shift()
+   leaveAct(old);bench.push(old)
+   const {x,y,width,height}=old
+   Object.assign(next,{x,y,width,height,start:t})
+   acts.push(next);circles[circles.indexOf(old)]=next
+   enterAct(next);stageFree=t+1400
+ }
+ const dance=acts.find(c=>c.kind==='dance')
+ if(!dance||!visibleCircle(dance))return
+ if(dance.cast.length>1&&t>=dance.until){
+   const a=dance.cast.pop()
+   a.scene=null;a.x=a.homeX;a.y=a.homeY
+   dance.again=t+5500
+ }else if(dance.cast.length===1&&t>(dance.again||0)){
+   dance.again=t+3000
+   let best=154,friend
+   for(const a of yardActors){
+     if(a.scene||a.paused||a.custom||isPlayer(a.id)||a===spotlight?.a||a===drag?.actor)continue
+     const d=Math.hypot(a.x-dance.x,a.y-dance.y)
+     if(d<best){best=d;friend=a}
+   }
+   if(friend){
+     friend.scene=dance;friend.from=[friend.x,friend.y]
+     dance.cast.push(friend);dance.until=t+7400;stageFree=t+1100
+   }
+ }
+}
+function actSheep(c,i,x,y,face,pose=0,left=x>c.x){
+ const a=c.cast[i]
+ if(!a||a===moving?.a||a.showAt>c.now)return
+ const dt=i&&c.kind==='dance'?7400-(c.until-c.now):c.age
+ if(dt<1100&&!reduced&&!c.egg){
+   ;[x,y]=slide(a.from,[x,y],dt/1100)
+   pose=dt%320<160?1:4
+ }
+ castSheepAt(a,Math.round(x),Math.round(y),face,reduced?0:pose,left)
+}
+function squadPlay(c){
+ const {r,box,star,line}=ground
+ const ms=c.age%15400,cycle=Math.floor(c.age/15400)
+ const incident=c.egg||c.age%39000>35000
+ const who=[211,256,sheepId('带路羊')].filter(id=>c.cast.some(a=>a.id===id))
+ const lead=c.egg?211:who[Math.floor(c.age/39000)%who.length]??c.cast[0].id
+ const index=c.cast.findIndex(a=>a.id===lead)
+ const black=incident&&(lead===211||!who.length)&&(!c.egg||c.p>.23&&c.p<.79)
+ const win=c.egg?c.p>=.79:ms>11500&&cycle%2===0
+ const spots=c.cast.length===2?[[-26,0],[26,0]]:[[-43,-9],[0,-18],[43,-9],[-24,27],[24,27]]
+ for(let i=0;i<c.cast.length;i++){
+   const [u,v]=spots[i],x=c.x+u
+   let y=c.y+v,pose=0,face=ms<2500?'sleepy':ms<7400?'calm':'stern'
+   if(black)face=i===index?'blank':'panic'
+   else if(win){face='happy';y-=Math.round(7*Math.abs(Math.sin(c.age/210+i)))}
+   else if(!c.egg&&ms>11500){face='dizzy';y+=5;pose=5}
+   if(incident&&i===index&&!black&&!c.egg){
+     if(lead===256)speak('妈，我吃过啦',x,y-49,c.now)
+     else if(lead!==211){line(x-16,y-31,x+16,y-31,gold,2);line(x-16,y-31,x-10,y-36,gold,2);line(x-16,y-31,x-10,y-26,gold,2)}
+   }
+   actSheep(c,i,x,y,face,pose,black?u>spots[index][0]:u>0)
+   if(c.age<920||c.cast[i]===moving?.a||c.cast[i].showAt>c.now)continue
+   const dark=black&&i===index
+   if(!dark){r(x-8,y-20,16,9,'#8afffc44');r(x-6,y-16,12,6,'#64f7ff50')}
+   box(x-8,y-11,16,8,navy)
+   r(x-6,y-10,12,6,dark?ink:ms<2500?'#75a2ea':'#39c8d3')
+   if(!dark){r(x-5,y-9,7,1,cream);r(x+2,y-7,3,2,win?gold:mint)}
+   else star(x+11,y-27,red,3)
+ }
+}
+function lionPlay(c){
+ const {r,box,line,star}=ground
+ const p=c.egg?c.p:(c.age%10600)/10600,x=c.x,y=c.y
+ const run=Math.min(1,Math.max(0,(p-.21)*5)),bang=p>.26&&p<.78
+ const angle=2*Math.PI*p
+ const u=x-25-19*Math.cos(angle),v=y+12+15*Math.sin(angle)
+ const right=x+22+22*run
+ if(c.age>860){
+   line(x+9,y-25,x+9,y+14,cocoa)
+   for(let i=0;i<6;i++){
+     if(bang&&i>6-(p-.26)*14)continue
+     const a=x+4+(i%2)*7,b=y-23+i*6
+     box(a,b,4,6,red);r(a,b,4,2,gold)
+   }
+   if(p<.3)star(x+11,y+14,gold,3)
+   if(bang)for(let i=0;i<14;i++){
+     const a=i*2.4,d=7+((p*150+i*7)%23)
+     r(x+8+Math.cos(a)*d,y-6+Math.sin(a)*d,2,3,i%2?red:gold)
+   }
+ }
+ actSheep(c,0,u,v-Math.abs(Math.sin(angle*3))*6,'happy',p%0.18<.09?1:4,false)
+ actSheep(c,1,right,y+16,bang?'sleepy':p>.78?'wink':'panic',run>0&&run<1?1:0,true)
+ if(bang){
+   for(const dir of [-1,1]){
+     line(right+dir*9,y+8,right+dir*15,y-2,ink,4)
+     line(right+dir*9+1,y+8,right+dir*15+1,y-2,cream,2)
+     box(right+dir*15,y-4,3,3,cocoa)
+   }
+ }
+ if(c.age%41000>38000&&!c.egg){star(x-20,y-30,gold,4);star(x-12,y-39,red,2);speak('响完了吗？',right,y-34,c.now)}
+}
+function potPlay(c){
+ const {o,e,r,box,line}=ground,x=c.x,y=c.y
+ const herb=c.ids.includes(herbId),dodge=herb&&c.age%13000>9900
+ const turn=Math.floor(c.age/2100)%3
+ actSheep(c,0,x,y-8-(dodge?10:0),dodge?'panic':turn===0?'chew':'happy')
+ for(let i=1;i<3;i++)actSheep(c,i,x+(i===1?-44:44),y+24,i===turn?'chew':'wink')
+ if(c.age<920)return
+ box(x-18,y+13,36,16,red);r(x-16,y+25,32,3,wine)
+ for(const u of [-1,1])box(x+u*22-3,y+14,6,6,gold)
+ o(x,y+12,20,8,ochre);e(x,y+12,17,6,wine);e(x+6,y+12,9,5,'#ffc77a')
+ for(let j=0;j<6;j++)r(x-13+j*5,y+10+(j%2)*3,3,2,j%2?mint:cream)
+ const dx=[0,-1,1][turn],h=Math.round(10*Math.sin(Math.PI*(c.age%2100)/2100))
+ for(const z of [0,3])line(x+dx*29+z,y-2,x+dx*8+z,y+11-h,ink)
+ r(x+dx*8,y+10-h,5,3,dodge?mint:cream)
+ for(let i=-1;i<=1;i++)r(x+i*10,y-2-Math.floor((c.age/200+i*3)%9),2,5,'#ffffffbf')
+ if(c.age%44000>41000)speak(herb?'谁放的香菜？':'最后一片！',x,y-61,c.now)
+}
+function dancePlay(c){
+ const {box,o,r,star}=ground,x=c.x,y=c.y
+ if(c.age>920){
+   box(x-62,y-6,16,24,navy);o(x-54,y+9,5,5,ink);o(x-54,y+9,2,2,rose)
+   r(x-59,y-3,10,3,gold)
+   const u=x-55,v=y-13-Math.round(c.age%900/65)
+   r(u,v-6,2,8,navy);r(u-3,v,4,3,navy);r(u,v-6,5,2,navy)
+ }
+ for(let i=0;i<c.cast.length;i++){
+   const phase=(c.age-i*275)/1100*Math.PI*2,dx=Math.sin(phase)
+   const miss=c.age%46000>43000
+   const u=x+(i?33:-13)+Math.round(dx*6),v=y+(i?2:21)-Math.round(Math.abs(dx)*6)
+   actSheep(c,i,u,v,miss?(i?'panic':'wink'):i?'stern':'happy',dx<0?1:4,miss&&i?dx>0:dx<0)
+   if(!i&&c.age>1100)star(u+(dx<0?-19:19),v-17,miss?gold:pink,3)
+ }
+}
+function drawAct(c,t,p){
+ c.now=t;c.egg=p!=null;c.p=p
+ c.age=c.egg?p*5100:reduced?4300:Math.max(0,t-c.start)
+ if(c.kind==='team')squadPlay(c)
+ if(c.kind==='lion')lionPlay(c)
+ if(c.kind==='pot')potPlay(c)
+ if(c.kind==='dance')dancePlay(c)
+}
+
+// 重看时优先接管原来的场面；来客已经回家、或筛掉了演员，就只在播放期间借用原画。
+function liveAct(m){
+ if(m.key==='table'&&games[0].phase==='real')return games[0]
+ if(m.key==='offline')return acts.find(c=>c.kind==='team'&&m.ids.every(id=>c.ids.includes(id)))
+ if(m.key==='parade')return acts.find(c=>c.kind==='lion')
+}
+function specialMoment(m,t,p){
+ const {e,star}=ground
+ if(m.key==='wealth'){
+   // 中间的财神先驾云，左右两只挤上来。云只画一次，三只一起晃。
+   const tilt=p>.51&&p<.78?Math.sin((p-.51)*23):0
+   const cx=160-Math.round(220*Math.max(0,1-p/.25)**2)
+   const cy=158-Math.round(Math.max(0,p-.78)*35)
+   const lobes=[[-54,1,14,9],[-36,-2,21,14],[0,0,30,17],[36,-2,21,14],[54,1,14,9]]
+   for(const [dy,color] of [[3,ochre],[1,'#ffdb92'],[-2,cream]]){
+     e(cx,cy+dy,59,13,color)
+     for(const [dx,h,w,r] of lobes)e(cx+dx,cy+h+dy+Math.round(dx*tilt*.15),w,r,color)
+   }
+   for(const i of [0,2,1]){
+     const side=i-1
+     const a=side?Math.max(0,Math.min(1,(p-(i===0?.17:.34))*4)):1
+     const x=cx+side*Math.round(35+172*(1-a)**2)
+     const y=cy+(side?-7:3)+Math.round(side*tilt*6-17*Math.sin(a*Math.PI))
+     castSheepAt({id:m.ids[i]},x,y,tilt?'panic':p>.78?'happy':'wink',p>.78?5:0,i===2)
+     if(p>.78)star(x+side*20,y-43,gold,3)
+   }
+   return
+ }
+ const actors=m.ids.map(id=>({id,card:residentCard(state.book[id])}))
+ const c={x:160,y:137,start:t-2000,kind:{parade:'lion',offline:'team',table:'mahjong'}[m.key],cast:actors,ids:m.ids}
+ if(m.key==='table')drawGame({...c,game:'麻将',phase:'real',since:t},t,p)
+ else drawAct(c,t,p)
 }
 
 ;
@@ -7951,6 +8538,7 @@ function show(view,html){
  clearPreviews()
  stop()
  if(layer.hidden){
+   resetGames()
    priorFocus=document.activeElement
    armBack()
    $('.shell').inert=true
@@ -10830,7 +11418,7 @@ function composeLine(c,d){
  if(has('跑刀羊')&&has('见好就撤羊'))return '两手空空出门，满载年货回家。'
  if(has('Tibo 羊'))return '祝你和好运一起，随时满格。'
  if(c.id===d.id)return '长得这么像，压岁钱可得给两份。'
- if(has('麻将羊')&&has('牌搭子羊'))return '就差两位，快喊人来。'
+ if(has('麻将羊')&&has('打牌羊'))return '就差两位，快喊人来。'
  if(has('打工羊')&&has('摸鱼羊'))return '一个负责打工，一个负责打捞快乐。'
  if(has('程序员羊')&&has('产品经理羊'))return '今晚只许加菜，不许加需求。'
  if(has('星空羊')&&has('黑洞羊'))return '我许的愿望，又被你偷偷收好啦。'
@@ -13610,10 +14198,11 @@ document.addEventListener('pointerdown',e=>{
    clearTimeout(effectTimer)
    if(!yardFilter&&!arrivals.length){
      const press=drag,[px,py]=fieldPoint(e),a=hitSheep(px,py,yardActors)
-     if(a&&!a.v&&!a.custom&&a.i>=4){
+     if(a&&(!a.v||a.scene)&&!a.custom){
+       press.actor=a
        if(showcase?.m.encounter)showcase=null
        if(!showcase)press.hold=setTimeout(()=>{
-         if(drag!==press||press.moved||!layer.hidden||!residents.includes(a))return
+         if(drag!==press||press.moved||!layer.hidden||!yardActors.includes(a))return
          grabSheep(e,a)
          if(moving){a.lift=0;drawField(performance.now());sound('step')}
        },200)
@@ -13709,6 +14298,7 @@ field.addEventListener('click',e=>{
  if(performance.now()<noClickUntil)return
  if(showcase){showcase=null;drawField(performance.now());return}
  const [x,y]=fieldPoint(e)
+ if(onVacancy(x,y)){visit();return}
  if(hitCracker(x,y)){lightCracker();return}
  const a=hitSheep(x,y,yardActors)||guestRows.find(g=>Math.abs(g.x-x)<12&&Math.abs(g.y-41-y)<6&&performance.now()>=(g.showAt||0))
  if(!a)return
@@ -13718,7 +14308,7 @@ field.addEventListener('click',e=>{
  clearTimeout(effectTimer)
  effectTimer=setTimeout(()=>{
    const info=state.book[a.id]
-   if(info)inspect(residentCard(info))
+   if(info)inspect(a.card||residentCard(info))
    else greet(a.id)
  },reduced?0:220)
 })
