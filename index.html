@@ -431,9 +431,10 @@ html{overscroll-behavior:none}
 .cardTools{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;width:min(100%,360px);margin:14px auto 0}
 .cardTools button{min-height:44px;padding:8px 2px;font-size:15px;white-space:nowrap}
 .cardTools [aria-pressed=true]{color:var(--berry)}
-.nameplate.named{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:.5cqw 2.5cqw}
-.nameplate.named h2{grid-column:1/-1;font-size:7.6cqw!important}
-.nameplate em{font-style:normal;font-size:3.9cqw;color:#8a5b3d;align-self:center}
+/* 有昵称时，昵称和性格章同一行，和没昵称的卡片一样。羊名用小字放在正下方。 */
+.nameplate.named{flex-wrap:wrap;align-content:center;gap:.9cqw 3cqw}
+.nameplate.named h2{font-size:7.6cqw!important;white-space:nowrap}
+.nameplate em{order:1;flex:0 0 100%;font-style:normal;font-size:3.9cqw;line-height:1.2;color:#8a5b3d}
 .swatchEntry{display:flex;width:min(100%,360px);margin:12px auto 4px;padding:6px 14px 8px 8px;min-height:56px;gap:10px;justify-content:flex-start;text-align:left}
 .swatchEntry>span:nth-child(2){flex:1;min-width:0}
 .swatchEntry b,.swatchEntry small{display:block}
