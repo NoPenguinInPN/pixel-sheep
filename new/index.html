@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffedc2">
 <title>像素小羊 · 新版</title>
+<meta name="description" content="拆年包，接小羊回家。找找看，哪只最像你？">
+<meta property="og:type" content="website">
+<meta property="og:title" content="像素小羊 · 拆年包接小羊">
+<meta property="og:description" content="拆年包，接小羊回家。找找看，哪只最像你？">
+<meta property="og:url" content="https://nopenguininpn.github.io/pixel-sheep/new/">
+<meta property="og:image" content="https://nopenguininpn.github.io/pixel-sheep/new/share.jpg">
+<meta property="og:image:width" content="600">
+<meta property="og:image:height" content="600">
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--dark:#451e32;--berry:#a32b36;--paper:#fff6dc;--shade:#df9a59;--brown:#896049;--red:#ed4439;--sun:#ffd058;--green:#328361;color:var(--dark);font:600 16px/1.45 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
 [hidden]{display:none!important}
@@ -529,7 +537,7 @@ footer button.plain{font-size:12px}
 .steps img{width:clamp(28px,5.4svh,44px)}
 .steps b{position:absolute;bottom:-3px;right:0;color:#49263b;border-radius:50%;width:18px;height:18px;background:#fff5cd;font-size:12px;line-height:18px}
 .steps .done b{background:#b8e89e}.steps .now b{background:#ffcf61}
-.multi .pouch{width:min(74vw,34svh,290px);margin:1.6svh 0 .5svh}
+.multi .pouch{width:min(74vw,calc(34svh - var(--lift)*.95),290px);margin:1.6svh 0 .5svh}
 .multi h2{margin-top:1.5svh}
 .tearingCount{position:absolute;bottom:11svh;color:#ffe7a8;font-size:18px;letter-spacing:3px}
 @media(max-height:670px){.multi .pouch{width:min(70vw,32svh)}.packActions button{font-size:14px}}
@@ -726,7 +734,7 @@ footer button.plain{font-size:12px}
 #screen:has(.sealing,.reveal){padding-bottom:calc(58px + var(--dock))}
 #screen .sealing>.actions,#screen .reveal>.actions,#screen .modal:has(.results)>.actions{
  position:absolute;bottom:var(--dock);left:calc(50% + min(var(--shift,0px),max(0px,50% - 205px)));transform:translateX(-50%);
- display:grid;width:min(calc(100% - 24px),400px);grid-template-columns:1fr 1.14fr 1fr;
+ display:grid;width:min(calc(100% - 24px),400px);grid-template-columns:1fr 1fr 1.5fr;
  gap:8px;z-index:2;animation:none;padding:0
 }
 #screen .sealing>.actions button,#screen .reveal>.actions button,#screen .modal:has(.results)>.actions button{
@@ -927,8 +935,9 @@ button.goal.won:after{content:'';background:currentColor;clip-path:var(--arrow);
 #planMenu>button{width:100%;margin-bottom:10px}
 #screen .sealing h2{display:flex;align-items:center;gap:9px}
 #screen .sealing h2 button{min-height:32px;padding:4px 8px}
-#screen .reveal [data-do=next].primary{grid-area:1/1}
-#screen .reveal [data-do=skip].secondary{grid-area:1/3}
+/* 翻下一张在右手边，往左滑的方向也是它。 */
+#screen .reveal [data-do=next].primary{grid-area:1/3}
+#screen .reveal [data-do=skip].secondary{grid-area:1/1}
 @media(max-width:800px){
  .shop.panel{height:clamp(234px,44svh,342px);grid-template-rows:clamp(43px,6.9svh,55px) minmax(0,1fr) clamp(44px,6.7svh,54px);padding:11px 11px 14px;gap:10px}
  .bags,.packPair{gap:9px}
@@ -964,8 +973,8 @@ button.goal.won:after{content:'';background:currentColor;clip-path:var(--arrow);
 @media(max-width:800px) and (min-height:611px) and (max-height:710px){
  .shop.panel{height:40.5svh;gap:8px;padding:9px 10px 12px}
 }
-#screen .multi .packActions>[data-do=unseal]{grid-column:1;grid-row:1}
-#screen .multi .packActions>[data-do=endRun]{grid-column:3;grid-row:1}
+#screen .multi .packActions>[data-do=unseal]{grid-column:3;grid-row:1}
+#screen .multi .packActions>[data-do=endRun]{grid-column:1;grid-row:1}
 .sealing>button.secondary,.sealing h2 button{color:var(--dark)}
 
 /* 最后一张滑开时，底下就是下一包或本次收获的封面。 */
@@ -992,6 +1001,9 @@ button.goal.won:after{content:'';background:currentColor;clip-path:var(--arrow);
  .results .thumb .fresh,.results .thumb .num{font-size:9px;right:1px;top:4px;padding:1px}
  .results .thumb .alias{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 }
+/* 四个入口夹在羊圈和开包之间，宽屏两栏时横在下面一整行。 */
+main>nav{margin-top:0;grid-column:1/-1;grid-row:2}
+main{grid-template-rows:minmax(0,1fr) auto}
 
 #screen{min-width:0}
 .groupList{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
@@ -1099,18 +1111,19 @@ button.goal.won:after{content:'';background:currentColor;clip-path:var(--arrow);
     <div class="yardBar"><button type="button" class="plain" data-do="yardFilter" id="yardHead"><strong id="yardTitle"></strong><span id="yardCount"></span></button><button type="button" class="secondary" data-do="yardFilter" id="yardManage"  aria-label="管理羊圈">管理</button><div class="findBar"><input type="search" id="yardSearch" placeholder="搜小羊" aria-label="在羊圈找羊" autocomplete="off"><div id="yardHits" hidden></div></div></div>
     <canvas id="field" width="320" height="264" aria-label="羊圈，点羊看详情，长按拖动"></canvas>
   </section>
+  <!-- 开包按钮放最下面，和翻牌页的「下一张」离得近，右手拇指不用挪。 -->
+  <nav>
+   <button type="button" class="secondary" data-do="book" id="album"></button>
+   <button type="button" class="secondary" data-do="photo" ><span data-icon="camera"></span>拍合照</button>
+   <button type="button" class="secondary" data-do="visit" ><span data-icon="door"></span>串门</button>
+   <button type="button" class="secondary" data-do="memories" id="moments">收集册</button>
+  </nav>
   <section class="shop panel">
     <div class="delivery"><div id="supply"></div><button type="button" class="secondary small" data-do="claim" hidden>全部领取</button></div>
     <div class="bags"></div>
     <div class="buy"></div>
   </section>
 </main>
-<nav>
- <button type="button" class="secondary" data-do="book" id="album"></button>
- <button type="button" class="secondary" data-do="photo" ><span data-icon="camera"></span>拍合照</button>
- <button type="button" class="secondary" data-do="visit" ><span data-icon="door"></span>串门</button>
- <button type="button" class="secondary" data-do="memories" id="moments">收集册</button>
-</nav>
 <footer><span class="maker">浣石 WATERSTONE</span></footer>
 </div>
 <div id="layer" hidden><div id="screen" role="dialog" aria-modal="true" tabindex="-1"></div></div>
@@ -4405,7 +4418,7 @@ function validState(s){
 }
 
 ;
-// 主题包封口的金结也用在结果和特质演出上。
+// 礼包图标上的金结，用在结果和特质演出上。
 function giftBow(ctx,x,y,k){
  const rows=[
    ' kk      kk ',
@@ -4423,65 +4436,45 @@ function giftBow(ctx,x,y,k){
  }))
  ctx.restore()
 }
-function packRibbon(ctx,title){
+function packRibbon(ctx,title,edge){
  const {box,r}=pen(ctx.canvas)
- box(15,101,84,19,cream,wine)
+ box(15,101,84,19,cream,edge)
  r(17,118,80,2,gold)
  ctx.fillStyle=ink;ctx.textAlign='center'
  ctx.font='900 '+(title.length>4?11:14)+'px "PingFang SC","Microsoft YaHei",sans-serif'
  ctx.fillText(title,57,115,80)
 }
-function themeBox(c,theme,title){
- const {ctx,r,box,star}=pen(c)
- const tone=['','#297963','#b44b33','#315da1','#216b75','#5546a8','#9e416b','#14847d','#804591','#c95362'][theme<0?1:theme]
- // 撕线仍在第 14 至 16 格。盒盖宽于袋身，羊像放在切角窗内。
- box(9,14,96,118,ink);r(11,15,92,115,tone)
- r(13,17,2,110,gold);r(99,17,2,110,gold);r(14,126,86,2,gold)
- r(49,14,16,116,ochre);r(50,14,12,116,gold);r(52,14,2,116,cream)
- box(5,4,104,17,ink);r(6,5,102,15,tone)
- r(7,8,100,8,gold);r(7,9,100,2,cream);r(7,15,100,2,ochre)
- for(let j=0;j<62;j++){
-   const cut=Math.max(0,12-j,j-49)
-   r(19+cut,36+j,76-cut*2,1,ink)
-   if(j>0&&j<61)r(20+cut,36+j,74-cut*2,1,gold)
-   if(j>3&&j<58)r(23+cut,36+j,68-cut*2,1,'#fff4cc')
- }
- for(const x of [24,90]){
-   star(x,29,cream,4);star(x,97,gold,3)
- }
- ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'
- if(theme<0){
-   ctx.drawImage(frontSheepShadow(),17,35,66,63)
-   ctx.save();ctx.translate(73,39);ctx.scale(2,2)
-   pen(c).stamp('..kkkkk../.kyyyyyk./kyywwwyyk/kyykkkyyk/.kk..kyyk/....kyyk./...kyyk../...kyyk../....kk.../...kyyk../...kyyk../....kk...',0,0,{k:ink,y:gold,w:cream})
-   ctx.restore()
- }else ctx.drawImage(sheep(catalog[packs[theme].cover]),21,31,72,69)
- giftBow(ctx,57,4,5)
- packRibbon(ctx,title)
- return c
+// 所有包共用一种铝箔袋，只换颜色和封面羊。整只包以 x=57、y=68 左右上下对称。
+function foilTones(theme){
+ if(!theme)return {side:'#d92233',pattern:red,main:'#f84732',light:'#ff6442',shine:'#ff9972',dark:wine}
+ const hex=['','#2f8a63','#c4552f','#3568b4','#1f7f88','#5d4cb4','#ad4676','#15918a','#8a48a0','#d2606e'][theme<0?1:theme]
+ const mix=(to,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-k)+parseInt(to.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('')
+ return {side:mix(ink,.2),pattern:mix(ink,.12),main:hex,light:mix(white,.22),shine:mix(white,.42),dark:mix(ink,.45)}
 }
 function packet(theme=0){
  const c=surface(342,408),{r,o,e,line,box,star,ctx}=pen(c)
  ctx.scale(3,3)
- if(theme)return themeBox(c,theme,theme<0?'随机主题包':packs[theme].name)
- const cherry='#d92233',light='#ff6442',lemon='#ffec8b'
- // 铝箔封边
+ const {side,pattern,main,light,shine,dark}=foilTones(theme),lemon='#ffec8b'
+ // 铝箔封边。锯齿左右都收在包身的边线上，不多出去。
  box(6,4,102,128,ink)
- r(8,5,98,126,cherry)
- r(10,9,95,116,red);r(12,9,89,116,'#f84732')
+ r(8,5,98,126,side)
+ r(10,9,95,116,pattern);r(12,9,89,116,main)
  for(let i=0;i<15;i++){
-   for(let y of [2,129]){
-     r(6+i*7,y,5,5,ink);r(8+i*7,y+1,3,4,red)
+   const w=i<14?2:1
+   for(const y of [2,129]){
+     r(5+i*7,y,5,5,ink);r(7+i*7,y+1,3,4,pattern)
    }
-   r(8+i*7,6,3,6,light);r(11+i*7,6,2,6,wine)
-   r(8+i*7,124,3,6,light);r(11+i*7,124,2,6,wine)
+   for(const y of [6,124]){
+     r(7+i*7,y,3,6,light);r(10+i*7,y,w,6,dark)
+   }
  }
- r(9,12,97,2,wine);r(9,122,97,2,wine)
- r(9,14,4,108,light);r(101,14,5,108,wine);r(98,14,3,108,cherry)
- r(10,16,1,100,'#ff9972')
- // 暗纹与云纹
- for(let y=22;y<120;y+=16)for(let x=21;x<98;x+=16){
-   line(x,y-5,x+5,y,red);line(x+5,y,x,y+5,red);line(x,y+5,x-5,y,red);line(x-5,y,x,y-5,red)
+ for(const y of [2,129])r(108,y,1,5,ink)
+ r(9,12,97,2,dark);r(9,122,97,2,dark)
+ r(9,14,4,108,light);r(101,14,5,108,dark);r(98,14,3,108,side)
+ r(10,16,1,100,shine)
+ // 暗纹与角花
+ for(let y=22;y<110;y+=16)for(let x=21;x<98;x+=16){
+   line(x,y-5,x+5,y,pattern);line(x+5,y,x,y+5,pattern);line(x,y+5,x-5,y,pattern);line(x-5,y,x,y-5,pattern)
  }
  for(let i of [0,1])for(let j of [0,1]){
    ctx.save();ctx.translate(i?114:0,j?136:0);ctx.scale(i?-1:1,j?-1:1)
@@ -4489,18 +4482,23 @@ function packet(theme=0){
    r(26,21,1,8,gold);r(22,24,3,2,gold);star(31,31,lemon,2)
    ctx.restore()
  }
- e(57,66,37,37,wine);e(57,64,37,37,gold);e(57,64,35,35,red);e(57,64,33,33,lemon)
+ e(57,66,37,37,dark);e(57,64,37,37,gold);e(57,64,35,35,main);e(57,64,33,33,lemon)
  for(let a=0;a<24;a++){
    let x=Math.round(Math.cos(a*Math.PI/12)*31),y=Math.round(Math.sin(a*Math.PI/12)*31)
    line(56+x,63+y,56+Math.round(x*.65),63+Math.round(y*.65),'#ffdb64',2)
  }
- // 包装专用主角
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'
- ctx.drawImage(sheep(catalog[packs[theme].cover]),14,21,88,84)
- for(let [x,y] of [[18,83],[89,80],[82,92],[23,91]]){e(x,y,9,3,cream);e(x+2,y-2,4,4,cream)}
- for(let [x,y] of [[25,51],[91,44],[83,72],[32,74],[53,22],[93,103],[36,105]])star(x,y,white,3)
- packRibbon(ctx,packTitle(0))
- for(const x of [27,87])star(x,110,ochre,3)
+ if(theme<0){
+   ctx.drawImage(frontSheepShadow(),14,24,84,80)
+   ctx.save();ctx.translate(78,25);ctx.scale(2,2)
+   pen(c).stamp('..kkkkk../.kyyyyyk./kyywwwyyk/kyykkkyyk/.kk..kyyk/....kyyk./...kyyk../...kyyk../....kk.../...kyyk../...kyyk../....kk...',0,0,{k:ink,y:gold,w:cream})
+   ctx.restore()
+ }else ctx.drawImage(sheep(catalog[packs[theme].cover]),14,21,88,84)
+ if(!theme)for(let [x,y] of [[18,83],[89,80],[82,92],[23,91]]){e(x,y,9,3,cream);e(x+2,y-2,4,4,cream)}
+ for(let [x,y] of [[25,51],[91,44],[83,72],[32,74],[53,22],[93,103],[36,105]])if(theme>=0||x<90)star(x,y,white,3)
+ const title=packTitle(theme)
+ packRibbon(ctx,title,dark)
+ if(title.length<4)for(const x of [27,87])star(x,110,ochre,3)
  return c
 }
 let packImage
@@ -7379,7 +7377,7 @@ function packSteps(done){
  '<div class="'+(i<done?'done':i===done?'now':'')+'">'+art('packet')+'<b>'+(i<done?'':i+1)+'</b></div>').join('')+'</div>'
 }
 let sealBack=null
-// 从首页一包入场时，沿用手指的落点直到离开这轮开包。
+// 右手拇指不用挪：开一包和连开都沿用首页的落点，直到离开这轮开包。
 function packDock(){
  const box=$('#buy1').getBoundingClientRect()
  const lift=Math.max(0,innerHeight-box.y-box.height/2-42)
@@ -7390,9 +7388,7 @@ function packDock(){
  screenBox.style.setProperty('--shift',Math.max(0,Math.min(shift,innerWidth/2-221))+'px')
 }
 function preparePack(n=1,continueAuto=false){
- if(layer.hidden&&n===1)packDock()
- // 连开页多一排进度和按钮，抬高了放不下。
- if(n>1)screenBox.style.removeProperty('--lift')
+ if(layer.hidden)packDock()
  if(activeView!=='seal'){
    sealBack=afterPack||state.chain?null:activeView==='detail'?returnDetail():
      ['book','memories'].includes(activeView)?returnCollection():activeView==='help'?returnHelp():activeView==='wallet'?returnWallet():
