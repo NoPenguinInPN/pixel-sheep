@@ -1447,7 +1447,7 @@ button.goal.won:after{content:'';background:currentColor;clip-path:var(--arrow);
 /* 合照页。照片一律 3:5。下面的说明只占一行，设置区固定两行高，切换页签时照片和按钮都不动。 */
 .photoBody{display:grid;gap:8px;justify-items:center;align-content:start}
 .photoStage{width:100%}
-.groupFilm{position:relative;height:clamp(170px,calc(100svh - 380px),560px);aspect-ratio:3/5;margin:0 auto;background:#ffe3b4;border:2px solid var(--dark);border-radius:8px;overflow:hidden;box-shadow:0 3px #dda868}
+.groupFilm{position:relative;height:100%;aspect-ratio:3/5;margin:0 auto;background:#ffe3b4;border:2px solid var(--dark);border-radius:8px;overflow:hidden;box-shadow:0 3px #dda868}
 #mealImage{width:100%;height:100%;display:block;object-fit:contain;user-select:auto;-webkit-touch-callout:default}
 .groupFilm .finder{position:absolute;transform:translate(-50%,-50%);border:2px dashed #ba2b3c;outline:2px solid #fffaed;border-radius:50%;pointer-events:none}
 .photoLine{margin-top:8px;height:20px;line-height:20px;text-align:center;font-size:14px;color:#92283b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1463,7 +1463,6 @@ button.goal.won:after{content:'';background:currentColor;clip-path:var(--arrow);
 .deskPanel button.selected{background:#fff3d4;color:var(--berry);box-shadow:inset 0 0 0 2px var(--berry)}
 .deskPanel button.full{color:#a98e78;background:#f4e6cb;box-shadow:0 2px #b99a80;border-color:#a98e78}
 .deskPanel.scene{grid-template-columns:repeat(5,1fr);gap:8px 6px}
-.deskPanel .swapFeast{background:#ffdc8e}
 .deskPanel.scene small{flex-basis:100%;font-size:11px}
 .deskPanel.cast{display:flex;flex-wrap:wrap;align-content:flex-start}
 .deskPanel.cast button{flex:1;gap:0 6px;padding-inline:8px;white-space:nowrap;flex-wrap:nowrap}
@@ -1478,19 +1477,13 @@ button.goal.won:after{content:'';background:currentColor;clip-path:var(--arrow);
 .photoFoot:empty{display:none}
 .photoFoot .plain{font-size:14px;min-height:36px}
 /* 下面多一行「换位」时，照片让出它的高度，不用滑就能看到。 */
-@media(min-height:641px) and (max-width:800px){.photoBody:has(.photoFoot:not(:empty)) .groupFilm{height:clamp(170px,calc(100svh - 446px),560px)}}
 #screen .modal:has(.groupFilm){animation:none;gap:9px;width:min(100%,520px)}
 #screen .modal:has(.groupFilm) .actions button{flex:1;min-width:0;font-size:clamp(13px,4vw,16px);white-space:nowrap;padding:10px 4px}
-@media(max-height:640px){
- .groupFilm{height:calc(100svh - 386px)}
- .photoBody:has(.photoFoot:not(:empty)) .groupFilm{height:calc(100svh - 446px)}
-}
 @media(max-width:350px){.deskPanel button{padding-inline:0}.deskPanel button{font-size:13px}.deskPanel.scene small{font-size:10px}.photoLine{font-size:13px}}
 @media(min-width:801px){
  #screen .modal:has(.groupFilm){width:min(100%,860px)}
  .photoBody{grid-template-columns:auto 1fr;gap:26px;align-items:center;padding:6px 10px 10px}
  .photoStage{width:auto}
- .groupFilm{height:clamp(320px,calc(100svh - 262px),620px)}
  .photoDesk{justify-self:center}
 }
 .deskTabs button,.photoFoot .plain{min-height:44px}
@@ -1504,18 +1497,39 @@ button.goal.won:after{content:'';background:currentColor;clip-path:var(--arrow);
  #screen .modal:has(.groupFilm){width:min(100%,800px);padding:8px 12px;gap:4px;max-height:100%}
  .photoBody{grid-template-columns:36% 1fr;gap:12px;align-items:center;padding:4px}
  .photoStage{width:100%}
- .photoBody .photoStage .groupFilm{height:calc(100svh - 195px)}
  .photoLine{font-size:12px}
  .photoDesk{gap:5px}
 }
 
 .deskPanel.frame{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 5px}
 .deskPanel.frame button{font-size:12px;line-height:1.1;display:flex;flex-flow:column;align-items:center;gap:2px}
-.deskPanel.frame .frameSet{background:#ffe094;padding-inline:4px}
 .deskPanel.frame .frameSample{width:18px;height:23px}
-.deskPanel.frame .locked:not(.selected){border-style:dashed;background:#efe2c9;box-shadow:none;color:#795044}
-.frameProof{position:absolute;inset:0;background:#fff2cd;display:grid;place-items:center;cursor:pointer}
-.frameProof img{width:100%;pointer-events:none}
+
+/* 设置和操作栏占自己的高度，取景框只用余下的空间。 */
+#screen .modal:has(.groupFilm){height:100%;max-height:100%;min-height:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.photoBody.scroll{min-height:0;flex:1;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+.photoStage{height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+.groupFilm{justify-self:center;max-width:100%;min-height:0}
+.photoDesk{min-width:0}
+#screen .modal:has(.groupFilm) .actions{align-self:flex-end;width:min(100%,440px)}
+#screen .modal:has(.groupFilm) .actions .primary:only-child{max-width:60%;margin-left:auto}
+.deskPanel.frame{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 20px)/5);grid-template-rows:44px 44px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.deskPanel.frame :is(.frameSet,.locked){background:#fff3d9;border:2px dashed #a67146;box-shadow:none;color:#744227}
+.frameSet b{font-size:18px;line-height:1}
+.frameUnknown{position:relative;display:grid;place-items:center;font-size:19px}
+.frameUnknown img{height:33px;filter:brightness(.25);opacity:.45}
+.frameUnknown b{position:absolute;color:white;text-shadow:0 1px 2px var(--dark)}
+.deskPanel.scene small span{font:bold 13px/1 sans-serif;color:var(--berry)}
+@media(min-width:801px),(min-width:650px) and (max-height:520px){
+ .photoBody.scroll{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr)}
+ .photoStage{width:100%;container-type:inline-size}
+ .groupFilm{max-height:166cqw;align-self:center}
+}
+#layer:has(.photoBody.typing){top:var(--keyboardY);height:var(--keyboardH);bottom:auto;padding:5px}
+#screen .modal:has(.typing){padding:6px 10px;gap:5px}
+.typing .photoFoot,.typing .deskNote,.typing .photoLine{display:none}
+.typing .deskPanel.words{height:46px}
+#screen #wishText{font-size:16px}
 </style>
 </head>
 <body>
@@ -2127,6 +2141,10 @@ const ornaments=['素耳','红穗','蓝珠']
 function appearance(card){
  const look=card.look||0
  return catalog[card.id].rank>=2?'专属造型':[woolNames[look%4],markings[Math.floor(look/4)%4],ornaments[Math.floor(look/16)]].join(' · ')
+}
+// 只用于院子和合照。以脚底为原点，换表情和走路时不改变身量。
+function sheepScale(card){
+ return .96+((card.id*53+(card.look||0)*31+17)%81)/1000
 }
 function model(card){
  const s=catalog[card.id]
@@ -3005,11 +3023,11 @@ function drawBadge(b,s,m){
 }
 
 ;
-// 道具跟着蹄子或下巴走。头部的 0.88 缩放和 makeRig 的宝宝坐标一致。
+// 道具跟着原尺寸幼羊的蹄子或下巴走。
 function babyProps(b,s,m,faceY){
  const {g,rect:r,shape,stroke,group,spot,spark}=b
  const up=m.beat||m.joy,dy=up?-15:m.wind?8:m.settle?-4:0
- const chin=27+.88*(155+faceY)
+ const chin=155+faceY
  const aqua='#67d4df',coral='#ff7765',butter='#ffe784',lilac='#ad95eb'
  function tile(x,y,w,h,col,border=6,edge=plum){
    spot(x-border,y-border,w+2*border,h+2*border,edge)
@@ -3026,15 +3044,15 @@ function babyProps(b,s,m,faceY){
  }
  switch(s.baby){
  case 'soother':
-   group(175,chin,()=>{
+   group(180,chin+3,()=>{
      shape([-50,23,50,23,50,39,39,39,39,54,24,54,24,65,-24,65,-24,54,-39,54,-39,39,-50,39],aqua,plum,6)
      heart(0,42,white)
      shape([-18,0,18,0,18,6,24,6,24,18,18,18,18,24,-18,24,-18,18,-24,18,-24,6,-18,6],coral,plum,6)
      tile(-6,6,12,12,cream,0)
-   })
+   },0.85)
    break
  case 'sock':
-   group(0,m.hind||dy,()=>{
+   group(-10,m.hind||dy,()=>{
      shape([82,221,126,221,126,260,118,260,118,269,74,269,74,260,66,260,66,243,82,243],coral,plum,7)
      r(84,229,40,8,cream);r(71,246,14,11,butter)
    })
@@ -3048,7 +3066,7 @@ function babyProps(b,s,m,faceY){
    if(up)spark(274,68,.8,white)
    break
  case 'spoon':
-   group(253+dy*.5,222+dy,()=>{
+   group(257+dy*.5,212+dy,()=>{
      stroke([-31,32,4,-7],plum,24);stroke([-31,32,4,-7],mint,12)
      tile(-16,-27,44,31,coral);tile(-12,-38,34,19,white,4)
      r(1,-41,8,8,gold);paw(-39,13)
@@ -3056,19 +3074,20 @@ function babyProps(b,s,m,faceY){
    tile(133,chin+4,9,7,white,3,ochre)
    break
  case 'pillow':
-   group(55,184+dy*.5,()=>{
+   group(34,177+dy*.5,()=>{
      shape([0,0,24,0,24,6,88,6,88,0,109,0,109,19,102,19,102,56,109,56,109,74,88,74,88,68,20,68,20,74,0,74,0,55,7,55,7,20,0,20],aqua,plum,7)
      stroke([14,18,14,12,74,12],white,6)
      spark(51,36,1.4,butter);paw(84,21)
-   })
+   },0.8)
    break
  case 'paper':{
+   g.save();g.translate(92,27);g.scale(.72,.8)
    const y=174+dy*2
    shape([226,216,226,y+20,217,y+20,217,y,258,y,258,y+9,271,y+9,271,217],white,plum,6)
    r(237,y+19,8,Math.max(0,205-y-19),'#acddec')
    tile(157,205,114,56,aqua);r(190,205,74,6,blue)
    r(180,224,8,9,plum);r(232,224,8,9,plum);r(201,237,18,6,blue)
-   stroke([268,233,283,233,283,216],plum,12);paw(139,216)
+   stroke([268,233,283,233,283,216],plum,12);paw(139,216);g.restore()
    break
  }
  case 'rattle':
@@ -3081,13 +3100,13 @@ function babyProps(b,s,m,faceY){
    })
    break
  case 'bear':
-   group(106,205+dy*.55,()=>{
+   group(82,193+dy*.55,()=>{
      for(const x of [-30,30])dot(x,-26,12,ochre)
      tile(-25,24,50,31,ochre);tile(-37,-27,74,57,'#e8984d')
      for(const x of [-18,12])r(x,-10,8,10,plum)
      spot(-13,3,26,19,butter);r(-6,4,12,8,plum)
      heart(0,36,red);paw(-49,17);paw(29,17)
-   })
+   },0.85)
    break
  case 'remote':
    group(223+dy*.3,159+dy,()=>{
@@ -3100,10 +3119,10 @@ function babyProps(b,s,m,faceY){
    })
    break
  case 'blocks':
-   for(const [x,y,c] of [[162,226,coral],[211,226,aqua],[up?251:186,up?185:181,butter]]){
-     sheet(x,y,41,39,c);r(x+14,y+15,13,13,white)
+   for(const [x,y,c] of [[213,220,coral],[255,220,aqua],[up?261:235,up?181:182,butter]]){
+     sheet(x,y,33,31,c);r(x+11,y+11,11,11,white)
    }
-   paw(138,206+dy)
+   paw(194,200+dy)
    break
  case 'peek':{
    const y=m.wind?128:up?223:178
@@ -3114,16 +3133,16 @@ function babyProps(b,s,m,faceY){
    break
  }
  case 'car':
-   group(0,dy*.33,()=>{
+   group(18,28+dy*.33,()=>{
      shape([49,188,209,188,209,201,277,201,277,254,57,254,57,225,36,225,36,190],ochre,plum,7)
      r(53,193,150,11,butter);r(209,205,63,44,'#ffb954')
      r(235,206,13,43,butter);heart(145,217,red)
      for(const x of [92,223]){dot(x,253,19,navy);dot(x,253,7,white,blue)}
      paw(104,179);paw(180,179)
-   })
+   },0.82)
    break
  case 'book':
-   group(168,217+dy*.4,()=>{
+   group(168,208+dy*.4,()=>{
      for(const side of [-1,1]){
        g.save();g.scale(side,1)
        shape([0,-19,20,-19,20,-26,75,-26,75,36,18,36,18,43,0,43],blue,plum,7)
@@ -3132,7 +3151,7 @@ function babyProps(b,s,m,faceY){
      dot(-40,10,14,butter,navy);spot(-39,-6,25,23,blue)
      spark(38,9,1.15,butter);paw(-89,-1);paw(67,-1)
      if(up){spark(62,-67,.9,butter);spark(90,-51,.52,cream)}
-   })
+   },0.78)
    break
  case 'pick':
    group(162,211+dy*.55,()=>{
@@ -3550,11 +3569,6 @@ function makeRig(s,pose=0,options={}){
    g.restore()
    if(slot==='prop')propAccent(b,prop,motion)
  }
- // 第一步和普通幼羊共用原尺寸。其他宝宝仍沿用自己的配件坐标。
- const nurseryPose=s.baby&&!suit
- if(nurseryPose){
-   g.save();g.translate(16,27);g.scale(.88,.88)
- }
  const layers=suit&&costumeLayers(b,s,motion,fur,shade,faceY)
  if(layers?.behind)cell('body',layers.behind)
  anchored(0,0,()=>{
@@ -3581,10 +3595,7 @@ function makeRig(s,pose=0,options={}){
      companion(b,238,233-faceY,true,motion)
    }
  })
- if(nurseryPose){
-   g.restore()
-   cell('prop',()=>babyProps(b,s,motion,faceY))
- }
+ if(s.baby&&!suit)cell('prop',()=>babyProps(b,s,motion,faceY))
  if(layers){
    if(layers.head)cell('hat',layers.head)
    if(layers.front)cell('prop',layers.front)
@@ -3610,6 +3621,28 @@ function frontSheepShadow(){
  for(const x of [130,205])g.fillRect(x,129,15,20)
  g.fillRect(164,157,8,8);g.fillRect(184,157,8,8);g.fillRect(170,163,16,8)
  shadowSprite=src
+ return src
+}
+// 随机包封面的米色羊。外圈沿用原画的深色轮廓，里面的线条换成浅棕，五官留空给问号。
+let plainSprite
+function plainSheep(){
+ if(plainSprite)return plainSprite
+ const s=catalog[0],src=makeRig(s,0,{hide:['eyes']}),{width,height}=src
+ const g=src.getContext('2d'),pixels=g.getImageData(0,0,width,height),a=pixels.data,old=a.slice()
+ const mask=makeRig(s,0,{hide:['feet','body','mark','coat','ears','hair','eyes','horns','hat','prop']})
+ const face=mask.getContext('2d').getImageData(0,0,width,height).data
+ const empty=(x,y)=>x<0||y<0||x>=width||y>=height||old[(y*width+x)*4+3]<100
+ const around=[]
+ for(let y=-14;y<=14;y+=2)for(let x=-14;x<=14;x+=2)if(x*x+y*y<=196)around.push([x,y])
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+   const i=(y*width+x)*4
+   if(!old[i+3])continue
+   const dark=old[i]<115
+   const color=!dark?(face[i+3]?[255,246,224]:[246,227,189]):around.some(([dx,dy])=>empty(x+dx,y+dy))?[65,22,50]:[207,166,118]
+   a.set([...color,255],i)
+ }
+ g.putImageData(pixels,0,0)
+ plainSprite=src
  return src
 }
 const poseCache=new Map()
@@ -4544,7 +4577,7 @@ function stock(old=false,now=Date.now()){
  const since=r=>old?now-r.interval*Math.ceil(r.cap/r.amount):now
  return {year:old?oldYears:year.initial,yearAt:since(year),themeAt:since(theme),miss:0,auto:true}
 }
-function newTreat(left=distribution.theme.initial,years=0,next=1+Math.floor(Math.random()*9)){
+function newTreat(left=distribution.theme.initial,years=0,next=pick(themePacks)){
  return {left,gap:0,sure:false,years,mode:'year',theme:0,next,turn:false,stock:stock()}
 }
 // 保留旧字段和版本号。旧版只认识 0 至 4 的 gap，新版从 stock.miss 接着计数。
@@ -4558,6 +4591,12 @@ function upgrade(s){
    t.stock=stock(true);t.stock.miss=t.gap
    t.mode='mix'
  }else if(t&&validTreat(t)&&!t.stock.auto)addWaiting(t)
+ // 选过或排到已经停掉的主题包，改回随机。
+ if(s?.treat&&validTreat(s.treat)){
+   const bag=s.treat
+   if(packs[bag.theme].page)bag.theme=0
+   if(packs[bag.next].page)bag.next=pick(themePacks)
+ }
  return s
 }
 // 以前要点领取，最多等着 16 包年包和 6 包主题包。改成自动以后，等着的一次加进手里。
@@ -4670,7 +4709,8 @@ function remember(state,card){
 }
 const packs=[
  {name:'咩咩年包',cover:40,hue:0,desc:'全部 '+catalog.length+' 种小羊都能开到'},
- {name:'牧场包',cover:0,hue:148,desc:'偏爱草原和山间的小羊',groups:[0,1]},
+ // 基础小羊只从年包和别的主题包里来，不再单独出包。位置留着：存档里的奖励编号、相框和旧记录都按它算。
+ {name:'牧场包',page:'基础小羊',cover:0,hue:148,desc:'偏爱草原和山间的小羊',groups:[0,1]},
  {name:'年夜饭包',cover:61,hue:26,desc:'偏爱饭桌、大院和年货',groups:[3,4,14]},
  {name:'上班包',cover:101,hue:232,desc:'偏爱小镇、上班和代码搭子',groups:[2,5,15]},
  {name:'山羊队包',cover:201,hue:151,desc:'偏爱山羊队和运动小羊',groups:[10,20]},
@@ -4692,6 +4732,9 @@ const moved=[
  [8,141,142,143,144,145,146,147,148,149,150,151,152,156,164,180], // 魔术、忍者、武侠、太空、海盗、骑士、侦探、吸血鬼、美人鱼、小丑、魔法、恐龙、船长、弹幕、齐天
  [9,181] // 玉兔
 ]
+// 还能选、能随机到的主题包。
+const themePacks=packs.map((_,k)=>k).filter(k=>k&&!packs[k].page)
+const pageName=k=>packs[k].page||packs[k].name
 // 每只羊的主题包，0 表示只从全卡池出。抽卡、图鉴和收集册都读这张表。
 const homePack=catalog.map(s=>Math.max(0,packs.findIndex(p=>p.groups?.includes(s.group))))
 for(const [pack,...ids] of moved)for(const id of ids)homePack[id]=pack
@@ -4774,7 +4817,7 @@ function openNext(state){
  const cards=openPack(state,theme)
  t.turn=!theme
  // 随机主题不连着两次相同。
- if(theme&&!chosen)t.next=1+(theme+Math.floor(Math.random()*(packs.length-2)))%(packs.length-1)
+ if(theme&&!chosen)t.next=pick(themePacks.filter(k=>k!==theme))
  if(chosen)for(const c of cards)c.chosen=true
  state.last=cards
  state.pending=0
@@ -4883,7 +4926,7 @@ function packRibbon(ctx,title,edge){
 // 所有包共用一种铝箔袋，只换颜色和封面羊。整只包以 x=57、y=68 左右上下对称。
 function foilTones(theme){
  if(!theme)return {side:'#d92233',pattern:red,main:'#f84732',light:'#ff6442',shine:'#ff9972',dark:wine}
- const hex=['','#2f8a63','#c4552f','#3568b4','#1f7f88','#5d4cb4','#ad4676','#15918a','#8a48a0','#d2606e'][theme<0?1:theme]
+ const hex=theme<0?'#c98a16':['','#2f8a63','#c4552f','#3568b4','#1f7f88','#5d4cb4','#ad4676','#15918a','#8a48a0','#d2606e'][theme]
  const mix=(to,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-k)+parseInt(to.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('')
  return {side:mix(ink,.2),pattern:mix(ink,.12),main:hex,light:mix(white,.22),shine:mix(white,.42),dark:mix(ink,.45)}
 }
@@ -4925,8 +4968,8 @@ function packet(theme=0){
  }
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'
  if(theme<0){
-   ctx.drawImage(frontSheepShadow(),14,24,84,80)
-   ctx.save();ctx.translate(78,25);ctx.scale(2,2)
+   ctx.drawImage(plainSheep(),14,24,84,80)
+   ctx.save();ctx.translate(52,51);ctx.scale(2,2)
    pen(c).stamp('..kkkkk../.kyyyyyk./kyywwwyyk/kyykkkyyk/.kk..kyyk/....kyyk./...kyyk../...kyyk../....kk.../...kyyk../...kyyk../....kk...',0,0,{k:ink,y:gold,w:cream})
    ctx.restore()
  }else ctx.drawImage(sheep(catalog[packs[theme].cover]),14,21,88,84)
@@ -5311,7 +5354,9 @@ function drawResident(ctx,s,pose,facing='right'){
  }
  // 滑动时不做细缩放，停下后下一帧就恢复。
  if(performance.now()<coastUntil)ctx.imageSmoothingEnabled=false
- ctx.drawImage(print,-25,-42,50,48)
+ const scale=sheepScale(s)
+ ctx.imageSmoothingEnabled=false
+ ctx.drawImage(print,-25*scale,-42*scale,50*scale,48*scale)
 }
 
 let panFrame=0
@@ -5501,6 +5546,8 @@ function drawField(t,advance=true){
    else if(!reduced&&hasTrick(actor)&&beat<8&&!hop&&!(walk&&actor.group===10))pose=actionFrames[beat]
    if(a.custom||hop||yardActors.length<=60){
      const sprite=a.custom?a.custom(pose):sheep(actor,pose,facing)
+     const scale=sheepScale(actor)
+     ctx.scale(scale,scale);ctx.imageSmoothingEnabled=false
      inkSprite(ctx,sprite,-22,-39,44,42,hop?'halo':'trim')
    }else drawResident(ctx,actor,t<coastUntil?0:pose,facing)
    ctx.restore()
@@ -6164,7 +6211,7 @@ function prizeList(){
  const list=[]
  for(let k=1;k<packs.length;k++){
    const n=pageCount(k)
-   pageGoals[k].forEach((goal,i)=>list.push({key:'page-'+k+'-'+(i+1),page:k,step:i+1,done:n>=goal,coins:prizeCoins[i],title:packs[k].name+(i===2?'集齐了':'集到 '+goal+' 只')}))
+   pageGoals[k].forEach((goal,i)=>list.push({key:'page-'+k+'-'+(i+1),page:k,step:i+1,done:n>=goal,coins:prizeCoins[i],title:pageName(k)+(i===2?'集齐了':'集到 '+goal+' 只')}))
  }
  for(const m of moments)list.push({key:'egg-'+m.key,egg:m.key,done:complete(m),...eggPrize(m),title:'彩蛋 · '+m.title})
  list.push({key:'egg-all',done:moments.every(complete),coins:888888,title:moments.length+' 个彩蛋都见过了'})
@@ -6182,7 +6229,7 @@ function awardPrizes(){
  }
  return fresh
 }
-const prizeText=p=>p.title+'，'+[p.step===1||p.packs?'主题包 +1':p.step===2?themeName(p.page)+'相框':'',p.coins?'羊币 +'+money(p.coins):''].filter(Boolean).join('，')
+const prizeText=p=>p.title+'，'+[p.step===1||p.packs?'主题包 +1':p.step===2?photoEffects[p.page+7]+'相框':'',p.coins?'羊币 +'+money(p.coins):''].filter(Boolean).join('，')
 // 开包以外达成的，锁里先读最新存档再给，两个标签页不会各发一次。
 function settlePrizes(late=false){
  return settle(()=>{
@@ -6237,7 +6284,7 @@ function meetNeighbors(actors,t,dragged=null){
  }
 }
 function openSeries(index){
- if(!packs[index])return
+ if(!themePacks.includes(index))return
  if(!state.treat.left){toast('开年包会送主题包，到时再来选');return}
  setPlan('theme',index)
  preparePack(1)
@@ -6245,7 +6292,7 @@ function openSeries(index){
 // 记录只读原来的 book 和 discoveries。主题归属也包括从旧系列单独调包的羊。
 // 这五只只在全卡池。以后归入主题的羊会自动离开年包记录。
 const rareOnly=new Set([192,193,195,196,198])
-const leafNames=['难得一见',...packs.slice(1).map(p=>p.name),'年包','彩蛋']
+const leafNames=['难得一见',...packs.slice(1).map((_,i)=>pageName(i+1)),'年包','彩蛋']
 const yearLeaf=packs.length
 const leafFor=s=>homePack[s.id]||(rareOnly.has(s.id)?0:yearLeaf)
 const eggLeaf=leafNames.length-1
@@ -6260,7 +6307,7 @@ function rewardsFor(k){
  const n=pageCount(k),goals=pageGoals[k],i=goals.findIndex((_,j)=>!state.prizes?.includes('page-'+k+'-'+(j+1)))
  const total='<strong>全部已集 '+n+' / '+goals[2]+'</strong>'
  if(i<0)return '<div class="goal won"><b>三版都集齐了</b>'+total+'<em>集齐</em></div>'
- const goal=goals[i],extra=['主题包 ×1、',themeName(k)+'相框、',''][i]
+ const goal=goals[i],extra=['主题包 ×1、',photoEffects[k+7]+'相框、',''][i]
  return '<div class="goal">'+rewardBadge({step:i+1,page:k})+'<span><b>第'+'一二三'[i]+'版 '+n+' / '+goal+'</b>'+total+
    '<small>集满 '+goal+' 只得'+extra+'羊币 '+money(prizeCoins[i])+'</small></span><i style="width:'+Math.min(100,n/goal*100)+'%"></i></div>'
 }
@@ -6459,7 +6506,8 @@ function walkIn(t){
    ctx.save();ctx.translate(x,y-h)
    const dx=tx-160+f.lane*10*Math.PI*Math.cos(Math.PI*p)
    const facing=orient(ctx,catalog[f.card.id],dx<0)
-   ctx.imageSmoothingEnabled=true
+   const scale=sheepScale(f.card)
+   ctx.scale(scale,scale);ctx.imageSmoothingEnabled=false
    inkSprite(ctx,sheep(model(f.card),frame,facing),-22,-39,44,42)
    ctx.restore()
    if(f.a.v)guestBadge(ctx,f.a.v,x,y-h-41)
@@ -6824,22 +6872,29 @@ function sockOrbit(p){
 function collectionPrint(k){
  const team=catalog.filter(s=>!k||homePack[s.id]===k&&s.rank<4)
  const cols=k?Math.ceil(Math.sqrt(team.length)):16,size=Math.floor(984/cols)
- const c=surface(1080,480+size*Math.ceil(team.length/cols)),{ctx,r,star}=pen(c)
+ const link=toy?'':gameLink(),foot=link?225:0
+ const c=surface(1080,480+foot+size*Math.ceil(team.length/cols)),{ctx,r,star}=pen(c)
  const {main,dark,light}=foilTones(k),h=c.height
  r(0,0,1080,h,dark);r(9,9,1062,h-18,gold);r(16,16,1048,h-32,main)
  for(let x=40;x<1060;x+=40)for(let y=40;y<h-32;y+=40)star(x,y,light,5)
  const label=(str,y,n,color)=>{ctx.textAlign='center';ctx.fillStyle=color;ctx.font='900 '+n+'px sans-serif';ctx.fillText(str,540,y,955)}
- const title=k?themeName(k)+'包集齐了！':catalog.length+' 种小羊，全都到家了！'
+ const title=k?pageName(k)+'集齐了！':catalog.length+' 种小羊，全都到家了！'
  label('像素小羊   ✦   收集册',95,40,cream)
  label(title,216,86,dark);label(title,209,86,cream)
  label(new Date().toLocaleDateString('zh-CN')+'　·　共开了 '+state.packs+' 包',291,38,cream)
- r(32,334,1016,h-435,dark);r(32,326,1016,h-435,gold);r(39,333,1002,h-449,cream)
+ r(32,334,1016,h-435-foot,dark);r(32,326,1016,h-435-foot,gold);r(39,333,1002,h-449-foot,cream)
  ctx.imageSmoothingQuality='high'
  team.forEach((s,i)=>{
    const row=Math.floor(i/cols),width=Math.min(cols,team.length-row*cols)*size
    ctx.drawImage(sheep(model(residentCard(state.book[s.id]))),Math.floor(540-width/2)+i%cols*size,350+row*size,size,size*21/22)
  })
- label('浣石  WATERSTONE',h-46,29,cream)
+ if(link){
+   r(32,h-298,1016,272,dark);r(32,h-306,1016,272,gold);r(39,h-299,1002,258,cream)
+   ctx.textAlign='left';ctx.fillStyle='#633344';ctx.font='900 44px sans-serif'
+   ctx.fillText('扫码开年包，养一圈自己的小羊',72,h-176,690)
+   signature(ctx,['像素小羊'],72,h-117,31)
+   drawQR(ctx,link,905,h-170,250)
+ }else signature(ctx,['像素小羊'],540,h-57,29,'center',cream)
  return {src:c.toDataURL(),title,canvas:c}
 }
 function showCollectionPrint(k,back){
@@ -8241,8 +8296,8 @@ function bagSheet(kind,swap=false){
  if(layer.hidden)packDock()
  const themed=kind==='theme',title=bagNames[kind],last=themed?'年包':'主题包'
  const choices=themed?'<div class="themePicks" role="group" aria-label="选择主题">'+
-   packs.map((p,i)=>btn('choosePlan','<img class="pixel" alt="" src="'+cover(i||-1).toDataURL()+'">'+
-     (i?p.name.slice(0,-1):'随机'),'plain','data-n="'+i+'" aria-pressed="'+(i===state.treat.theme)+'"')).join('')+'</div>':''
+   [0,...themePacks].map(i=>btn('choosePlan','<img class="pixel" alt="" src="'+cover(i||-1).toDataURL()+'">'+
+     (i?themeName(i):'随机'),'plain','data-n="'+i+'" aria-pressed="'+(i===state.treat.theme)+'"')).join('')+'</div>':''
  const heading='<h2 id="bagHeading">'+title+' <span></span></h2>'
  const summary=swap&&!themed?'<h2 id="bagHeading">要接着开年包吗？</h2>':
    (themed?'':'<img class="pixel" alt="" src="'+cover(0).toDataURL()+'">')+
@@ -8332,7 +8387,7 @@ function togglePlans(_,title){
  menu.setAttribute('aria-label','选择主题')
  const option=(i,label)=>btn('choosePlan',label,'secondary',
    'data-n="'+i+'" aria-pressed="'+(i===t.theme)+'"','small')
- menu.innerHTML=option(0,'随机主题包')+'<div class="themeNames">'+packs.slice(1).map((p,i)=>option(i+1,p.name+'<small>'+pageCount(i+1)+'/'+pageGoals[i+1][2]+'</small>')).join('')+'</div>'+
+ menu.innerHTML=option(0,'随机主题包')+'<div class="themeNames">'+themePacks.map(i=>option(i,packs[i].name+'<small>'+pageCount(i)+'/'+pageGoals[i][2]+'</small>')).join('')+'</div>'+
    (t.left?'':'<p>开年包有机会送主题包，可以先选。</p>')
  title.setAttribute('aria-expanded','true')
  ;(layer.hidden?$('.shell'):screenBox).append(menu)
@@ -10224,7 +10279,8 @@ function inspect(c,back=close){
      modal('detail',series[s.group],'<div class="note">'+tag(s.rank)+'　？？？</div><p>第一次见面时，才会揭晓它的名字。</p>',btn('one','去开包','primary'),back)
      return
    }
-   modal('detail',series[s.group],'<div class="scroll"><div class="note">'+tag(s.rank)+'　'+s.name+'　·　尚未收集</div><p>'+s.quote+'</p><p class="sub">'+(homePack[s.id]?'更常出现在'+packs[homePack[s.id]].name+'，年包也能开到。':'拆开年包，接它回家。')+'好友的访客只来做客。</p></div>',(homePack[s.id]&&state.treat.left?btn('teamPack','拆'+packs[homePack[s.id]].name,'primary','data-n="'+homePack[s.id]+'"'):btn('one','开一包','primary')),back)
+   const from=themePacks.includes(homePack[s.id])?homePack[s.id]:0
+   modal('detail',series[s.group],'<div class="scroll"><div class="note">'+tag(s.rank)+'　'+s.name+'　·　尚未收集</div><p>'+s.quote+'</p><p class="sub">'+(from?'更常出现在'+packs[from].name+'，年包也能开到。':'拆开年包，接它回家。')+'好友的访客只来做客。</p></div>',(from&&state.treat.left?btn('teamPack','拆'+packs[from].name,'primary','data-n="'+from+'"'):btn('one','开一包','primary')),back)
    return
  }
  const album=s.rank<2?btn('swatchBook',lookStrip(info)+'<span><b>花色手册</b><small>'+Object.keys(info.looks).length+' / 48 种'+(Object.keys(info.looks).length>1?' · 挑一只站羊圈':'')+'</small></span><i></i>','secondary','','swatchEntry'):''
@@ -13692,9 +13748,10 @@ function scenicPicture(canvas,scene,cards,scale){
    if(cards.length<12)i=seatOrder[scene].indexOf(i)
    if(!cards[i])return
    flush()
+   ;({y,w}=photoSeat(cards[i],x,y,w))
    const card=model(cards[i])
    const cv=makeRig(card)
-   out.imageSmoothingEnabled=true;out.imageSmoothingQuality='high'
+   out.imageSmoothingEnabled=false
    out.drawImage(cv,x-w/2,y-w*.5,w,w*cv.height/cv.width)
    cv.width=cv.height=1
    marks[i]={x,y,w}
@@ -13904,6 +13961,7 @@ function festivalPicture(canvas,kind,cards,scale=4){
  function sheepAt(i,x,y,w,dir=1,pose=0,light=''){
    i=index(i)
    if(!cards[i])return
+   ;({y,w}=photoSeat(cards[i],x,y,w,39/44-.48))
    marks[i]={x,y,w}
    oval(x,y+w*.35,w*.36,w*.058,'#25163566')
    flush()
@@ -13922,7 +13980,7 @@ function festivalPicture(canvas,kind,cards,scale=4){
      t.globalCompositeOperation='source-atop';t.fillStyle=gr;t.fillRect(0,0,cv.width,cv.height)
    }
    out.save();out.translate(x,y);out.scale(dir,1)
-   out.imageSmoothingEnabled=true;out.imageSmoothingQuality='high'
+   out.imageSmoothingEnabled=false
    inkSprite(out,cv,-w/2,-w*.48,w,w*cv.height/cv.width,'trim')
    out.restore();cv.width=cv.height=1
  }
@@ -14412,6 +14470,13 @@ function pickAppearance(name,choices,owner,current,commit){
  $('.modalBar button').focus({preventScroll:true})
 }
 
+// 以原站位的脚底为锚，边缘座位只在留白内放大。返回值也用于点按换位。
+function photoSeat(card,x,y,w,foot=39/44-.5){
+ const floor=y+foot*w
+ const room=Math.min(x*2,(384-x)*2,floor/(foot+.5),(512-floor)/(.5-foot))
+ const width=Math.min(w*sheepScale(card),Math.max(w,room))
+ return {x,y:floor-foot*width,w:width}
+}
 const groupCamera=(()=>{
 // 集合只创建照片里的站位，不修改羊圈或收藏。访客不保存到常用阵容。
 const albumKey=storeKey+'.photo.lineup'
@@ -14486,7 +14551,7 @@ function frameBackground(g,n,style,table=0){
 }
 function member(g,canvas,x,y,d,rim){
  g.fillStyle='#48304030';g.beginPath();g.ellipse(x,y+d*.344,d*.31,d*.045,0,0,7);g.fill()
- g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
+ g.imageSmoothingEnabled=false
  inkSprite(g,canvas,x-d/2,y-d*.5,d,d*canvas.height/canvas.width,rim?'trim':'source')
 }
 // 不想打字的，点一下就能用。
@@ -14502,7 +14567,7 @@ async function render(target,list,style,width,watch,animate=false,table=0){
  const g=target.getContext('2d')
  if(!g)throw Error('无法分配画布')
  g.scale(width/384,width/384)
- const n=list.length,plan=positions(n,style)
+ const n=list.length,plan=positions(n,style).map(({x,y,w},i)=>photoSeat(list[i].card,x,y,w))
  if(animate&&!reduced&&n<=30){
    const back=surface(768,1024),bg=back.getContext('2d')
    bg.scale(2,2);frameBackground(bg,n,style,table)
@@ -14559,8 +14624,9 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
  const hasFrame=k=>state.prizes?.includes('page-'+k+'-2')
  // 来图携带的框直接显示，不解锁到本机。
  let effect=shot?.effect||(framePage&&hasFrame(framePage)?framePage+7:0)
- let themed=effect>=8,unique=true,relayPhoto=!!shot,undo=null,words='',tab=shot?'scene':framePage?'frame':'cast',table=shot?.table||0
+ let themed=effect>=8,unique=true,relayPhoto=!!shot,undo=null,tab=shot?'scene':framePage?'frame':'cast',table=shot?.table||0
  let style=shot?.style||(list.length===1?'雪地':'饭桌')
+ let words=style==='饭桌'&&feasts[table].wish||wishes[0]
  const picture=()=>({cards:list.map(a=>photoShape(a.card)),style,effect,table})
  function addToPhoto(cards,replace=false){
    if(!replace){
@@ -14587,9 +14653,6 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
    }catch{toast('本机无法记住阵容，请保存图片')}
  }
  function links(){
-   const prior=lastPhoto()
-   const later=(relayPhoto||!list.length)&&prior&&prior.cards.length>list.length&&list.every(({card},i)=>
-     ['id','look','persona'].every(k=>(card[k]||0)===prior.cards[i][k]))
    const el=$('.photoFoot')
    function link(id,title,fn){
      el.insertAdjacentHTML('beforeend',btn('#'+id,title,'plain'))
@@ -14608,7 +14671,6 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
      list=old.list;style=old.style;effect=old.effect;table=old.table;incoming=old.incoming
      pose()
    })
-   else if(later&&!toy)link('laterPhoto',(relayPhoto?'这张我拍到过 ':'上次那张有 ')+prior.cards.length+' 只，接着拍',()=>groupCamera(()=>pose(),{shot:prior}))
  }
  // 坐不下时先请领头的、喜欢的和品级高的坐，其余的还留在阵容里，换回大场景就回来。
  const seated=()=>{
@@ -14658,13 +14720,28 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
    const onPage=()=>img.isConnected
    let plan=[],selected=-1,job=0,base=null,baseKey='',portion=1
    const release=()=>{if(base)base.width=base.height=1;base=null;baseKey=''}
-   const watcher=new MutationObserver(()=>{if(!onPage()){watcher.disconnect();job++;release()}})
+   // 键盘实际可见区包含输入法候选栏的影响，焦点切到换一句时也保持位置。
+   const viewport=window.visualViewport,body=$('.photoBody')
+   const fitKeyboard=()=>{
+     if(!onPage())return
+     const up=tab==='words'&&viewport&&viewport.height<innerHeight-80
+     body.classList.toggle('typing',!!up)
+     if(up){
+       layer.style.setProperty('--keyboardH',viewport.height+'px')
+       layer.style.setProperty('--keyboardY',viewport.offsetTop+'px')
+     }
+   }
+   const resize=()=>requestAnimationFrame(fitKeyboard)
+   for(const key of ['resize','scroll'])viewport?.addEventListener(key,resize)
+   const watcher=new MutationObserver(()=>{if(!onPage()){watcher.disconnect();job++;release()
+     for(const key of ['resize','scroll'])viewport?.removeEventListener(key,resize)
+     }})
    watcher.observe(screenBox,{childList:true})
    const ready=()=>{msg.textContent=''}
    function label(){
      const m=seated().length
      img.alt=m+' 只小羊的合照'
-     print.textContent=toy?'保存图片':'保存图片，发给好友'
+     print.textContent=toy||join||visitBack?'保存图片':'保存图片，发给好友'
      $('.photoCount').textContent=m<n?sceneName(style)+'坐 '+m+' 只，一共选了 '+n+' 只':toy?n+' 只':
        n>maxGuests?n+' 只都在 · 朋友扫码能来玩':
        n===maxGuests?'坐满 30 只啦，朋友扫码能看这张图':n+' 只 · 朋友扫码还能加 '+(maxGuests-n)+' 只'
@@ -14691,7 +14768,7 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
            base=cv;baseKey=key;plan=result.map((p,i)=>({...p,who:people[i]}))
          }
          const code=joinable()?pictureLink(people.map(a=>photoShape(a.card)),style,effect,table):gameLink()
-         output=pictureFooter(base,toy?'':code,people.length,words|| (people.length===capacity(style)?'新年快乐，常常相见':''))
+         output=pictureFooter(base,toy?'':code,people.length,words)
          portion=base.height/output.height
          // 微信里长按能存的是内嵌图，所以不用临时地址。
          const src=output.toDataURL('image/png')
@@ -14716,47 +14793,41 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
      return b
    }
    function openTab(key){
-     film.querySelector('.frameProof')?.remove()
-     tab=key;panel.className='deskPanel '+key;panel.replaceChildren();label()
+     tab=key;panel.className='deskPanel '+key;panel.replaceChildren();label();fitKeyboard()
      if(key==='scene')for(const s of scenes){
        const full=n>capacity(s)
-       const b=option(sceneName(s)+(full?'<small>坐 '+capacity(s)+' 只</small>':''),s===style,()=>{
+       const caption=s==='饭桌'?'<small>'+feasts[table].name+' <span aria-hidden="true">↻</span></small>':''
+       const b=option(sceneName(s)+(full?'<small>坐 '+capacity(s)+' 只</small>':caption),s===style,()=>{
          // 接来的照片不能把朋友的羊请下去。
          if(full&&relayPhoto){toast(sceneName(s)+'只坐得下 '+capacity(s)+' 只');return}
+         if(style==='饭桌'&&s===style)table=(table+1)%feasts.length
          style=s;openTab(key);draw()
        },full&&relayPhoto?'full':'')
        b.dataset.scene=s
      }
-     if(key==='scene'&&style==='饭桌')option('换桌菜<small>'+feasts[table].name+'</small>',false,()=>{
-       table=(table+1)%feasts.length;openTab(key);draw()
-     },'swapFeast').id='swapFeast'
      if(key==='frame'){
        const toggle=()=>{themed=!themed;openTab(key)}
        photoEffects.forEach((name,i)=>{
          if((i>=8)!==themed)return
          const k=i-7,locked=themed&&!hasFrame(k)
-         const hint=locked?packs[k].name+'集到 '+pageGoals[k][1]+' 只可用':''
-         const b=option((themed?frameSample(k):'<i class="frame'+i+'"></i>')+name,i===effect,()=>{
-           if(locked){
-             film.querySelector('.frameProof')?.remove()
-             film.insertAdjacentHTML('beforeend','<div class="frameProof">'+frameSample(k)+'</div>')
-             const proof=film.querySelector('.frameProof')
-             proof.onclick=()=>openTab(key)
-             print.textContent='返回我的合照'
-             $('.photoCount').textContent=hint
-             return
-           }
+         const hint=locked?pageName(k)+'集到 '+pageGoals[k][1]+' 只可用':''
+         const face=locked?'<span class="frameUnknown">'+art(packs[k].cover)+'<b>?</b></span>':
+           (themed?frameSample(k):'<i class="frame'+i+'"></i>')+name
+         const b=option(face,!locked&&i===effect,()=>{
+           if(locked){$('.photoCount').textContent=hint;return}
            effect=i;openTab(key);draw()
          },locked?'locked':'')
          b.dataset.frame=i
-         if(locked)b.setAttribute('aria-label','预览'+name+'相框，'+hint)
+         if(locked){b.setAttribute('aria-label',hint);b.setAttribute('aria-disabled','true')}
        })
-       option(themed?'普通相框':'主题相框',false,toggle,'frameSet')
+       option(themed?'返回':'<b>?</b>主题相框',false,toggle,'frameSet')
      }
      if(key==='words'){
        panel.innerHTML='<input id="wishText" type="text" autocomplete="off" maxlength="40" placeholder="写一句祝福，印在图上" aria-label="照片上的祝福">'+btn('#nextWish','换一句')+'<p class="deskNote">最多 20 个字。不想打字就点「换一句」</p>'
        const input=byKey('wishText')
        input.value=words
+       input.onfocus=resize
+       byKey('nextWish').onpointerdown=e=>{if(document.activeElement===input)e.preventDefault()}
        let wait
        const commit=()=>{
          const text=cleanNote(input.value)
@@ -14772,7 +14843,7 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
        input.onchange=commit
        byKey('nextWish').onclick=()=>{
          // 摆的是哪里的年夜饭，就先送哪里的说法。
-         const local=style==='饭桌'&&feasts[table].wish,all=[...new Set([local,...wishes].filter(Boolean))]
+         const local=style==='饭桌'&&feasts[table].wish,all=[...new Set([wishes[0],local,...wishes].filter(Boolean))]
          clearTimeout(wait);words=all[(all.indexOf(words)+1)%all.length]
          input.value=words;draw()
        }
@@ -14790,8 +14861,6 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
        if(family.length)option('全家福<small>'+family.length+' 只</small>',false,()=>{
          list=family;rememberCast();pose()
        }).id='family'
-       const prior=lastPhoto()
-       if(prior&&!toy)option('接着上次那张<small>'+prior.cards.length+' 只</small>',false,()=>groupCamera(()=>pose(),{shot:prior})).id='laterPhoto'
        note(n>maxGuests&&!toy?'选 30 只以内，朋友扫码还能把自己的羊加进来':n>1?'点照片里的两只羊，可以换位置':'')
      }
    }
@@ -14828,7 +14897,6 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
      preparePack()
    }
    print.onclick=()=>{
-     if(film.querySelector(".frameProof")){openTab(tab);return}
      if(!list.every(validNow)){pose('有来客回家了，已更新照片');return}
      rememberCast()
      download(img.src,'像素小羊_合照_'+seated().length+'只.png')
@@ -15131,7 +15199,7 @@ function pictureLink(cards,style,effect=0,table=0){
  return gameLink()+'#'+photoCode(cards,style,effect,table)
 }
 // 所有合照都是 3:5，上面照片，下面同样高的一条留给祝福和二维码。
-function pictureFooter(photo,link,n,words=''){
+function pictureFooter(photo,link,n,words=null){
  const k=photo.width/1536,top=photo.height/k,h=512,full=n>=maxGuests
  const cv=surface(photo.width,Math.round((top+h)*k)),g=cv.getContext('2d')
  g.scale(k,k)
@@ -15139,7 +15207,7 @@ function pictureFooter(photo,link,n,words=''){
  g.fillStyle='#fff3d7';g.fillRect(0,top,1536,h)
  g.fillStyle='#9d2436';g.fillRect(0,top,1536,12);g.fillRect(0,top+h-20,1536,20)
  const serif='"Songti SC",STSong,serif'
- const chars=Array.from(words||(!link?'新年快乐':full?'大家都在这儿啦':'给你留了个位置'))
+ const chars=Array.from(words??(!link?'新年快乐':full?'大家都在这儿啦':'给你留了个位置'))
  // 长祝福排两行，尽量在标点后断开。
  let lines=[chars.join('')]
  if(chars.length>10){
@@ -15155,7 +15223,12 @@ function pictureFooter(photo,link,n,words=''){
  g.fillText(!link?'咩咩大院':n>maxGuests?'扫码开年包，养一圈自己的小羊':full?'扫码看合照，也来拍一张':'扫码带一只小羊，接着拍下一张',x,top+(two?318:304))
  g.font='bold 34px sans-serif';g.fillStyle='#ad5b3b'
  signature(g,['像素小羊',n+' 只入镜'],x,top+400,33,link?'left':'center','#a04f35')
- if(link)drawQR(g,link,1260,top+256,496)
+ if(link){
+   // 两道红线的内沿在 12 和 492。白底外框固定，低分辨率也至少空出 14 个实际像素。
+   const side=Math.min(448,480-32/k),cy=top+252
+   g.fillStyle='#fff';g.fillRect(1260-side/2,cy-side/2,side,side)
+   drawQR(g,link,1260,cy,side-4/k)
+ }
  return cv
 }
 let afterPack=null
@@ -15165,12 +15238,6 @@ function resumeAfterPack(go,label='回去拍照',join=false){
 function followPhoto(token,back=close,lead){
  try{groupCamera(back,{shot:readPhoto(token),incoming:true,lead})}
  catch(e){toast(e.message)}
-}
-function lastPhoto(){
- try{
-   const code=localStorage.getItem(photoKey)||localStorage.getItem(storeKey+'.dinner.v1.host')
-   if(code)return readPhoto(code)
- }catch{}
 }
 
 ;
@@ -15242,7 +15309,7 @@ window.addEventListener('popstate',e=>{
  if(!layer.hidden&&location.hash===layer.dataset.hash)armBack()
 })
 layer.addEventListener('click',e=>{
- if((e.target===layer||e.target===screenBox)&&!['seal','tear','reveal'].includes(activeView))stepBack()
+ if((e.target===layer||e.target===screenBox)&&!['seal','tear','reveal','groupCamera','groupPick','appearance','studio'].includes(activeView))stepBack()
 })
 function returnCollection(){
  const y=$('.scroll').scrollTop,q=$('#memorySearch')?.value||''
