@@ -4791,6 +4791,9 @@ function openPack(state,theme=0){
  if(theme)fillTheme(sheep,theme)
  const cards=sheep.map(s=>newCard(s))
  cards.sort((a,b)=>catalog[a.id].rank-catalog[b.id].rank)
+ // 五只都很普通时，最后一只的特质换成 SR 的，每包总有一只稍微好一点。
+ // N、R 只能带一个特质，多加会让存档和串门码读不出来。
+ if(cards.every(c=>best(c)<2))cards[4].traits=[trait(2,catalog[cards[4].id])]
  state.dry=cards.some(c=>catalog[c.id].rank===4)?0:(state.dry||0)+1
  state.packs=pack
  const result=cards.map(card=>{const c={...card,theme,pack};return {...c,count:remember(state,c)}})
