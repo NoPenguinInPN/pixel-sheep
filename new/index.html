@@ -831,6 +831,9 @@ footer button.plain{font-size:12px}
 #planMenu .themeNames{grid-template-columns:repeat(3,minmax(0,1fr))}
 #planMenu button{font-size:15px;min-height:44px;padding:4px 2px;min-width:0}
 #planMenu button[aria-pressed=true]{background:#ffdd7c;box-shadow:inset 0 -4px #efa749,0 3px var(--dark);border-color:var(--berry);color:#871c2e}
+#planMenu .themeNames button{flex-direction:column;gap:0;line-height:1.25}
+#planMenu .themeNames small{display:block;font-size:12px;opacity:.75;font-weight:700}
+.allDone{text-align:center;font-weight:900;font-size:18px;color:var(--berry);margin:10px 0}
 #planMenu p{font-size:14px;color:var(--berry);text-align:center;margin-top:12px}
 
 
@@ -4178,18 +4181,19 @@ function trait(rank,s,avoid){
 }
 function traitValue(t){return t.rank===4&&t.idx===2?100000000:bonus[t.rank]}
 // 能力跟特质走。翻牌、回看和拜访只读，不会重复发放。
+// 送主题包只留给 UR 特质。SSR 特质几乎每包都有，也送的话六成年包都带主题包。
 function ability(t){
  return t.rank===4?['gold','lucky2','jackpot','seek','reset'][t.idx]:
-   t.rank===3?['cash','lucky','seek','cash','lucky','seek'][t.idx]:''
+   t.rank===3?['cash','cash','seek','cash','cash','seek'][t.idx]:''
 }
-const abilityText={gold:'羊币 +888,888',lucky2:'下一包年包送主题包',jackpot:'羊币 +1 亿',seek:'下次优先遇见新羊',reset:'下一包年包送主题包',lucky:'下一包年包送主题包',cash:'羊币 +8,888'}
+const abilityText={gold:'羊币 +888,888',lucky2:'下一包年包送主题包',jackpot:'羊币 +1 亿',seek:'下次优先遇见新羊',reset:'下一包年包送主题包',cash:'羊币 +8,888'}
 function trigger(state,c){
  const receipts=[]
  for(const t of c.traits){
    const key=ability(t)
    if(!key)continue
    let msg=abilityText[key]
-   if(key==='reset'||key==='lucky'||key==='lucky2')state.treat.sure=true
+   if(key==='reset'||key==='lucky2')state.treat.sure=true
    if(key==='seek'){
      if(Object.keys(state.book).length===catalog.length)msg='图鉴已集齐'
      else if(state.seek)msg='寻羊铃已亮'
@@ -5005,7 +5009,7 @@ function drawField(t,advance=true){
    if(walk&&pose===0)pose=4
    let hop=a.lift?Math.max(0,1-(t-a.lift)/520):0
    if(t<a.showAt)return
-   if(moving?.a===a){e(a.x,a.y-1,18,5,tableZone(a.x,a.y)?red:cream);star(a.x,a.y-44,gold,3)}
+   if(moving?.a===a){e(a.x,a.y-1,18,5,tableZone(a.x,a.y)&&!tableSeat(a)&&!teamSeat(a)?red:cream);star(a.x,a.y-44,gold,3)}
    const y=a.y-(pose===1?1:0)-Math.round(10*Math.sin(hop*Math.PI))
    e(a.x,a.y-1,14,2,'#32885686')
    ctx.save();ctx.translate(a.x,y)
@@ -5330,7 +5334,7 @@ function updateEdge(){
 function dropSheep(cancel){
  const {a,active,origin}=moving
  moving=null
- if(active&&!cancel&&!a.v&&dropIntoSeat(a,performance.now())){sound('step');drawField(performance.now(),false);return}
+ if(active&&!cancel&&dropIntoSeat(a,performance.now())){sound('step');drawField(performance.now(),false);return}
  if(active&&!cancel&&!tableZone(a.x,a.y)){
    if(a.scene||a.v||isPlayer(a.id)||a.paused||a.returned){
      releaseSeat(a);drawField(performance.now(),false);return
@@ -5385,7 +5389,11 @@ function dropSheep(cancel){
      else comboTimer=setTimeout(check,1250)
    }else meetNeighbors(yardActors,now,a)
    sound('step');drawField(now,false);return
- }else if(!cancel)toast('这里正热闹，放旁边一点吧')
+ }else if(!cancel){
+   const table=!a.scene&&onVacancy(a.x,a.y-12),team=!a.scene&&acts.find(c=>c.kind==='team'&&c.cast.includes(null)&&Math.abs(a.x-c.x)<c.width&&Math.abs(a.y-c.y)<c.down)
+   // 从位子上拎起来又放回原处，不用说话。
+   if(!a.scene||Math.abs(a.x-a.scene.x)>=a.scene.width)toast(table?'这个位子等的是'+catalog[tableKinds[table.kind].id].name:team?'这局等的是会开黑的羊':'这里正热闹，放旁边一点吧')
+ }
  ;[a.x,a.y]=origin
  drawField(performance.now(),false)
 }
@@ -6112,7 +6120,7 @@ const tableKinds={
  cards:{id:deckId,full:4,short:2,ask:'差一个',games:{3:'斗地主',4:'掼蛋'}}
 }
 const tableTime={wait:40000,fetch:3500,play:150000,leave:1500,ask:30000}
-const newTable=kind=>({kind,phase:'off',since:0,seats:[],passer:null,recent:[],game:''})
+const newTable=kind=>({kind,phase:'off',since:0,seats:[],passer:null,recent:[],game:'',row:null,on:false})
 // 来客先入座，自家的补后面。多出来的照常在草地上走。
 function tableSeats(kind,own,guests){
  const {id,full}=tableKinds[kind]
@@ -6198,9 +6206,17 @@ function sceneCount(show,visits,unique){
  const ids=visits.map(v=>decode(v.code).id)
  return show.reduce((n,id)=>n+(isPlayer(id)?tableCopies(id,ids.filter(k=>k===id).length,unique):1),visits.length)
 }
-function station(c,x,y,width,now){
- c.x=x;c.y=y;c.width=width
+// 牌桌和其他场面一起按行排，左右错开，旁边留出半边草地。占了哪一行就一直在那，别处散场也不挪。
+function takeRow(c){
+ for(let r=0;c.row==null;r++)if(![...games,...acts].some(d=>d.row===r))c.row=r
+ c.x=c.row%2?232:88;c.y=148+c.row*138
+}
+function station(c,now){
+ takeRow(c);c.width=74
  circles.push(c)
+ // 有人离席、入座，桌子照旧摆着，只有换玩法才重新发牌。
+ if(c.on&&!c.change)return
+ c.on=true
  const start=reduced?now-3000:Math.max(stageFree,now)
  stageFree=start+1500
  c.start=start
@@ -6232,12 +6248,16 @@ function planGames(show,visits,now){
    for(const a of own)if(!take.has(a))extras.push(a)
  }
  const active=games.filter(c=>c.cast.length)
- for(const [j,c] of active.entries()){
-   station(c,active.length===1?160:84+j*152,139,74,now)
+ for(const c of games)if(!c.cast.length){c.row=null;c.on=false}
+ for(const c of active){
+   const open=c.on&&!c.change
+   station(c,now)
    c.cast.forEach((a,i)=>{
      const [x,y]=chair(c,i)
      a.x=a.homeX=x;a.y=a.homeY=y
-     a.from=prev.get(seatKey(a))||[x+(x<c.x?-9:9),y+28]
+     const old=prev.get(seatKey(a))
+     a.from=old||[x+(x<c.x?-9:9),y+28]
+     if(open)a.sitAt=old&&Math.hypot(old[0]-x,old[1]-y)<8?-Infinity:now
      a.i=i;a.scene=c
    })
  }
@@ -6273,13 +6293,36 @@ function chair(c,i){
    c.cast.length===4?[[0,-32],[-46,9],[46,9],[0,49]][i]:[[-31,-18],[31,-18],[0,44]][i]
  return [c.x+dx,c.y+dy]
 }
+// 牌友拖回自己那桌的空位。桌子还没摆，拖到另一只牌友旁边也能开局。
+function tableSeat(a){
+ if(!isPlayer(a.id)||a.scene)return null
+ const c=games.find(c=>tableKinds[c.kind].id===a.id)
+ if(c.cast.length)return c.cast.length<4&&Math.abs(a.x-c.x)<c.width+12&&Math.abs(a.y-c.y)<88?[a]:null
+ const pal=yardActors.find(b=>b!==a&&b.id===a.id&&Math.hypot(a.x-b.x,a.y-b.y)<60)
+ const free=c.own.length+c.guests.length+[a,pal].filter(b=>b&&released.has(seatKey(b))).length
+ return pal&&free>=tableKinds[c.kind].short?[a,pal]:null
+}
+function sitDown(list){
+ for(const a of list)released.delete(seatKey(a))
+ setYard(false)
+}
+// 压着别的羊就往旁边让一点，不然底下那只抓不到。
+function openSpot(a){
+ const near=yardActors.filter(b=>b!==a&&!b.scene&&Math.abs(b.y-a.y)<90)
+ for(let r=0;r<=44;r+=4)for(let i=0;i<16;i++){
+   const x=Math.round(a.x+Math.cos(i*Math.PI/8)*r),y=Math.round(a.y+Math.sin(i*Math.PI/8)*r)
+   if(x>=22&&x<=298&&y>=85&&y<=Math.min(228+meadowEnd,maxSpotY)&&!inCircle(x,y)&&near.every(b=>Math.hypot(x-b.x,(y-b.y)*1.12)>=26))return [x,y]
+ }
+ return [a.x,a.y]
+}
 function releaseSeat(a){
+ ;[a.x,a.y]=openSpot(a)
  released.set(seatKey(a),[a.x,a.y])
  setYard(false)
 }
 function resetGames(){
  games.forEach(resetTable)
- released.clear();circles=[];acts=[];bench=[];fourth=null;speech=null
+ released.clear();teamRest=0;circles=[];acts=[];bench=[];fourth=null;speech=null
 }
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)resetGames()
@@ -6324,7 +6367,7 @@ function stepGames(t){
  }
 }
 function onVacancy(x,y){
- return games.some(c=>{
+ return games.find(c=>{
    if(!c.cast?.length||!['wait','fetch'].includes(c.phase))return false
    const [u,v]=chair(c,c.cast.length)
    return Math.abs(x-u)<21&&y<=v+2&&y>v-38
@@ -6414,11 +6457,13 @@ function drawGame(c,t,p=null){
  const drawOne=(a,i)=>{
    if(a===moving?.a||t<a.showAt)return
    const passer=a===c.passer,seat=chair(c,i)
+   // 开局后才坐下的，按自己入座的时间走过来。
+   const sits=a.sitAt!=null&&p==null&&!reduced,came=sits?(t-a.sitAt)/strollTime(a.from,seat)*1400:age
    let [x,y]=seat,pose=0,face=c.game?'stern':'sleepy'
    if(changing&&age<380&&i<3){
      ;[x,y]=a.from;face="open"
-   }else if(!passer&&age<1400){
-     ;[x,y]=slide(a.from,seat,(age-(changing?380:0))/1000)
+   }else if(!passer&&came<1400){
+     ;[x,y]=slide(a.from,seat,sits?came/1400:(age-(changing?380:0))/1000)
      face=changing?'open':'happy';pose=age>0&&age%340<170?1:4
    }else if(fetch&&(passer||i===c.pull)){
      const stop=chair(c,n-1),side=c.origin[0]>c.x?-1:1
@@ -6488,7 +6533,7 @@ function drawSpeech(){
 const teamIds='五排 掉线 补位 蹲草丛 忘关麦 带路 等我回来 再来一把 鼠鼠 猛攻 跑刀 见好就撤 背包只剩一格'.split(' ').map(n=>sheepId(n+'羊'))
 const foods=catalog.filter(s=>/香菜|大白菜|大葱|蘑菇|腊肠|大蒜|花生|年糕|饺子|炸酥肉|荷包蛋|小笼包/.test(s.name)).map(s=>s.id)
 const potId=sheepId('火锅羊'),danceId=sheepId('广场舞羊'),herbId=sheepId('香菜羊')
-let acts=[],bench=[],fourth=null,nextAct=0
+let acts=[],bench=[],fourth=null,nextAct=0,teamRest=0
 // 一圈羊连影子占这么大，外面的羊照常走动。
 const actZone={width:66,up:44,down:56}
 const seated=c=>c.cast.filter(Boolean)
@@ -6515,13 +6560,18 @@ function planActs(show,visitors,now){
  // 走了一两只就空着位子等人，剩不到三只才散。
  acts=acts.filter(c=>{
    const left=c.seats.map(k=>pool.has(k)&&!used.has(k)?k:null),n=left.filter(Boolean).length
-   if(n<(c.kind==='team'?3:left.length))return false
+   if(n<(c.kind==='team'?3:left.length)){
+     // 刚被拖散的，过一阵再约下一局。
+     if(c.kind==='team'&&c.seats.some(k=>released.has(k)))teamRest=now+20000
+     return false
+   }
    c.seats=left
    left.forEach(k=>k&&used.add(k))
    return true
  })
  const has=kind=>acts.some(c=>c.kind===kind)
  const squad=()=>{
+   if(now<teamRest)return null
    const ids=[...new Set(teamIds.filter(id=>pick([id])))]
    return ids.length>=5?cast('team',pick(ids.slice(0,5))):null
  }
@@ -6541,16 +6591,13 @@ function planActs(show,visitors,now){
  const lone=teamIds.filter(id=>pick([id]))
  fourth=!has('team')&&lone.length===4?lone[0]:null
  for(const c of acts){
-   if(c.spot==null)c.spot=[0,1,2,3,4,5].find(k=>!acts.some(d=>d.spot===k))
-   placeAct(c,tables)
+   placeAct(c)
    circles.push(c)
  }
 }
-// 左右错开往下排，每处旁边都留半边空地。
-function placeAct(c,tables=games.filter(g=>g.cast?.length).length){
- const x=c.spot%2?232:88,y=(tables?290:148)+c.spot*138
- if(c.x!==x||c.y!==y)c.fresh=true
- Object.assign(c,actZone,{x,y})
+function placeAct(c){
+ takeRow(c)
+ Object.assign(c,actZone)
  if(c.fresh)c.start=Infinity
 }
 function bindActs(actors,prev){
@@ -6598,9 +6645,14 @@ function joinSeat(c,a,i,t){
  stageFree=t+900
 }
 // 会玩的羊拖到缺人的一组旁边，松手就入座。
+function teamSeat(a){
+ if(a.v||!teamIds.includes(a.id))return null
+ return acts.find(c=>c.kind==='team'&&Math.abs(a.x-c.x)<c.width+16&&a.y>c.y-c.up-10&&a.y<c.y+c.down+10&&c.cast.some(b=>!b)&&!seated(c).some(b=>b.id===a.id))
+}
 function dropIntoSeat(a,t){
- if(!teamIds.includes(a.id))return false
- const c=acts.find(c=>c.kind==='team'&&Math.abs(a.x-c.x)<c.width+16&&a.y>c.y-c.up-10&&a.y<c.y+c.down+10&&c.cast.some(b=>!b)&&!seated(c).some(b=>b.id===a.id))
+ const table=tableSeat(a)
+ if(table){sitDown(table);return true}
+ const c=teamSeat(a)
  if(!c)return false
  released.delete(seatKey(a));a.paused=false
  joinSeat(c,a,c.cast.findIndex(b=>!b),t)
@@ -6613,6 +6665,10 @@ function stepActs(t){
    c.start=reduced?t-9000:t+250
    for(const a of seated(c))a.go=reduced?-Infinity:c.start
    stageFree=c.start+(reduced?0:c.walk+500)
+ }
+ if(teamRest&&t>teamRest&&!moving&&!showcase&&!arrivals.length){
+   teamRest=0
+   setTimeout(()=>{if(layer.hidden&&!moving)setYard(false)})
  }
  if(moving||showcase||arrivals.length||t<stageFree||!acts.length&&!fourth)return
  if(fourth&&!fourth.scene&&Math.abs(fourth.y-yardOffset-yardView/2)<yardView/2&&t-(lastAsk.by.team??-Infinity)>30000&&t-lastAsk.at>4000&&!speech){
@@ -6627,7 +6683,7 @@ function stepActs(t){
    const old=acts.shift()
    for(const a of seated(old))walkHome(a,t)
    bench.push(old)
-   next.spot=old.spot;next.fresh=true
+   next.row=old.row;old.row=null;next.fresh=true
    placeAct(next)
    acts.push(next);circles[circles.indexOf(old)]=next
    next.cast.forEach((a,i)=>takeSeat(next,a,i,[a.x,a.y]))
@@ -7425,16 +7481,21 @@ function paintPair(node,d=delivery(state.treat)){
  const resume=state.pending!==null
  const label=resume?'继续翻牌':!n?d.ready||other?'领取并开包':countdown(d.selected.wait)+' 后可开':
    node.dataset.place==='recap'?'再开一包':'开一包'
- const many=runSize(n)
+ const many=runSize(n)||(resume||other?0:runSize(withDelivery(t,d)))
+ const claimFirst=many&&!runSize(n)
  const hint=t.mode==='mix'?'<small>混着开</small>':other?'<small>'+bagNames[other]+'</small>':''
  for(const [button,title] of [[one,label],[five,many&&many<mostPacks?'开 '+many+' 包':'五连开']]){
-   const html='<span>'+title+'</span>'+hint
+   const html='<span>'+title+'</span>'+(claimFirst&&button===five?'<small>先领取再开</small>':hint)
    if(button.innerHTML!==html)button.innerHTML=html
  }
  one.disabled=!resume&&!n&&!d.ready&&!other
  five.setAttribute('aria-disabled',String(!many))
  five.classList.toggle('primary',!many||many===mostPacks)
  five.classList.toggle('secondary',many>0&&many<mostPacks)
+}
+// 手上的加上待领的，只算选中的那几种。
+function withDelivery(t,d=delivery(t)){
+ return available(t)+(t.mode==='theme'?0:d.year)+(t.mode==='year'?0:d.theme)
 }
 const bagNames={year:'年包',theme:'主题包'}
 // 只选了一种又正好开完，手上另一种还有，就直接接着开那一种。
@@ -7455,7 +7516,12 @@ function requestPacks(many=false,hand=null){
  if(state.pending!==null){reveal();return}
  useOtherBag()
  const t=state.treat
- const n=many?runSize(available(t)):1
+ let n=many?runSize(available(t)):1
+ // 手上不够、待领的够，点五连开就先领。
+ if(!n&&runSize(withDelivery(t))){
+   claimPacks().then(()=>{const k=runSize(available(state.treat));if(k)preparePack(k)})
+   return
+ }
  if(!n){toast(available(t)?'只剩 1 包，点左边打开':delivery(t).ready?(t.mode==='theme'?0:delivery(t).year)+(t.mode==='year'?0:delivery(t).theme)>1?'先把送来的包领了':'只送来 1 包，点左边打开':'选中的包用完了，等下一批送到');return}
  handPack=hand
  if(!available(t)){
@@ -7534,7 +7600,7 @@ function togglePlans(_,title){
  menu.setAttribute('aria-label','选择主题')
  const option=(i,label)=>btn('choosePlan',label,'secondary',
    'data-n="'+i+'" aria-pressed="'+(i===t.theme)+'"','small')
- menu.innerHTML=option(0,'随机主题包')+'<div class="themeNames">'+packs.slice(1).map((p,i)=>option(i+1,p.name)).join('')+'</div>'+
+ menu.innerHTML=option(0,'随机主题包')+'<div class="themeNames">'+packs.slice(1).map((p,i)=>option(i+1,p.name+'<small>'+pageCount(i+1)+'/'+pageGoals[i+1][2]+'</small>')).join('')+'</div>'+
    (t.left?'':'<p>开年包有机会送主题包，可以先选。</p>')
  title.setAttribute('aria-expanded','true')
  ;(layer.hidden?$('.shell'):screenBox).append(menu)
@@ -8199,7 +8265,7 @@ function clueMotif(canvas,s,p){
 // 小道具在两侧和脚边落下，中间为羊脸留白。
 function skillArt(panel,key,rank,idx){
  if(!key||reduced||!panel)return
- const gift=['lucky','lucky2','reset'].includes(key)?icon('themeGift'):null
+ const gift=['lucky2','reset'].includes(key)?icon('themeGift'):null
  const canvas=playFlourish(panel,'skillArt',rank===4?1990:1420,({ctx:g,r,e,o,box,line,star},p)=>{
    const coin=(x,y,angle)=>{
      const w=Math.max(1,Math.round(6*Math.abs(Math.cos(angle))))
@@ -8216,16 +8282,17 @@ function skillArt(panel,key,rank,idx){
        line(159,82,163,86,cream,2);line(163,86,171,78,cream,2)
      }
    }else if(rank===3&&idx===4){
-     // 红包磁铁。赠包从远端被吸过来。
-     const a=phase01(p,.14,.7)**2
+     // 红包磁铁。羊币从远端一枚接一枚被吸过来。
      for(const d of [-1,1]){
        const x=160+d*9
        box(x-4,38,8,26,red,wine);r(x-4,38,8,7,white)
      }
      r(147,60,26,9,red)
-     const x=18+130*a,y=80+30*Math.sin(a*Math.PI)-10*a
-     g.drawImage(gift,Math.round(x),Math.round(y),26,26)
-     if(a===1)star(178,71,gold,4)
+     for(let i=0;i<4;i++){
+       const a=phase01(p,.1+i*.13,.44+i*.13)**2
+       if(a)coin(Math.round(24+130*a-i%2*4),Math.round(92+26*Math.sin(a*Math.PI)-18*a+i*4),i+9*a)
+     }
+     if(p>.8)star(178,71,gold,4)
    }else if(rank===3&&idx===5){
      for(let i=0;i<6;i++){
        const x=i%2?160:28,y=124-i*14
@@ -8261,7 +8328,7 @@ function skillArt(panel,key,rank,idx){
      }
      const x=37+115*phase01(p,.14,.67)
      star(x,111,gold,5);star(x-8,116,white,2)
-   }else if(key==='lucky'||key==='lucky2'){
+   }else if(key==='lucky2'){
      const x=155+10*Math.sin(4*p),y=122-73*phase01(p,0,.72)+Math.sin(12*p)*4
      g.drawImage(gift,Math.round(x)-16,Math.round(y)-16,32,32)
      if(p>.42){star(x-13,y-21,cream,3);star(x+12,y+11,gold,2)}
@@ -9318,9 +9385,11 @@ function recap(scroll=0){
    row.indices.map(i=>thumb(cards[i],'result',i)).join('')).join('')+'</div></div>',
  afterPack?btn('resumePhoto',afterPack.label,'primary'):packButtons('recap'),afterPack?()=>close():close,true)
  if(recapAt)$('.packPair')?.classList.add('resting')
- const d=delivery(state.treat)
- if(!afterPack&&!available(state.treat)&&!d.ready&&!otherBag())
-   $('.results').insertAdjacentHTML('afterend','<p class="idleNote">先去忙吧，包会自己攒：<br>年包最多 '+distribution.year.cap+' 包，主题包最多 '+distribution.theme.cap+' 包</p>')
+ const bag=state.treat,left=[bag.stock.year&&'年包 '+bag.stock.year,bag.left&&'主题包 '+bag.left].filter(Boolean).join('，')
+ const idle=!left&&!delivery(bag).ready
+ if(!afterPack)$('.results').insertAdjacentHTML('afterend','<p class="idleNote">'+(left?'手上还有'+left:idle?
+   '先去忙吧，包会自己攒：<br>年包最多 '+distribution.year.cap+' 包，主题包最多 '+distribution.theme.cap+' 包':'新的包送到了')+'</p>')
+ if(fresh&&Object.keys(state.book).length===catalog.length)$('.results').insertAdjacentHTML('beforebegin','<p class="allDone">'+catalog.length+' 种小羊，全都到家了！</p>')
  if($('.modal .packPair'))paintPair($('.modal .packPair'))
  if(bestTrait)$('.modal').insertAdjacentHTML('beforeend','<div class="effectNote" role="status" hidden></div>')
  for(const el of document.querySelectorAll('.results .traitName')){
@@ -14689,7 +14758,8 @@ field.addEventListener('click',e=>{
  if(performance.now()<noClickUntil)return
  if(showcase){showcase=null;drawField(performance.now());return}
  const [x,y]=fieldPoint(e)
- if(onVacancy(x,y)){visit();return}
+ const table=onVacancy(x,y)
+ if(table){toast('还差一只'+catalog[tableKinds[table.kind].id].name+'，拖过来就能坐下');return}
  if(hitCracker(x,y)){lightCracker();return}
  const a=hitSheep(x,y,yardActors)||guestRows.find(g=>Math.abs(g.x-x)<12&&Math.abs(g.y-41-y)<6&&performance.now()>=(g.showAt||0))
  if(!a)return
