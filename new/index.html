@@ -1504,6 +1504,8 @@ button.goal.won:after{content:'';background:currentColor;clip-path:var(--arrow);
  .packReport .rail:has([data-do=sendCard]){justify-content:flex-start}
 }
 
+.summary [data-do=dailyPrint]{width:100%;margin-top:12px;min-height:44px}
+
 #screen{min-width:0}
 .groupList{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .groupList button{display:flex;flex-direction:column;gap:1px;min-width:0;padding:4px;font-size:12px;box-shadow:none;position:relative;line-height:1.4;overflow-wrap:anywhere;border-color:#deb687;background:#fffbed}
@@ -4886,6 +4888,17 @@ function nextPack(state){
  const chosen=t.theme>0
  return {theme:chosen?t.theme:t.next,chosen}
 }
+// 只有 SR 及以上才按羊的品级优先。普通羊之间直接比较身价。
+function packOrder(a,b){
+ const rank=c=>Math.max(1,catalog[c.id].rank)
+ return rank(b)-rank(a)||valueOfSheep(b)-valueOfSheep(a)||Number(b.count===1)-Number(a.count===1)
+}
+// 按手机的本地日历分日。旧档没有开包日期，从首次实际拆包开始记。
+function dailyRecord(state,now=Date.now()){
+ const date=new Date(now).toDateString(),d=state.today
+ if(d?.date===date&&Number.isSafeInteger(d.packs)&&d.packs>0&&Array.isArray(d.ids)&&validCard(d.best))return d
+ return {date,packs:0,ids:[],best:null}
+}
 function openNext(state){
  const t=state.treat,{theme,chosen}=nextPack(state)
  if(!available(t))return []
@@ -4896,6 +4909,9 @@ function openNext(state){
  if(theme)t.left--
  else t.stock.year--
  const cards=openPack(state,theme)
+ const d=dailyRecord(state,now)
+ const best=cards.reduce((a,b)=>packOrder(a,b)<=0?a:b,d.best||cards[0])
+ state.today={date:d.date,packs:d.packs+1,ids:[...new Set([...d.ids,...cards.map(c=>c.id)])],best}
  t.turn=!theme
  // 随机主题不连着两次相同。
  if(theme&&!chosen)t.next=pick(themePacks.filter(k=>k!==theme))
@@ -6953,22 +6969,40 @@ function sockOrbit(p){
 function collectionPrint(k){
  const team=catalog.filter(s=>!k||homePack[s.id]===k&&s.rank<4)
  const cols=k?Math.ceil(Math.sqrt(team.length)):16,size=Math.floor(984/cols)
+ const title=k?pageName(k)+'集齐了！':catalog.length+' 种小羊，全都到家了！'
+ const subtitle=new Date().toLocaleDateString('zh-CN')+'　·　共开了 '+state.packs+' 包'
+ return keepsakePrint(k,'像素小羊   ✦   收集册',title,subtitle,size*Math.ceil(team.length/cols),ctx=>{
+   team.forEach((s,i)=>{
+     const row=Math.floor(i/cols),width=Math.min(cols,team.length-row*cols)*size
+     ctx.drawImage(sheep(model(residentCard(state.book[s.id]))),Math.floor(540-width/2)+i%cols*size,350+row*size,size,size*21/22)
+   })
+ })
+}
+function showDailyPrint(back){
+ const d=dailyRecord(state),title='今天的战绩'
+ const subtitle='开了 '+d.packs+' 包　·　收到 '+d.ids.length+' 种小羊'
+ const print=keepsakePrint(0,'像素小羊   ✦   '+new Date().toLocaleDateString('zh-CN'),title,subtitle,850,(ctx,label,dark)=>{
+   if(!d.best){label('今天还没有开包记录',780,56,dark);return}
+   const sprite=sheep(model(d.best),0),w=704
+   ctx.drawImage(sprite,(1080-w)/2,365,w,w*sprite.height/sprite.width)
+   label('今天最好的一只',1070,40,dark)
+   label(catalog[d.best.id].name,1165,76,dark)
+ })
+ showKeepsake(print,title,back,true)
+}
+function keepsakePrint(k,heading,title,subtitle,bodyHeight,draw){
  const link=toy?'':gameLink(),foot=link?225:0
- const c=surface(1080,480+foot+size*Math.ceil(team.length/cols)),{ctx,r,star}=pen(c)
+ const c=surface(1080,480+foot+bodyHeight),{ctx,r,star}=pen(c)
  const {main,dark,light}=foilTones(k),h=c.height
  r(0,0,1080,h,dark);r(9,9,1062,h-18,gold);r(16,16,1048,h-32,main)
  for(let x=40;x<1060;x+=40)for(let y=40;y<h-32;y+=40)star(x,y,light,5)
  const label=(str,y,n,color)=>{ctx.textAlign='center';ctx.fillStyle=color;ctx.font='900 '+n+'px sans-serif';ctx.fillText(str,540,y,955)}
- const title=k?pageName(k)+'集齐了！':catalog.length+' 种小羊，全都到家了！'
- label('像素小羊   ✦   收集册',95,40,cream)
+ label(heading,95,40,cream)
  label(title,216,86,dark);label(title,209,86,cream)
- label(new Date().toLocaleDateString('zh-CN')+'　·　共开了 '+state.packs+' 包',291,38,cream)
+ label(subtitle,291,38,cream)
  r(32,334,1016,h-435-foot,dark);r(32,326,1016,h-435-foot,gold);r(39,333,1002,h-449-foot,cream)
  ctx.imageSmoothingQuality='high'
- team.forEach((s,i)=>{
-   const row=Math.floor(i/cols),width=Math.min(cols,team.length-row*cols)*size
-   ctx.drawImage(sheep(model(residentCard(state.book[s.id]))),Math.floor(540-width/2)+i%cols*size,350+row*size,size,size*21/22)
- })
+ draw(ctx,label,dark)
  if(link){
    r(32,h-298,1016,272,dark);r(32,h-306,1016,272,gold);r(39,h-299,1002,258,cream)
    ctx.textAlign='left';ctx.fillStyle='#633344';ctx.font='900 44px sans-serif'
@@ -6979,10 +7013,13 @@ function collectionPrint(k){
  return {src:c.toDataURL(),title,canvas:c}
 }
 function showCollectionPrint(k,back){
- const {src,title,canvas}=collectionPrint(k)
- modal('collectionPrint','集齐纪念','<img class="print" alt="'+title+'" src="'+src+'">',
-   btn('#dismissPrint','收起')+btn('#sendPrint','发给好友','primary'),back)
- $('.print').onclick=$('#dismissPrint').onclick=back
+ showKeepsake(collectionPrint(k),'集齐纪念',back)
+}
+function showKeepsake({src,title,canvas},heading,back,saveButton=false){
+ modal('collectionPrint',heading,'<img class="print" alt="'+title+'" src="'+src+'">',
+   btn('#dismissPrint',saveButton?'保存图片':'收起')+btn('#sendPrint','发给好友','primary'),back)
+ $('.print').onclick=back
+ $('#dismissPrint').onclick=saveButton?()=>download(src,title+'.png'):back
  $('#sendPrint').onclick=async()=>{
    if(navigator.canShare&&navigator.share){
      const png=await new Promise(resolve=>canvas.toBlob(resolve))
@@ -8361,11 +8398,6 @@ function reportCard(i,large=false){
  return btn('reportCard','<span class="miniArt" style="background-image:url('+scenery(c).toDataURL()+')">'+
    '<span class="rankFlag">'+ranks[s.rank]+'</span>'+(c.count===1?'<span class="fresh">NEW</span>':'')+art(c)+'</span>'+
    '<b>'+s.name+'</b>'+reportStamp(c),'secondary','data-n="'+i+'" style="--tone:'+colors[s.rank]+'"','collect mini grade'+s.rank+(large?' featured':''))
-}
-// 只有 SR 及以上才按羊的品级优先。普通羊之间直接比较身价。
-function packOrder(a,b){
- const rank=c=>Math.max(1,catalog[c.id].rank)
- return rank(b)-rank(a)||valueOfSheep(b)-valueOfSheep(a)||Number(b.count===1)-Number(a.count===1)
 }
 function endPack(skipped=false){
  const cards=state.last.slice(-5),base=state.last.length-cards.length
@@ -10350,7 +10382,7 @@ function recap(scroll=0){
  const total=cards.reduce((sum,c)=>sum+valueOfSheep(c),0)+prizes.reduce((sum,p)=>sum+p.coins,0)
  modal('recap','开了 '+rows.length+' 包，来了 '+cards.length+' 只',
    '<div class="scroll summary"><div class="spread"><b>新图鉴 +'+fresh+'</b><b class="row">'+art('coin')+'+'+money(total)+'</b></div>'+
-   highlights(cards)+moreRewards(rows,prizes)+
+   highlights(cards)+moreRewards(rows,prizes)+btn('dailyPrint','今天的战绩','secondary')+
    '<div class="grid results">'+rows.map((row,j)=>'<b class="packRow">第 '+row.number+' 包 · '+row.title+'</b>'+
      row.cards.map((c,i)=>thumb(c,'result',j*5+i)).join('')).join('')+'</div></div>',
    afterPack?btn('resumePhoto',afterPack.label,'primary'):packButtons(),afterPack?()=>close():close,true)
@@ -14789,8 +14821,24 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
    return {...a,card:state.book[a.card.id].looks[look]||a.card}
  })
  const fromPicture=cards=>cards.map((card,i)=>({key:'photo'+i,card:photoShape(card)}))
+ const oneEach=people=>{
+   const seen=new Set()
+   return [...people].sort((a,b)=>!!a.visit-!!b.visit).filter(a=>!seen.has(a.card.id)&&seen.add(a.card.id))
+ }
  let list=restore()
- if(!list.length)list=(yard().length?yard():all).slice(0,8)
+ if(!list.length&&!shot&&!pair&&seriesId===null){
+   const visible=yard(),pool=visible.length?visible:all
+   // 只排默认阵容。最新入账的包号决定先后，不改变玩家挑好的花色。
+   if(first||send)list=pool.slice(0,8)
+   else{
+     const liked=new Set(state.hearts),order=new Map(state.last.map((c,i)=>[c.id,i]))
+     const recent=id=>state.book[id]?.latest?.pack||0
+     list=oneEach(pool).sort(({card:a},{card:b})=>
+       catalog[b.id].rank-catalog[a.id].rank||liked.has(b.id)-liked.has(a.id)||
+       recent(b.id)-recent(a.id)||(order.get(b.id)??-1)-(order.get(a.id)??-1)
+     ).slice(0,8)
+   }
+ }
  if(seriesId!==null)list=own.filter(a=>catalog[a.card.id].group===seriesId)
  if(first){
    const lead=own.find(a=>a.card.id===first.id)
@@ -14858,10 +14906,6 @@ function groupCamera(back=close,{seriesId=null,first,shot,incoming=false,send=fa
    return [list[0],...list.filter(a=>rest.includes(a))]
  }
  const capacity=s=>scenicStyles.includes(s)||laterScenes.includes(s)?12:s==='饭桌'?48:Infinity
- const oneEach=people=>{
-   const seen=new Set()
-   return [...people].sort((a,b)=>!!a.visit-!!b.visit).filter(a=>!seen.has(a.card.id)&&seen.add(a.card.id))
- }
  function pose(message=''){
    list=list.filter(validNow)
    if(!list.length){
@@ -15527,6 +15571,7 @@ const actions={
  mode:(_,el)=>{studioMode=el.dataset.mode;$('.studioModes .selected')?.classList.remove('selected');el.classList.add('selected');playStudio()},
  portrait:()=>download($('#model').toDataURL(),'我的小羊.png'),
  resumePhoto:close,bag:(_,el)=>bagSheet(el.dataset.kind),openBag:()=>requestPacks($('.bagSheet').dataset.kind),
+ dailyPrint:()=>showDailyPrint(returnRecap()),
  homeFromRecap:()=>close(),again:()=>requestPacks(),one:()=>requestPacks(),unseal:()=>startBatch(batchSize),endRun:()=>recap(),another:()=>anotherPack(),stopAuto:()=>{auto=false;endPack()},reportCard:seeReportCard,chainAuto:()=>auto?preparePack(mostPacks):startBatch(mostPacks,true),switchPack:togglePlans,choosePlan,turn:turnCard,encore,prev:()=>releaseCard(false),next:()=>releaseCard(true),skip:()=>{
    auto=false;drag=null;clearTimeout(autoTimer)
    if(activeView==='seal')startBatch(batchSize,false,true)
