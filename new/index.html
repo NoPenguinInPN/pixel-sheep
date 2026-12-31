@@ -527,20 +527,9 @@ footer button.plain{font-size:12px}
 
 
 
-.packActions button[data-do=unseal]{order:-1}
 
 .packRow{grid-column:1/-1;text-align:left;font-size:14px;color:#95442c;padding:8px 0 0}
-.steps{display:flex;gap:13px;align-items:center;justify-content:center;margin:1.4svh auto 0}
-.steps div{position:relative;opacity:.47;filter:grayscale(.72);transform:scale(.88)}
-.steps .now{opacity:1;filter:drop-shadow(0 0 7px #ffcf68af);transform:translateY(-4px) scale(1.08)}
-.steps .done{opacity:.9;filter:none}
-.steps img{width:clamp(28px,5.4svh,44px)}
-.steps b{position:absolute;bottom:-3px;right:0;color:#49263b;border-radius:50%;width:18px;height:18px;background:#fff5cd;font-size:12px;line-height:18px}
-.steps .done b{background:#b8e89e}.steps .now b{background:#ffcf61}
-.multi .pouch{width:min(74vw,calc(34svh - var(--lift)*.95),290px);margin:1.6svh 0 .5svh}
-.multi h2{margin-top:1.5svh}
 .tearingCount{position:absolute;bottom:11svh;color:#ffe7a8;font-size:18px;letter-spacing:3px}
-@media(max-height:670px){.multi .pouch{width:min(70vw,32svh)}.packActions button{font-size:14px}}
 
 
 .yardBar>*{white-space:nowrap}
@@ -676,7 +665,6 @@ footer button.plain{font-size:12px}
 .entryClue small{color:var(--seal);font-size:4cqw;letter-spacing:.19em}
 .entryClue b{font:900 6cqw/1.32 "Songti SC","Noto Serif SC",serif;color:#522538}
 .entryClue i{height:1cqw;width:54%;background:linear-gradient(to right,var(--edge) var(--progress),#61353b22 var(--progress));border-radius:2px}
-.stopOpening{position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;z-index:10;font-size:14px;padding:9px 13px;color:#ffeac2;background:#40213f;border:1px solid #f1c593}
 .reveal .rail:first-child button,.sealing .rail [data-do=endRun]{color:#ffdb97;border-color:#ffce8977;white-space:nowrap;padding:8px}
 @media(max-width:370px){.reveal .rail:first-child{font-size:12px;gap:5px}.reveal .rail:first-child button{font-size:12px}}
 .rail [data-do=likeHere][aria-pressed=true]{color:#ffdfb7;background:#883345;border-color:#ffbfa3}
@@ -716,10 +704,6 @@ footer button.plain{font-size:12px}
 #yardHits small{color:var(--brown)}
 .modal.albumPage{height:min(94svh,900px)}
 .albumPage>.scroll{flex:1;overflow-anchor:none}
-.multi .packActions,.reveal>.actions{display:grid;grid-template-columns:1fr 1.14fr 1fr}
-.multi .packActions [data-do=chainAuto]{grid-column:2;grid-row:1}
-.multi .packActions [data-do=unseal]{grid-column:3;grid-row:1}
-.multi .packActions button,.reveal>.actions button{padding-inline:1px;font-size:clamp(12px,3.8vw,15px)}
 #field{-webkit-touch-callout:none;user-select:none}
 
 @media(max-width:365px){
@@ -734,15 +718,13 @@ footer button.plain{font-size:12px}
 #screen:has(.sealing,.reveal){padding-bottom:calc(58px + var(--dock))}
 #screen .sealing>.actions,#screen .reveal>.actions,#screen .modal:has(.results)>.actions{
  position:absolute;bottom:var(--dock);left:calc(50% + min(var(--shift,0px),max(0px,50% - 205px)));transform:translateX(-50%);
- display:grid;width:min(calc(100% - 24px),400px);grid-template-columns:1fr 1fr 1.5fr;
+ display:grid;width:min(calc(100% - 24px),400px);grid-template-columns:1fr 1.5fr;
  gap:8px;z-index:2;animation:none;padding:0
 }
 #screen .sealing>.actions button,#screen .reveal>.actions button,#screen .modal:has(.results)>.actions button{
  height:46px;white-space:nowrap;padding:4px 1px;font-size:clamp(13px,4vw,16px);translate:none
 }
-#screen [data-do=resumePhoto],#screen .reveal .primary{grid-column:3;grid-row:1}
-#screen .reveal [data-do=auto]{grid-column:2;grid-row:1}
-#screen .reveal [data-do=next].secondary{grid-column:1;grid-row:1}
+#screen .actions>:only-child{grid-column:1/-1}
 #screen .modal:has(.results){
  align-self:flex-end;max-height:100%;padding-bottom:calc(60px + var(--dock));animation:none
 }
@@ -751,7 +733,7 @@ footer button.plain{font-size:12px}
 
 
 #screen .reveal .stack{width:min(90%,calc((100svh - var(--lift) - 239px)*.70),354px)}
-#screen .reveal .rail button,#screen .sealing .rail button,.stopOpening{
+#screen .reveal .rail button,#screen .sealing .rail button{
  color:var(--dark);background:var(--paper);border:2px solid var(--dark);box-shadow:0 2px var(--dark);min-height:44px
 }
 #screen .reveal .rail [aria-pressed=true]{color:var(--berry)}
@@ -765,7 +747,6 @@ footer button.plain{font-size:12px}
  .sealing h2{margin-top:0}
  #screen .reveal .stack{width:min(90%,calc((100svh - var(--lift) - 225px)*.70))}
 }
-.sealing .rail [data-do=endRun]{order:1}
 
 /* 串门分两块。一块派羊出去，一块接朋友的羊。 */
 .doorCard{display:grid;grid-template-columns:64px 1fr;gap:4px 12px;align-items:center;background:#ffedc1;border-radius:14px;padding:14px;margin-bottom:12px}
@@ -782,7 +763,7 @@ footer button.plain{font-size:12px}
 .keepSave .actions{margin-top:10px}
 .odds summary{cursor:pointer;font-weight:800;padding:8px 2px}
 
-#screen .sealing:not(.multi) .pouch{width:min(78vw,calc((100svh - var(--lift) - 275px)*.81),300px);margin:10px 0}
+#screen .sealing .pouch{width:min(78vw,calc((100svh - var(--lift) - 275px)*.81),300px);margin:10px 0}
 .note .winner{min-height:32px;padding:0 2px;font-size:inherit;text-decoration:underline;color:var(--berry)}
 #screen .rail button,.note .winner{min-height:44px;min-width:44px}
 @media(max-width:365px){
@@ -820,7 +801,7 @@ footer button.plain{font-size:12px}
 #screen :is([data-do=likeHere],[data-do=favorite])[aria-pressed=false]::before{
  clip-path:path(evenodd,"M1 2H2V1H5V2H7V1H10V2H11V3H12V6H11V7H10V8H9V9H8V10H7V11H5V10H4V9H3V8H2V7H1V6H0V3H1Z M2 3H5V4H7V3H10V6H9V7H8V8H7V9H5V8H4V7H3V6H2Z")
 }
-.lineup .owned:before,.steps .done b{background-image:var(--check);background-position:center;background-repeat:no-repeat}
+.lineup .owned:before{background-image:var(--check);background-position:center;background-repeat:no-repeat}
 #castChoices button[aria-pressed=true]:before,.roll .out small:before{content:'';display:inline-block;width:12px;height:12px;background:var(--check) center no-repeat;vertical-align:middle}
 .shell .uiIcon,#screen .uiIcon{width:20px;height:20px;image-rendering:pixelated;flex:none}
 #screen .doorArt .uiIcon{width:64px;height:64px;display:block}
@@ -906,15 +887,23 @@ button.goal.won:after{content:'';background:currentColor;clip-path:var(--arrow);
 .bag{width:100%;height:100%;background:#fff9e6;border:2px solid #dfab69;box-shadow:none;border-radius:13px;overflow:hidden;touch-action:none;padding:0;translate:none!important;color:var(--dark)}
 .bag[aria-pressed=true]{background:#ffe49d;border-color:var(--dark);box-shadow:inset 0 0 0 1px var(--dark)}
 .bag{container-type:size;--name:34px}
-.bag i,.bag b{position:absolute;border-radius:6px}
-.bag i{left:7px;top:7px;width:19px;height:19px;border:2px solid #c9955b;background:white}
+.bag i{background:#fff9e6}
 .bag[aria-pressed=true] i{background:var(--red);border-color:var(--dark)}
-.bag[aria-pressed=true] i:after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid white;border-width:0 3px 3px 0;transform:rotate(40deg)}
-/* 数量贴在包的右上角。包面宽高比 342:408，按包高算出它的右边缘。 */
-.bag b{top:max(5px,calc(50cqh - var(--name)/2 - 52cqw));right:max(4px,calc(50% - min(.42*(100cqh - var(--name) - 9px),44cqw) - 30px));padding:1px 8px 2px;background:var(--red);color:#fff8df;border:2px solid var(--dark);border-radius:99px;font-size:21px;line-height:1.15;letter-spacing:-.02em;box-shadow:0 2px #3d203a42}
+.bag[aria-pressed=true] i:after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff8df' d='M1 5h2v2h2V5h2V3h2V1h2v4H9v2H7v2H5v2H3V9H1z'/%3E%3C/svg%3E") center/80% no-repeat}
+.bag b{background:var(--red);color:#fff8df;letter-spacing:-.02em}
 .bag[aria-pressed=false] b{background:#c98a72}
 .bagName{position:absolute;bottom:5px;font-size:17px;line-height:25px;white-space:nowrap}
-.changeTheme{position:absolute;bottom:6px;right:6px;padding:0 9px;font-size:14px;line-height:1;min-height:24px;border-radius:99px;box-shadow:none}
+/* 四个角用同一套小牌子：左上是勾，右上写数量，右下是「换」，离边一样远，高矮一样。 */
+.bagSlot{--tag:28px;--tagFont:17px;--edge:6px}
+.bag i,.bag b,.changeTheme{position:absolute;box-sizing:border-box;height:var(--tag);border:2px solid var(--dark);border-radius:6px;box-shadow:none}
+.bag i{left:var(--edge);top:var(--edge);width:var(--tag)}
+.bag b,.changeTheme{right:var(--edge);min-width:calc(var(--tag)*1.35);padding:0 7px;font-size:var(--tagFont);line-height:calc(var(--tag) - 4px);text-align:center}
+.bag b{top:var(--edge)}
+.changeTheme{bottom:var(--edge);min-height:0}
+.bag b.grow{animation:countUp .62s ease-out}
+@keyframes countUp{0%{transform:none}35%{transform:scale(1.42);background:#ffb51f;color:var(--dark)}70%{transform:scale(1.1)}100%{transform:none}}
+.gain{position:absolute;right:var(--edge);top:calc(var(--edge) + var(--tag));z-index:3;font:900 19px/1 sans-serif;color:var(--red);-webkit-text-stroke:4px #fff8df;paint-order:stroke fill;pointer-events:none;animation:gain .95s ease-out forwards}
+@keyframes gain{0%{opacity:0;transform:translateY(16px)}25%,65%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px)}}
 .foil{position:absolute;inset:9px 6% var(--name);display:flex;justify-content:center;align-items:center;filter:drop-shadow(3px 4px #942c2028)}
 .foil img{width:100%;height:100%;object-fit:contain;pointer-events:none}
 .bag[aria-pressed=true] .foil{animation:bob 3.4s ease-in-out infinite}
@@ -925,7 +914,7 @@ button.goal.won:after{content:'';background:currentColor;clip-path:var(--arrow);
 .bag em+em{left:6%;top:34%;right:auto;font-size:14px;animation-delay:-.85s}
 @keyframes bob{0%,100%{transform:rotate(-4.5deg)}50%{transform:rotate(4.5deg)}}
 .shop .buy{display:flex;align-items:stretch;margin:0}
-.packPair{grid-column:1/-1;grid-row:1;align-self:stretch}
+.packPair{grid-column:1/-1;grid-row:1;align-self:stretch;grid-template-columns:1fr}
 .shop .packPair button,#screen .actions .packPair button{grid-area:auto;flex-direction:column;padding:1px;gap:2px;line-height:1.1;font-size:17px;white-space:nowrap;order:0}
 .packPair small{font-size:12px}
 .idleNote{text-align:center;font-weight:800;color:var(--berry);margin:10px 0 2px;font-size:14px;line-height:1.5}
@@ -933,28 +922,28 @@ button.goal.won:after{content:'';background:currentColor;clip-path:var(--arrow);
 @keyframes packRest{0%,55%{opacity:.35}}
 .packPair button:is(:disabled,[aria-disabled=true]){background:#d7cbbb;color:#71604f;opacity:1;filter:none;text-shadow:none;box-shadow:0 3px var(--dark),inset 0 -4px #bba993}
 #planMenu>button{width:100%;margin-bottom:10px}
-#screen .sealing h2{display:flex;align-items:center;gap:9px}
-#screen .sealing h2 button{min-height:32px;padding:4px 8px}
-/* 翻下一张在右手边，往左滑的方向也是它。 */
-#screen .reveal [data-do=next].primary{grid-area:1/3}
-#screen .reveal [data-do=skip].secondary{grid-area:1/1}
+#screen .sealing h2{position:relative}
+#screen .sealing h2 button{position:absolute;left:calc(100% + 9px);top:50%;translate:0 -50%;min-height:32px;padding:4px 8px}
+/* 顶上一行：左边结束，正中写第几包，右边跳过。两头等宽，字才在正中。 */
+#screen .sealing .rail,#screen .reveal .rail:first-child{display:grid;grid-template-columns:1fr auto 1fr;gap:6px}
+#screen .rail>:first-child{justify-self:start}
+#screen .rail>:last-child{justify-self:end}
+#screen .rail b{text-align:center;font:800 15px/1.35 sans-serif;white-space:nowrap}
+#screen .reveal .rail b span{display:block;font-size:12px;color:#ebd9c8}
 @media(max-width:800px){
  .shop.panel{height:clamp(234px,44svh,342px);grid-template-rows:clamp(43px,6.9svh,55px) minmax(0,1fr) clamp(44px,6.7svh,54px);padding:11px 11px 14px;gap:10px}
  .bags,.packPair{gap:9px}
  .bag{--name:29px}
- .bag b{font-size:18px;padding-inline:7px}
  .bagName{bottom:2px;font-size:15px}
- .changeTheme{bottom:4px;right:4px;font-size:13px;min-height:22px;padding-inline:7px}
+ .bagSlot{--tag:26px;--tagFont:15px;--edge:5px}
  .delivery{padding:2px 8px}
  #supply,.delivery button.small{font-size:13px}
 }
 @media(max-width:365px),(max-height:610px){
  .shop.panel{padding:7px 7px 10px;gap:7px;grid-template-rows:38px minmax(0,1fr) 44px}
  .bagName{font-size:13px;line-height:21px}
- .changeTheme{bottom:3px;right:3px;font-size:12px;min-height:19px;padding-inline:6px}
+ .bagSlot{--tag:22px;--tagFont:13px;--edge:4px}
  .bag{--name:24px}
- .bag b{font-size:16px;padding:0 6px 1px;}
- .bag i{top:4px;left:4px}
  .shop .packPair button{font-size:15px}
  #supply,.delivery button.small{font-size:12px}
  .delivery button.small{min-height:29px;padding:2px 6px}
@@ -973,8 +962,6 @@ button.goal.won:after{content:'';background:currentColor;clip-path:var(--arrow);
 @media(max-width:800px) and (min-height:611px) and (max-height:710px){
  .shop.panel{height:40.5svh;gap:8px;padding:9px 10px 12px}
 }
-#screen .multi .packActions>[data-do=unseal]{grid-column:3;grid-row:1}
-#screen .multi .packActions>[data-do=endRun]{grid-column:1;grid-row:1}
 .sealing>button.secondary,.sealing h2 button{color:var(--dark)}
 
 /* 最后一张滑开时，底下就是下一包或本次收获的封面。 */
@@ -1001,9 +988,6 @@ button.goal.won:after{content:'';background:currentColor;clip-path:var(--arrow);
  .results .thumb .fresh,.results .thumb .num{font-size:9px;right:1px;top:4px;padding:1px}
  .results .thumb .alias{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 }
-/* 四个入口夹在羊圈和开包之间，宽屏两栏时横在下面一整行。 */
-main>nav{margin-top:0;grid-column:1/-1;grid-row:2}
-main{grid-template-rows:minmax(0,1fr) auto}
 
 #screen{min-width:0}
 .groupList{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
@@ -1111,19 +1095,18 @@ main{grid-template-rows:minmax(0,1fr) auto}
     <div class="yardBar"><button type="button" class="plain" data-do="yardFilter" id="yardHead"><strong id="yardTitle"></strong><span id="yardCount"></span></button><button type="button" class="secondary" data-do="yardFilter" id="yardManage"  aria-label="管理羊圈">管理</button><div class="findBar"><input type="search" id="yardSearch" placeholder="搜小羊" aria-label="在羊圈找羊" autocomplete="off"><div id="yardHits" hidden></div></div></div>
     <canvas id="field" width="320" height="264" aria-label="羊圈，点羊看详情，长按拖动"></canvas>
   </section>
-  <!-- 开包按钮放最下面，和翻牌页的「下一张」离得近，右手拇指不用挪。 -->
-  <nav>
-   <button type="button" class="secondary" data-do="book" id="album"></button>
-   <button type="button" class="secondary" data-do="photo" ><span data-icon="camera"></span>拍合照</button>
-   <button type="button" class="secondary" data-do="visit" ><span data-icon="door"></span>串门</button>
-   <button type="button" class="secondary" data-do="memories" id="moments">收集册</button>
-  </nav>
   <section class="shop panel">
     <div class="delivery"><div id="supply"></div><button type="button" class="secondary small" data-do="claim" hidden>全部领取</button></div>
     <div class="bags"></div>
     <div class="buy"></div>
   </section>
 </main>
+<nav>
+ <button type="button" class="secondary" data-do="book" id="album"></button>
+ <button type="button" class="secondary" data-do="photo" ><span data-icon="camera"></span>拍合照</button>
+ <button type="button" class="secondary" data-do="visit" ><span data-icon="door"></span>串门</button>
+ <button type="button" class="secondary" data-do="memories" id="moments">收集册</button>
+</nav>
 <footer><span class="maker">浣石 WATERSTONE</span></footer>
 </div>
 <div id="layer" hidden><div id="screen" role="dialog" aria-modal="true" tabindex="-1"></div></div>
@@ -2610,9 +2593,8 @@ function babyProps(b,s,m,faceY){
    group(175,chin,()=>{
      shape([-50,23,50,23,50,39,39,39,39,54,24,54,24,65,-24,65,-24,54,-39,54,-39,39,-50,39],aqua,plum,6)
      heart(0,42,white)
-     tile(-27,-5,54,24,pink)
-     dot(0,12,15,coral);dot(0,12,6,cream,'#d34457')
-     r(-20,-6,11,5,white)
+     shape([-18,0,18,0,18,6,24,6,24,18,18,18,18,24,-18,24,-18,18,-24,18,-24,6,-18,6],coral,plum,6)
+     tile(-6,6,12,12,cream,0)
    })
    break
  case 'sock':
@@ -4168,11 +4150,10 @@ function takeDelivery(t,now=Date.now()){
 function available(t){
  return (t.mode==='theme'?0:t.stock.year)+(t.mode==='year'?0:t.left)
 }
-// 右边的按钮一次开几包。有五包以上开五包，两到四包就有几开几。
-const mostPacks=5
-const runSize=n=>n>1?Math.min(mostPacks,n):0
-// chain 只记是否在连开，旧版只认 5。这轮实际几包记在 run。
-const runOf=s=>s.chain?s.run||mostPacks:1
+// 点一次开包就一直开下去，到用完或自己结束。最多二十包算一轮，免得结果页太长。
+const mostPacks=20
+// chain 只记是否在一轮里，旧版只认 5。
+const runOf=s=>s.chain?mostPacks:1
 function validTreat(t){
  return t===undefined||t&&(t.stock===undefined||validStock(t.stock))&&[t.left,t.years].every(n=>Number.isSafeInteger(n)&&n>=0)&&Number.isInteger(t.gap)&&t.gap>=0&&t.gap<5&&
    ['mix','year','theme'].includes(t.mode)&&Number.isInteger(t.theme)&&t.theme>=0&&t.theme<packs.length&&
@@ -4410,10 +4391,10 @@ function validState(s){
    (!s.peak||validCard(s.peak))&&Number.isFinite(s.bell)&&Number.isInteger(s.luck)&&s.luck>=0&&s.luck<=6&&validTreat(s.treat)&&
    (s.prizes===undefined||Array.isArray(s.prizes)&&s.prizes.length<=200&&s.prizes.every(k=>typeof k==='string'&&/^[a-z0-9-]{1,24}$/.test(k))&&new Set(s.prizes).size===s.prizes.length)&&
    (s.prizeCoins===undefined||Number.isSafeInteger(s.prizeCoins)&&s.prizeCoins>=0)&&
-   Array.isArray(s.last)&&[0,5,10,15,20,25].includes(s.last.length)&&s.last.every(c=>validCard(c)&&s.book[c.id]&&Number.isInteger(c.count)&&Number.isInteger(c.pack))&&
+   Array.isArray(s.last)&&s.last.length%5===0&&s.last.length<=mostPacks*5&&s.last.every(c=>validCard(c)&&s.book[c.id]&&Number.isInteger(c.count)&&Number.isInteger(c.pack))&&
    (s.dry===undefined||Number.isInteger(s.dry)&&s.dry>=0&&s.dry<droughtLimit)&&
    (!s.chain||s.chain===5&&s.last.length>=5&&s.last.length<=runOf(s)*5&&(s.pending!==null||s.last.length<runOf(s)*5))&&
-   (s.run===undefined||Number.isInteger(s.run)&&s.run>1&&s.run<=mostPacks)&&
+   (s.run===undefined||Number.isInteger(s.run)&&s.run>0&&s.run<=mostPacks)&&
    (s.pending===null||Number.isInteger(s.pending)&&s.pending>=0&&s.pending<s.last.length)
 }
 
@@ -4441,7 +4422,7 @@ function packRibbon(ctx,title,edge){
  box(15,101,84,19,cream,edge)
  r(17,118,80,2,gold)
  ctx.fillStyle=ink;ctx.textAlign='center'
- ctx.font='900 '+(title.length>4?11:14)+'px "PingFang SC","Microsoft YaHei",sans-serif'
+ ctx.font='900 14px "PingFang SC","Microsoft YaHei",sans-serif'
  ctx.fillText(title,57,115,80)
 }
 // 所有包共用一种铝箔袋，只换颜色和封面羊。整只包以 x=57、y=68 左右上下对称。
@@ -7369,15 +7350,12 @@ function turnCard(){
 function pauseDeck(){
  if(activeView!=='reveal')return
  auto=false;clearTimeout(autoTimer)
- $('[data-do=auto]').textContent=state.chain?'自动连开':'自动翻'
+ $('[data-do=auto]').textContent=autoLabel()
 }
-let theme=0,tear=0,direction=0,batchSize=1
-function packSteps(done){
- return '<div class="steps" aria-label="第 '+(done+1)+' 包，共 '+batchSize+' 包">'+Array.from({length:batchSize},(_,i)=>
- '<div class="'+(i<done?'done':i===done?'now':'')+'">'+art('packet')+'<b>'+(i<done?'':i+1)+'</b></div>').join('')+'</div>'
-}
+let theme=0,tear=0,direction=0,batchSize=mostPacks
+const autoLabel=()=>auto?'停止自动':state.chain||activeView==='seal'?'自动连开':'自动翻'
 let sealBack=null
-// 右手拇指不用挪：开一包和连开都沿用首页的落点，直到离开这轮开包。
+// 右手拇指不用挪：开包沿用首页的落点，直到离开这一轮。
 function packDock(){
  const box=$('#buy1').getBoundingClientRect()
  const lift=Math.max(0,innerHeight-box.y-box.height/2-42)
@@ -7399,16 +7377,14 @@ function preparePack(n=1,continueAuto=false){
  if(n!==batchSize||state.chain)tear=direction=0
  batchSize=state.chain?runOf(state):n
  syncPack()
- const pack=packs[theme],multi=batchSize>1,done=state.chain?state.last.length/5:0
+ const pack=packs[theme],run=batchSize>1,done=state.chain?state.last.length/5:0
  const lifted=$('.peek .comingPack')?.getBoundingClientRect()||(layer.hidden?$(theme?'#themeFoil':'#foil').getBoundingClientRect():null)
- show('seal','<section class="sealing '+(multi?'multi':afterPack?.join?'joining':'')+'"><div class="rail">'+
- (done?'<span></span>':btn('close','返回','secondary','aria-label="返回"'))+
- '<b>'+(multi?'第 '+(done+1)+' / '+batchSize+' 包':'一包五张')+'</b>'+'<span>'+planNames[state.treat.mode]+'</span>'+'</div>'+
- (multi?packSteps(done):'')+
+ show('seal','<section class="sealing '+(afterPack?.join?'joining':'')+'"><div class="rail">'+
+ (done?btn('endRun','结束开包'):btn('close','返回','secondary','aria-label="返回"'))+
+ '<b>'+(run?'第 '+(done+1)+' 包':'一包五张')+'</b><i></i></div>'+
  '<h2>'+packTitle(theme)+(theme&&!done?' '+btn('switchPack','换','secondary','aria-expanded="false"','small'):'')+'</h2><p>'+(pack?.desc||'拆开才知道是哪种主题')+'</p><div id="rip" class="pouch">'+paperCanvas()+'</div>'+
- '<div id="torn"></div>'+(multi&&!done?btn('chainAuto','自动连开','secondary','','small'):'')+
- '<div class="actions packActions">'+(done?btn('unseal','下一包','primary')+btn('chainAuto',auto?'暂停':'自动连开')+btn('endRun','结束连开'):packButtons('seal'))+'</div></section>')
- if(!done)paintPair($('.sealing .packPair'))
+ '<div id="torn"></div>'+
+ '<div class="actions packActions">'+(run?btn('chainAuto',auto?'停止自动':'自动连开'):'')+btn('unseal',done?'开下一包':'拆开','primary')+'</div></section>')
  paintTear()
  if(lifted&&!reduced){
    const r=$('#rip').getBoundingClientRect()
@@ -7416,14 +7392,14 @@ function preparePack(n=1,continueAuto=false){
    $('#rip').animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+Math.min(lifted.width/r.width,lifted.height/r.height)+') rotate(-5deg)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.18,.74,.24,1)'})
  }
  if(auto){
-   $('#torn').textContent='自动连开中 · 随时可暂停'
+   $('#torn').textContent='自动连开中'
    autoTimer=setTimeout(()=>{if(auto&&activeView==='seal')startBatch(batchSize,true)},autoDelay(reduced?280:920))
  }
 }
 function endPack(){
  if(morePacks()){
    state.pending=null;save()
-   preparePack(5,auto)
+   preparePack(mostPacks,auto)
  }else recap()
 }
 function paintTear(){
@@ -7432,26 +7408,13 @@ function paintTear(){
  paintPouch(tear)
  $('#torn').textContent=tear?(direction===1?'继续向右撕':'继续向左撕'):'左右滑动撕开'
 }
-// 已撕封的五张已入账。停止后保留指针和翻牌动画，只取消下一包。
+// 已撕封的都入账了，结束就直接看结果。没见过的 UR 还是先停下来看一眼。
 function finishRun(){
  if(activeView==='seal'){recap();return}
  if(!state.chain||state.pending===null)return
  state.chain=0
  save()
- if(activeView==='reveal'){
-   const rail=$('.reveal .rail')
-   rail.querySelector('span').textContent='本包看完就停'
-   rail.querySelector('b').textContent=(state.pending%5+1)+' / 5'
-   $('[data-do=next]').textContent=state.pending===state.last.length-1?'看结果':'下一张'
-   $('[data-do=skip]').textContent='看全部'
-   $('[data-do=auto]').textContent=auto?'暂停':'自动翻'
-   if(state.pending===state.last.length-1){
-     $('.prompt').textContent='最后一张 · 左滑看结果'
-     $('.peek').innerHTML=cardUnderlay(null)
-   }
- }
- document.querySelectorAll('[data-do=endRun]').forEach(b=>b.remove())
- toast('看完这一包就停')
+ if(activeView==='reveal')actions.skip()
 }
 let handPack=null
 const covers=new Map()
@@ -7465,33 +7428,19 @@ function coverIndex(){
  return themed?t.theme||-1:0
 }
 function packButtons(place){
- const seal=place==='seal',five=seal&&batchSize>1
- const one=place==='home'?'one':place==='recap'?'again':five?'singleSeal':'unseal'
- const right=seal?(five?'unseal':'fiveSeal'):'five'
- return '<div class="packPair" data-place="'+place+'">'+
-   btn(one,'','secondary',place==='home'?'id="buy1"':'')+btn(right,'','primary')+'</div>'
+ const start=place==='home'
+ return '<div class="packPair" data-place="'+place+'">'+btn(start?'one':'again','','primary',start?'id="buy1"':'')+'</div>'
 }
 function paintPair(node,d=delivery(state.treat)){
- const [one,five]=node.children,t=state.treat,other=otherBag(t,d)
+ const [go]=node.children,t=state.treat,other=otherBag(t,d)
  const n=other?(other==='year'?t.stock.year:t.left):available(t)
  const resume=state.pending!==null
  const label=resume?'继续翻牌':!n?d.ready||other?'领取并开包':countdown(d.selected.wait)+' 后可开':
-   node.dataset.place==='recap'?'再开一包':'开一包'
- const many=runSize(n)||(resume||other?0:runSize(withDelivery(t,d)))
- const claimFirst=many&&!runSize(n)
- const hint=t.mode==='mix'?'<small>混着开</small>':other?'<small>'+bagNames[other]+'</small>':''
- for(const [button,title] of [[one,label],[five,many&&many<mostPacks?'开 '+many+' 包':'五连开']]){
-   const html='<span>'+title+'</span>'+(claimFirst&&button===five?'<small>先领取再开</small>':hint)
-   if(button.innerHTML!==html)button.innerHTML=html
- }
- one.disabled=!resume&&!n&&!d.ready&&!other
- five.setAttribute('aria-disabled',String(!many))
- five.classList.toggle('primary',!many||many===mostPacks)
- five.classList.toggle('secondary',many>0&&many<mostPacks)
-}
-// 手上的加上待领的，只算选中的那几种。
-function withDelivery(t,d=delivery(t)){
- return available(t)+(t.mode==='theme'?0:d.year)+(t.mode==='year'?0:d.theme)
+   node.dataset.place==='recap'?'继续开包':'开包'
+ const hint=t.mode==='mix'?'<small>两种混着开</small>':other?'<small>'+bagNames[other]+'</small>':''
+ const html='<span>'+label+'</span>'+hint
+ if(go.innerHTML!==html)go.innerHTML=html
+ go.disabled=!resume&&!n&&!d.ready&&!other
 }
 const bagNames={year:'年包',theme:'主题包'}
 // 只选了一种又正好开完，手上另一种还有，就直接接着开那一种。
@@ -7504,27 +7453,22 @@ function useOtherBag(){
  const kind=state.pending===null&&!state.chain&&otherBag()
  if(kind){setPlan(kind);toast('换成'+bagNames[kind]+'了')}
 }
-// 看结果和再开一包在同一处，手快的第二下不算。
+// 看结果和继续开包、跳过和叉都在同一处，手快的第二下不算。
 let recapAt=0
 const restingRecap=()=>activeView==='recap'&&performance.now()-recapAt<1100
-function requestPacks(many=false,hand=null){
+function requestPacks(hand=null){
  if(restingRecap())return
  if(state.pending!==null){reveal();return}
  useOtherBag()
  const t=state.treat
- let n=many?runSize(available(t)):1
- // 手上不够、待领的够，点五连开就先领。
- if(!n&&runSize(withDelivery(t))){
-   claimPacks().then(()=>{const k=runSize(available(state.treat));if(k)preparePack(k)})
+ // 手上没有、送来的有，就先领。
+ if(!available(t)&&delivery(t).ready){
+   claimPacks().then(()=>{if(available(state.treat))preparePack(mostPacks)})
    return
  }
- if(!n){toast(available(t)?'只剩 1 包，点左边打开':delivery(t).ready?(t.mode==='theme'?0:delivery(t).year)+(t.mode==='year'?0:delivery(t).theme)>1?'先把送来的包领了':'只送来 1 包，点左边打开':'选中的包用完了，等下一批送到');return}
+ if(!available(t)){toast('选中的包用完了，等下一批送到');return}
  handPack=hand
- if(!available(t)){
-   if(delivery(t).ready)return startBatch(1)
-   toast('选中的包用完了，等下一批送到');return
- }
- preparePack(n)
+ preparePack(mostPacks)
 }
 function initBags(){
  const stars='<em>✦</em><em>✦</em><em>✦</em>'
@@ -7544,13 +7488,33 @@ function toggleBag(_,button){
  if(!reduced&&t.mode==='mix')button.querySelector('img').animate([{transform:'scale(.83)'},{transform:'scale(1.05)'},{transform:'none'}],{duration:310})
 }
 // 两个格子和撕包页都从同一份选择更新，只在包面变化时换图。
+// 领到手时，数字一格格涨上去，旁边飘出加了几包。
+function rollCount(kind,from,n){
+ const bag=$('.bag[data-kind='+kind+']'),b=bag.querySelector('b'),slot=bag.parentElement
+ slot.querySelector('.gain')?.remove()
+ if(reduced)return
+ slot.insertAdjacentHTML('beforeend','<span class="gain" aria-hidden="true">+'+n+'</span>')
+ const gain=slot.lastElementChild
+ gain.onanimationend=()=>gain.remove()
+ const start=performance.now()
+ bag.dataset.rolling=start
+ b.classList.remove('grow');void b.offsetWidth;b.classList.add('grow')
+ const step=t=>{
+   if(bag.dataset.rolling!==String(start))return
+   const f=Math.max(0,Math.min(1,(t-start)/520))
+   b.textContent='×'+Math.round(from+n*f)
+   if(f<1)requestAnimationFrame(step)
+   else{delete bag.dataset.rolling;syncPack()}
+ }
+ requestAnimationFrame(step)
+}
 function syncPack(force){
  const t=state.treat
  for(const b of document.querySelectorAll('.bag')){
    const k=b.dataset.kind,isTheme=k==='theme',id=isTheme?t.theme||-1:0
    b.setAttribute('aria-pressed',String(t.mode==='mix'||t.mode===k))
    const count='×'+(isTheme?t.left:t.stock.year)
-   if(b.querySelector('b').textContent!==count){
+   if(!b.dataset.rolling&&b.querySelector('b').textContent!==count){
      b.querySelector('b').textContent=count
      b.classList.toggle('largeCount',count.length>3)
    }
@@ -8625,7 +8589,6 @@ function opening(){
  const scene=$('.sealing')
  scene.classList.add('unwrapping')
  scene.inert=true
- if(state.chain)scene.insertAdjacentHTML('afterend',btn('endRun','结束连开','secondary','','stopOpening'))
  const box=$('#rip').getBoundingClientRect()
  const factor=342/box.width
  const target=Math.min(354,(innerWidth-18)*.91,(innerHeight-211)*.709)*factor
@@ -8909,9 +8872,10 @@ function save(){
 }
 function claimPacks(){
  return settle(()=>{
-   const {year,theme}=delivery(state.treat)
+   const {year,theme}=delivery(state.treat),had={year:state.treat.stock.year,theme:state.treat.left}
    if(takeDelivery(state.treat)){
      save()
+     if(layer.hidden)for(const [kind,n] of [['year',year],['theme',theme]])if(n)rollCount(kind,had[kind],n)
      toast('领到 '+[year&&'年包 '+year,theme&&'主题包 '+theme].filter(Boolean).join(' · '))
    }
    supply()
@@ -9041,7 +9005,7 @@ function encore(){
 function greet(id){
  const card={id,look:0,traits:[]}
  modal('neighbor','邻居来串门','<div class="scroll">'+hero(card,'未入住',true)+'</div>',
-   btn('one','开一包','primary'))
+   btn('one','去开包','primary'))
  animateCard(card)
 }
 function cardPose(s,p,reaction){
@@ -9108,11 +9072,11 @@ function dealBatch(n,automatic){
  const previous=continuing?state.last:[]
  // 封口撕开才结算这包。翻牌过程只读已入账的卡，刷新不重抽。
  if(!available(state.treat)&&batchSize===1)takeDelivery(state.treat)
- if(available(state.treat)<(continuing?1:n)){
+ if(!available(state.treat)){
    auto=false
    if(continuing)recap()
    else supply()
-   toast(batchSize>1?'选中的包不够 '+batchSize+' 个了':'选中的包用完了')
+   toast('选中的包用完了')
    return
  }
  if(handPack&&state.treat.mode==='mix')state.treat.turn=handPack==='theme'
@@ -9121,7 +9085,6 @@ function dealBatch(n,automatic){
  const cards=openNext(state)
  if(afterPack?.join&&/^(photo1-|Y1[IS]-)/.test(location.hash.slice(1)))cards[0].joinPhoto=location.hash.slice(1)
  state.chain=batchSize>1?5:0
- if(state.chain)state.run=batchSize
  state.pending=previous.length
  state.last=previous.concat(cards)
  const won=awardPrizes()
@@ -9137,20 +9100,17 @@ function reveal(){
  if(!c)return recap()
  const liked=state.hearts.includes(c.id)
  const heart=btn('likeHere',liked?'已喜欢':'喜欢','secondary','aria-pressed="'+liked+'"')
- const joining=afterPack?.join
  const nextCard=state.last[index+1],more=morePacks()
- const packLabel=state.chain?'第 '+(Math.floor(index/5)+1)+' / '+runOf(state)+' 包':n>5?'第 '+(Math.floor(index/5)+1)+' 包':null
- const label=packTitle(c.theme,c.chosen)
+ const packLabel=state.chain||n>5?'第 '+(Math.floor(index/5)+1)+' 包 · ':''
  const canPose=catalog[c.id].rank>=3
- const countText=c.count===1?'首次收录':'第 '+c.count+' 只'
  // 随机主题拆开后，翻牌时就写明是哪一种。
- const status=packLabel?(canPose?label:packLabel+'　'+label):canPose?countText:label+'　'+countText
- show('reveal','<div class="reveal"><div class="rail"><span>'+status+'</span><b>'+(index%5+1)+' / '+(5)+'</b>'+(canPose?btn('cardPhoto','拍合照'):'')+(state.chain?btn('endRun','结束连开'):'')+'</div>'+
+ show('reveal','<div class="reveal"><div class="rail">'+(state.chain?btn('endRun','结束开包'):'<i></i>')+
+ '<b>'+packLabel+packTitle(c.theme,c.chosen)+'<span>'+(index%5+1)+' / 5　'+(c.count===1?'首次收录':'第 '+c.count+' 只')+'</span></b>'+btn('skip','跳过')+'</div>'+
  '<div class="stack"><div class="flip">'+collectorCard(c)+'</div>'+
  '<div class="peek">'+cardUnderlay(nextCard,nextCard?.shown)+'</div></div>'+
- '<div class="rail">'+btn('prev','上一张')+heart+btn('turn','看背面')+'</div>'+
- '<div class="prompt">'+(nextCard?'点特质看效果，左滑翻牌，右滑回看':more?'这包翻完了　·　左滑拆下一包':'最后一张　·　左滑看结果')+'</div>'+
- '<div class="actions">'+btn('skip',more?'跳过本包':'看全部',joining?'primary':'secondary')+btn('auto',auto?'暂停':state.chain?'自动连开':'自动翻')+btn('next',nextCard?'下一张':more?'下一包':'看结果',joining?'secondary':'primary')+'</div></div>')
+ '<div class="rail">'+btn('prev','上一张')+heart+(canPose?btn('cardPhoto','拍合照'):'')+btn('turn','看背面')+'</div>'+
+ '<div class="prompt">'+(nextCard?'点特质看效果，左滑翻牌，右滑回看':more?'这包翻完了　·　左滑开下一包':'最后一张　·　左滑看结果')+'</div>'+
+ '<div class="actions">'+btn('auto',autoLabel())+btn('next',nextCard?'下一张':more?'下一包':'看结果','primary')+'</div></div>')
  const rarity=best(c),rank=catalog[c.id].rank
  const stage=$('.reveal')
  const surprise=rarity>rank&&rarity>=2
@@ -9476,7 +9436,7 @@ function inspect(c,back=close){
  current=c;backTo=back
  if(!info){
    if(concealed(s)){
-     modal('detail',series[s.group],'<div class="note">'+tag(s.rank)+'　？？？</div><p>第一次见面时，才会揭晓它的名字。</p>',btn('one','开一包','primary'),back)
+     modal('detail',series[s.group],'<div class="note">'+tag(s.rank)+'　？？？</div><p>第一次见面时，才会揭晓它的名字。</p>',btn('one','去开包','primary'),back)
      return
    }
    modal('detail',series[s.group],'<div class="scroll"><div class="note">'+tag(s.rank)+'　'+s.name+'　·　尚未收集</div><p>'+s.quote+'</p><p class="sub">'+(homePack[s.id]?'更常出现在'+packs[homePack[s.id]].name+'，年包也能开到。':'拆开年包，接它回家。')+'好友的访客只来做客。</p></div>',(homePack[s.id]&&state.treat.left?btn('teamPack','拆'+packs[homePack[s.id]].name,'primary','data-n="'+homePack[s.id]+'"'):btn('one','开一包','primary')),back)
@@ -14536,7 +14496,7 @@ const actions={
  preset:(_,el)=>{preset(el.dataset.name);studio()},
  mode:(_,el)=>{studioMode=el.dataset.mode;$('.studioModes .selected')?.classList.remove('selected');el.classList.add('selected');playStudio()},
  portrait:()=>download($('#model').toDataURL(),'我的小羊.png'),
- resumePhoto:close,claim:claimPacks,toggleBag,again:()=>restingRecap()||startBatch(1),one:()=>requestPacks(),five:()=>requestPacks(true),singleSeal:()=>startBatch(1),fiveSeal:()=>startBatch(runSize(available(state.treat))),unseal:()=>startBatch(batchSize),endRun:()=>{drag=null;finishRun()},chainAuto:()=>auto?preparePack(5):startBatch(5,true),switchPack:togglePlans,choosePlan:(i,el)=>choosePlan(el.dataset.mode,i),turn:turnCard,encore,prev:()=>releaseCard(false),next:()=>releaseCard(true),skip:()=>{
+ resumePhoto:close,claim:claimPacks,toggleBag,again:()=>requestPacks(),one:()=>requestPacks(),unseal:()=>startBatch(batchSize),endRun:()=>{drag=null;finishRun()},chainAuto:()=>auto?preparePack(mostPacks):startBatch(mostPacks,true),switchPack:togglePlans,choosePlan:(i,el)=>choosePlan(el.dataset.mode,i),turn:turnCard,encore,prev:()=>releaseCard(false),next:()=>releaseCard(true),skip:()=>{
    auto=false
    // 最后一张正在揭晓，先亮出来再走。
    if(finishEntrance&&state.pending===state.last.length-1){finishEntrance();return}
@@ -14546,7 +14506,7 @@ const actions={
    if(i>0){state.pending=i;save();reveal()}
    else endPack()
  },
- auto:(_,el)=>{if($('.flip .collect').classList.contains('turned'))turnCard();auto=!auto;el.textContent=auto?'暂停':state.chain?'自动连开':'自动翻';scheduleNext()},
+ auto:(_,el)=>{if($('.flip .collect').classList.contains('turned'))turnCard();auto=!auto;el.textContent=autoLabel();scheduleNext()},
  teamPhoto:group=>groupPortrait(group),
  babyPhoto:()=>groupPortrait(nursery),
  leaf:dir=>memoryBook(0,'',$('.modal').back,leafOrder[($('#leaf').selectedIndex+dir+leafOrder.length)%leafOrder.length]),
@@ -14644,7 +14604,7 @@ document.addEventListener('pointerdown',e=>{
  const target=e.target.closest('#field,.bag,#rip,.flip')
  if(!target||!e.isPrimary||e.button!==0||target.dataset.leaving)return
  if(activeView==='tear')return
- if(target.id==='rip'&&auto){auto=false;clearTimeout(autoTimer);$('[data-do=chainAuto]').textContent='继续连开';paintTear()}
+ if(target.id==='rip'&&auto){auto=false;clearTimeout(autoTimer);$('[data-do=chainAuto]').textContent='自动连开';paintTear()}
  if(target.classList.contains('flip')){
    pauseDeck()
    if(finishEntrance){finishEntrance();return}
@@ -14666,7 +14626,7 @@ document.addEventListener('pointerdown',e=>{
      }
    }
  }
- if(target.matches('.bag')&&batchSize!==1){tear=direction=drag.base=0;batchSize=1}
+ if(target.matches('.bag')&&batchSize===1){tear=direction=drag.base=0;batchSize=mostPacks}
  target.style.transition='none';target.setPointerCapture(e.pointerId)
 })
 document.addEventListener('pointermove',e=>{
@@ -14697,7 +14657,7 @@ document.addEventListener('pointermove',e=>{
    if(!(kind==='year'?state.treat.stock.year:state.treat.left)&&available(state.treat)){
      toast('这个包用完了，请撕另一个包');noClickUntil=performance.now()+220;drag=null;return
    }
-   requestPacks(false,kind)
+   requestPacks(kind)
    const rip=$('#rip')
    if(!rip){noClickUntil=performance.now()+220;drag=null;return}
    drag.target=rip;rip.setPointerCapture(e.pointerId)
@@ -14776,7 +14736,9 @@ document.addEventListener('click',e=>{
  const target=e.target.closest('[data-do]')
  if(!target||target.disabled)return
  const action=target.dataset.do
- if(!['next','one','five','audio','auto','turn','unseal','chainAuto'].includes(action))sound()
+ // 「跳过」和结果页的叉在同一处，手快的第二下不关页。
+ if(restingRecap()&&target.closest('.modalBar'))return
+ if(!['next','one','again','audio','auto','turn','unseal','chainAuto'].includes(action))sound()
  actions[action]?.(Number(target.dataset.n),target)
 })
 document.addEventListener('keydown',e=>{
@@ -14851,7 +14813,7 @@ if(location.hash==='#studio')studio()
 else if(state.pending!==null||state.chain){
  handleLink()
  queue=state.last.slice();syncPack(true)
- if(state.pending!==null)reveal();else preparePack(5)
+ if(state.pending!==null)reveal();else preparePack(mostPacks)
 }
 else handleLink()
 window.addEventListener('hashchange',handleLink)
