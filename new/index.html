@@ -15831,7 +15831,7 @@ document.addEventListener('pointermove',e=>{
    requestPacks(target.dataset.kind)
    const rip=$('#rip')
    if(!rip){noClickUntil=performance.now()+220;drag=null;return}
-   drag.target=rip;rip.setPointerCapture(e.pointerId)
+   drag.target=rip;drag.w=rip.offsetWidth;rip.setPointerCapture(e.pointerId)
  }
  if(!direction){
    if(Math.abs(dx)<=4)return
@@ -15846,6 +15846,8 @@ document.addEventListener('pointermove',e=>{
  tear=Math.min(1,drag.base+Math.max(0,dx*direction)/(w*.78))
  if(Math.floor(tear*32)>Math.floor(previous*32))sound('fiber')
  paintTear()
+ // 滑过一半不用等松手，剩下的自己撕完。
+ if(tear>=.5){drag=null;noClickUntil=performance.now()+400;startBatch(batchSize)}
 })
 function finishDrag(e){
  if(!drag||!e.isPrimary)return
@@ -15873,7 +15875,8 @@ function finishDrag(e){
  }else if(!moved&&!cancel&&target.id==='rip'){
    startBatch(batchSize)
  }else if(moved&&!cancel){
-   if(tear>=.96)startBatch(batchSize)
+   // 滑了约两成就当是要撕，差一点也不用滑第二次。
+   if(tear>=.25)startBatch(batchSize)
  }
  target.style.transition=reduced?'none':'transform .29s ease-out'
  target.style.transform=''
