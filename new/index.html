@@ -442,6 +442,7 @@ h1{font-size:clamp(30px,3.2vw,44px);font-weight:1000;letter-spacing:2px;line-hei
 .square{width:43px;height:43px;padding:5px}
 #wallet{height:43px;font:900 18px ui-monospace,monospace;min-width:125px;justify-content:flex-start}
 #wallet .pixel{width:26px}
+.yardGain{position:fixed;z-index:4;transform:translateX(-50%);background:#fff4d6;color:#8c2d26;border:2px solid #e9ab5c;border-radius:8px;padding:4px 7px;font-size:13px;font-weight:900;white-space:nowrap;pointer-events:none}
 main{display:grid;grid-template-columns:1.67fr 1fr;gap:20px}
 .panel,.modal{background:var(--paper);border:3px solid var(--dark);border-radius:17px;overflow:hidden;box-shadow:0 5px var(--dark),inset 0 0 0 4px #f9ce8c,0 10px 0 #b5784425}
 .yard{display:flex;flex-direction:column}
@@ -4679,6 +4680,18 @@ const distribution={
  theme:{initial:5,interval:360000,amount:1,cap:15},
  oldYears:20,giftChance:.1,giftLimit:10
 }
+// 羊圈只记结算到哪一刻。分钟、每次所得、最多累计次数放在一起。
+const yardRates={
+ wealth:{minutes:10,coins:888,cap:9},
+ parade:{minutes:10,coins:188,cap:9},
+ market:{minutes:10,coins:168,cap:9},
+ overtime:{minutes:10,coins:88,cap:9},
+ refill:{minutes:300,years:1,cap:1}
+}
+function validYardTimes(times){
+ return times===undefined||!!times&&typeof times==='object'&&!Array.isArray(times)&&
+   Object.entries(times).every(([key,t])=>Object.hasOwn(yardRates,key)&&Number.isSafeInteger(t)&&t>=0)
+}
 function stock(old=false,now=Date.now()){
  const {year,theme,oldYears}=distribution
  const since=r=>old?now-r.interval*Math.ceil(r.cap/r.amount):now
@@ -5007,7 +5020,7 @@ function validPasture(g){
      Object.entries(points).every(([id,p])=>Number.isInteger(+id)&&String(+id)===id&&catalog[id]&&goodSpot(p)))
 }
 function validState(s){
- return s&&s.version===1&&(s.blueCans===undefined||Array.isArray(s.blueCans)&&s.blueCans.length<=4&&s.blueCans.every(k=>typeof k==="string"&&s.discoveries?.includes(k)))&&(s.discoveries===undefined||Array.isArray(s.discoveries)&&s.discoveries.length<=64&&s.discoveries.every(x=>typeof x==='string'&&/^[a-z0-9-]{1,24}$/.test(x)))&&(s.seek===undefined||typeof s.seek==='boolean')&&validPasture(s.pasture)&&Number.isSafeInteger(s.packs)&&s.packs>=0&&Number.isSafeInteger(s.coins)&&s.coins>=0&&
+ return s&&s.version===1&&validYardTimes(s.yardAt)&&(s.blueCans===undefined||Array.isArray(s.blueCans)&&s.blueCans.length<=4&&s.blueCans.every(k=>typeof k==="string"&&s.discoveries?.includes(k)))&&(s.discoveries===undefined||Array.isArray(s.discoveries)&&s.discoveries.length<=64&&s.discoveries.every(x=>typeof x==='string'&&/^[a-z0-9-]{1,24}$/.test(x)))&&(s.seek===undefined||typeof s.seek==='boolean')&&validPasture(s.pasture)&&Number.isSafeInteger(s.packs)&&s.packs>=0&&Number.isSafeInteger(s.coins)&&s.coins>=0&&
    s.book&&typeof s.book==='object'&&!Array.isArray(s.book)&&Object.entries(s.book).every(([id,x])=>x&&x.looks&&(x.pinned===undefined||Number.isInteger(x.pinned)&&Object.hasOwn(x.looks,x.pinned))&&Object.entries(x.looks).every(([k,c])=>validCard(c)&&String(c.look)===k&&String(c.id)===id)&&validCard(x.top)&&validCard(x.latest)&&String(x.top.id)===id&&x.latest.id===x.top.id&&Number.isSafeInteger(x.count)&&x.count>0)&&
    Array.isArray(s.hearts)&&s.hearts.every(id=>Number.isInteger(id)&&s.book[id])&&
    Array.isArray(s.gifts)&&s.gifts.every(x=>typeof x==='string'&&decode(x))&&
@@ -5934,8 +5947,12 @@ function drawField(t,advance=true){
    if(t<a.showAt)return
    if(moving?.a===a){e(a.x,a.y-1,18,5,tableZone(a.x,a.y)&&!tableSeat(a)&&!teamSeat(a)?red:cream);star(a.x,a.y-44,gold,3)}
    const y=a.y-(pose===1?1:0)-Math.round(10*Math.sin(hop*Math.PI))
-   e(a.x,a.y-1,14,2,'#32885686')
-   ctx.save();ctx.translate(a.x,y)
+   const bounce=yardBounce(a,t)
+   if(bounce){
+     e(a.x,y-1,18,4,'#fbbe58');e(a.x,y-2,19,3,cream)
+     e(a.x-8,y-4,7,3,white);e(a.x+5,y-4,9,4,white)
+   }else e(a.x,a.y-1,14,2,'#32885686')
+   ctx.save();ctx.translate(a.x,y-bounce+lionDip(a,t))
    // 偶尔点头或轻弹，只让手中那只暂停。
    const rank=catalog[a.id].rank
    if(rank>=3&&!reduced&&moving?.a!==a&&!showcase&&!hop&&!walk){
@@ -5987,6 +6004,7 @@ function drawField(t,advance=true){
  const found=spotlight?.a
  if(!visitShow&&!procession)stepGames(t)
  if(!visitShow&&!procession&&layer.hidden&&!arrivals.length&&!showcase)discoverStages(t)
+ stepYardEffects(t)
  const sorted=yardActors.filter(a=>!visitShow?.borrowed.has(a)&&!a.scene&&a!==moving?.a&&a!==found&&(a.exit||a.homeY>=yardOffset-25&&a.homeY<=yardOffset+yardView+48)).sort((a,b)=>a.y-b.y)
  // 每处场面按自己的位置插进前后顺序，不再整层压在羊群上面。
  const stages=circles.slice().sort((a,b)=>a.y-b.y)
@@ -6011,6 +6029,7 @@ function drawField(t,advance=true){
    for(let i=0;i<5;i++)r(found.x-5+i,top+i,11-i*2,1,'#d72f3c')
    ctxLabel(spotlight.label+'，点它看看',Math.max(62,Math.min(258,found.x)),top-9)
  }
+ drawYardEffect(t)
  if(moving)draw(moving.a)
  else if(!visitShow&&!procession)meetNeighbors(sorted,t)
  drawVisitShow(t)
@@ -6031,9 +6050,9 @@ function tick(t){
  // 减少动态效果时空院也要跨时段更新，复用原来的重绘入口。
  if(reduced&&t>=nextLightCheck){
    nextLightCheck=t+1000
-   if(yardPhase()!==yardLight?.phase)lastTick=0
+   if(yardPhase()!==yardLight?.phase||complete(skyEgg)&&t%yardTiming.sky.cycle>=yardTiming.sky.finish)lastTick=0
  }
- if(!document.hidden&&layer.hidden&&!panFrame&&t-lastTick>((visitShow||procession||arrivals.length||showcase||crackerStart)?32:65)&&(!reduced||visitShow||procession||!lastTick||floaters.length||showcase||gardenCue||crackerStart||waiting.length||moving||(circles.length||fourth)&&t-lastTick>500)){drawField(t);lastTick=t}
+ if(!document.hidden&&layer.hidden&&!panFrame&&t-lastTick>((visitShow||procession||arrivals.length||showcase||crackerStart)?32:65)&&(!reduced||visitShow||procession||!lastTick||floaters.length||showcase||gardenCue||yardEffect&&t-lastTick>250||crackerStart||waiting.length||moving||(circles.length||fourth)&&t-lastTick>500)){drawField(t);lastTick=t}
  requestAnimationFrame(tick)
 }
 new ResizeObserver(fitYard).observe(field)
@@ -6649,7 +6668,9 @@ function prizeList(){
 // 达成就当场给，没有领取这一步。调用的地方负责和当次改动一起保存。
 function awardPrizes(){
  const had=new Set(state.prizes),fresh=prizeList().filter(p=>p.done&&!had.has(p.key))
+ // 新彩蛋从点亮开始计时，和本次奖励一起写进存档。
  if(!fresh.length)return fresh
+ startYardClocks(Date.now())
  state.prizes=[...had,...fresh.map(p=>p.key)]
  for(const p of fresh){
    state.coins+=p.coins
@@ -6788,7 +6809,7 @@ function eggCards(){
    const prize=prizes.find(p=>p.egg===m.key)
    return '<section class="memory'+(done?' earned':'')+'" id="egg-'+m.key+'">'+artRow+
      '<h3>'+(done?m.title:m.secret?'隐藏彩蛋':'？？？')+'</h3><p>'+(done?m.line:hint)+'</p>'+
-     (done?'<small class="eggBonus">'+(state.prizes?.includes(prize.key)?'已得':'触发得')+eggGives(prize)+'</small>'+
+     (done?'<small class="eggBonus">'+(state.prizes?.includes(prize.key)?'已得':'触发得')+eggGives(prize)+yardRateText(m)+'</small>'+
        btn('replay','去羊圈看','secondary','data-n="'+moments.indexOf(m)+'"','small'):task?'<small>'+task+'</small>':'')+'</section>'
  }
  const section=(title,list)=>'<h3 class="spread">'+title+'<span>'+list.filter(complete).length+' / '+list.length+'</span></h3><div class="eggGrid">'+list.map(row).join('')+'</div>'
@@ -7111,10 +7132,7 @@ function showMoment(t){
        const fill=Math.min(1,p*2)
        r(114,70,92,22,cream);r(206,76,4,10,cream);r(116,72,88,18,ink)
        for(let j=0;j<10*fill;j++)r(119+j*8.4,75,6,12,fill<.2?red:mint)
-     }else{
-     e(160,83,17,14,'#efba75');e(160,83,16,13,'#161332')
-     line(136,89,184,77,cream,1)
-     }
+     }else if(m.key==='sky')starHiccup(160,83,reduced?.8:p,1.5)
    }
    const cast=recipeIds(m)
    if(m.ice)drawDrink(m,cast[0],p)
@@ -7386,6 +7404,304 @@ function showKeepsake({src,title,canvas},heading,back){
    }
    download(src,title+'.png');toast('图片已生成，保存后就能发给好友')
  }
+}
+
+;
+// 收益跟图鉴和彩蛋走，演出才看当前院子。相遇彩蛋以当时记录的搭档为准。
+const earningEggs=moments.filter(m=>yardRates[m.key])
+const canEarn=m=>complete(m)&&momentCount(m)===m.ids.length
+function yardRateText(m){
+ const rate=yardRates[m.key]
+ if(!rate)return ''
+ const {minutes,coins,years}=rate
+ return '<br>每 '+(minutes%60?minutes+' 分钟':minutes/60+' 小时')+(years?' 送 '+years+' 个年包':' +'+coins)
+}
+function startYardClocks(now){
+ let changed=false
+ for(const m of earningEggs){
+   const k=m.key,started=state.yardAt?.[k]!=null
+   if(canEarn(m)===started)continue
+   if(started)delete state.yardAt[k]
+   else (state.yardAt??={})[k]=now
+   changed=true
+ }
+ return changed
+}
+function yardDue(now){
+ return earningEggs.some(m=>{
+   const at=state.yardAt?.[m.key]
+   return canEarn(m)!==(at!=null)||now-at>=yardRates[m.key].minutes*60000
+ })
+}
+// 只在 claimPacks 的存档锁内结算。未满保留零头，回拨时不倒退计时起点。
+function takeYardIncome(now){
+ const result={changed:startYardClocks(now),rows:[],coins:0,years:0}
+ for(const m of earningEggs){
+   const key=m.key,at=state.yardAt?.[key]
+   if(at==null||now<=at)continue
+   const {minutes,coins=0,years=0,cap}=yardRates[key],period=minutes*60000
+   const n=Math.min(cap,Math.floor((now-at)/period))
+   if(!n)continue
+   state.yardAt[key]=n===cap?now:at+n*period
+   result.changed=true
+   result.coins+=coins*n;result.years+=years*n
+   result.rows.push({key,ids:recipeIds(m),coins:coins*n,years:years*n})
+ }
+ state.coins+=result.coins
+ state.treat.stock.year+=result.years
+ return result
+}
+let yardEffect=null
+const yardQueue=[]
+function visiblePerformer(a,t){
+ return a&&!a.v&&!a.exit&&a!==moving?.a&&!(a.showAt>t)&&a.y>yardOffset+43&&a.y<=yardOffset+yardView+3
+}
+function incomeActor(row,t){
+ const ids=[...new Set(row.ids)]
+ const cast=ids.map(id=>yardActors.find(a=>a.id===id&&visiblePerformer(a,t)))
+ if(cast.some(a=>!a))return
+ return row.key==='market'||row.key==='overtime'?cast[1]:cast[0]
+}
+function showYardIncome(gain,away){
+ paintWallet()
+ if(away){
+   const wallet=$('#wallet'),tag=document.createElement('span')
+   tag.className='yardGain'
+   tag.textContent=[gain.coins?'羊币 +'+money(gain.coins):'',gain.years?'年包 +'+gain.years:''].filter(Boolean).join('　')
+   const b=wallet.getBoundingClientRect()
+   tag.style.left=b.left+b.width/2+'px';tag.style.top=b.bottom+4+'px'
+   document.querySelector('.yardGain')?.remove()
+   document.body.append(tag)
+   if(reduced)setTimeout(()=>tag.remove(),1800)
+   else tag.animate([{transform:'translate(-50%,28px)'},{transform:'translate(-50%,0)',offset:.5},{opacity:1,offset:.85},{opacity:0,transform:'translate(-50%,-24px)'}],{duration:1800}).onfinish=()=>tag.remove()
+   return
+ }
+ const t=performance.now()
+ for(const row of gain.rows){
+   const actor=incomeActor(row,t)
+   if(actor)yardQueue.push({...row,actor})
+ }
+ nextYardEffect(t)
+}
+// 先找头顶的空地，避开上排羊的脸和牌桌；不为演出挪羊或滚屏。
+function effectSpot(a,sky=false){
+ const y=sky?a.y-63:Math.max(yardOffset+44,a.y-45),margin=sky?44:25
+ for(const dx of [0,45,-45,68,-68]){
+   const x=clampYard(a.x+dx,margin,320-margin)
+   if(games.some(c=>c.cast.length&&Math.abs(c.x-x)<92&&y>c.y-79&&y<c.y+96))continue
+   if(!yardActors.some(b=>b!==a&&Math.abs(b.x-x)<38&&b.y>y-42&&b.y<y+38))return x-a.x
+ }
+}
+function nextYardEffect(t){
+ if(yardEffect||!layer.hidden||document.hidden||showcase||visitShow||procession||arrivals.length||crackerStart)return
+ while(yardQueue.length){
+   const row=yardQueue.shift()
+   if(incomeActor(row,t)!==row.actor)continue
+   const shift=effectSpot(row.actor)
+   if(shift==null)continue
+   yardEffect={...row,shift,start:t,duration:1900}
+   lastTick=0
+   return
+ }
+}
+function yardProgress(t){
+ return reduced?(yardEffect.key==='sky'?.8:.55):Math.max(0,Math.min(1,(t-yardEffect.start)/yardEffect.duration))
+}
+function yardBounce(a,t){
+ if(yardEffect?.key!=='wealth'||yardEffect.actor!==a)return 0
+ return reduced?3:1+Math.round(8*Math.abs(Math.sin(yardProgress(t)*Math.PI*2)))
+}
+function lionDip(a,t){
+ return !reduced&&yardEffect?.actor===a&&yardEffect.key==='parade'?Math.round(6*Math.sin(Math.min(1,yardProgress(t)*2)*Math.PI)):0
+}
+function drawYardEffect(t){
+ if(!yardEffect)return
+ if(yardEffect.scene||yardEffect.key==='sky')return drawYardShow(yardEffect,yardProgress(t))
+ const {actor:a,key,coins,years}=yardEffect
+ const p=yardProgress(t),{r,e,o,box,line,star,ctx}=ground
+ const x=clampYard(Math.round(a.x+yardEffect.shift),24,296),y=Math.max(yardOffset+44,Math.round(a.y)-45)
+ const rise=Math.round(13*Math.sin(Math.PI*p))
+ if(key==='wealth'){
+   for(let j=-3;j<=3;j++){
+     const u=x+j*(2+6*p),v=y-3-rise+j*j*.9
+     o(u,v,4,4,ochre);e(u,v-1,4,4,gold);r(u-1,v-2,3,3,wood);r(u-2,v-4,3,1,white)
+   }
+ }else if(key==='parade'){
+   const u=a.x+(x-a.x+(a.flip?-1:1)*16)*Math.min(1,p*3),v=y+23-42*Math.min(1,p*2)+17*p*p
+   box(u-6,v,12,15,red);r(u-6,v,12,4,wine);o(u,v+6,3,3,gold,ochre);star(u+9,v-1,cream,3)
+ }else if(key==='market'){
+   box(x-17,y-3,34,6,blue);r(x-14,y-2,28,2,'#94eaff')
+   box(x-5,y-2,10,5,cream);r(x,y-1,3,1,red)
+   const u=x-3-7*p
+   for(let j=0;j<8;j++)r(u-9+j,y-12+j,19-j*2,2,j>5?jade:j===5?mint:red)
+   for(const i of [-4,0,4])r(u+i,y-11,1,2,ink)
+   o(x+9,y-5-rise,5,5,gold);r(x+8,y-6-rise,3,3,ochre);star(x+14,y-10-rise,white,2)
+ }else if(key==='overtime'){
+   const v=y-3+(p<.25?2:0)
+   box(x-15,v,30,7,navy)
+   for(let i=0;i<7;i++)for(let j=0;j<2;j++)r(x-13+i*4,v+1+j*3,3,2,j?mint:cream)
+   if(p>.18){box(x-14,v-rise-4,28,12,white);ctxLabel('加班条',x,v-rise+2)}
+   star(x+18,v-3,gold,3)
+ }else{
+   box(x-17,y-5,30,11,cream);r(x+14,y-2,3,5,ink)
+   for(let j=0;j<5&&j<p*12;j++)r(x-15+j*5,y-3,4,7,jade)
+   if(p>.36)ctx.drawImage(cover(0),x+6,y-rise-10,17,20)
+ }
+ ctxLabel(years?'年包 +'+years:'+'+coins,x,Math.max(yardOffset+10,y-26-Math.round(9*p)))
+}
+
+// 这些场面只有表演，不读写钱包。结尾接在原来的出牌、对战和煮锅节奏上。
+const yardTiming={
+ cooldown:120000,scan:350,duration:2600,rare:.2,
+ mahjong:{cycle:43000,finish:39800},cards:{cycle:43000,finish:39800},
+ team:{cycle:15400,finish:11500},pot:{cycle:44000,finish:38000},
+ sky:{cycle:36000,finish:26000}
+}
+const lastYardShow=new Map(),skyEgg=moments.find(m=>m.key==='sky')
+let nextYardScan=0
+function stageReady(c){
+ if(!circles.includes(c)||c.fresh||c.cast.includes(null)||c.cast.includes(moving?.a))return false
+ if(c.y-88<yardOffset||c.y+8>yardOffset+yardView)return false
+ if(c.kind==='team')return c.cast.length===5
+ if(c.kind==='pot')return true
+ return !!c.game&&(c.phase==='real'||c.phase==='play')
+}
+function startYardShow(key,scene,actor,t,age){
+ const {finish,cycle}=yardTiming[key]
+ if(yardEffect||age<finish||age%cycle<finish)return false
+ const place=key==='team'?key+scene.row:key
+ if(t-(lastYardShow.get(place)??-Infinity)<yardTiming.cooldown)return false
+ const shift=actor?effectSpot(actor,true):0
+ if(shift==null)return false
+ lastYardShow.set(place,t)
+ const rare=Math.random()<yardTiming.rare
+ yardEffect={key,scene,actor,shift,start:t,duration:yardTiming.duration,rare,game:scene?.game}
+ sound(key==='cards'?'flip':key==='mahjong'?'snap':key==='team'&&!rare?'wow':'step')
+ return true
+}
+function stepYardEffects(t){
+ const fx=yardEffect
+ if(!fx&&!yardQueue.length&&t<nextYardScan)return
+ const busy=!layer.hidden||document.hidden||showcase||visitShow||procession||arrivals.length||crackerStart||waiting.length
+ if(fx){
+   const lost=fx.scene?!stageReady(fx.scene)||fx.scene.game!==fx.game:!yardActors.includes(fx.actor)||!visiblePerformer(fx.actor,t)
+   if(busy||lost||t-fx.start>=fx.duration)yardEffect=null
+ }
+ if(yardEffect||busy||moving||spotlight)return
+ if(yardQueue.length)nextYardEffect(t)
+ if(yardEffect||t<nextYardScan)return
+ nextYardScan=t+yardTiming.scan
+ for(const c of circles){
+   if(!yardTiming[c.kind]||!stageReady(c))continue
+   const age=c.ids?t-c.start-(c.walk||0)+(c.kind==='team'?1100:0):t-Math.max(c.start,c.since)
+   if(startYardShow(c.kind,c,null,t,age))return
+ }
+ if(t%yardTiming.sky.cycle>=yardTiming.sky.finish&&complete(skyEgg)){
+   const a=incomeActor({key:'sky',ids:skyEgg.ids.slice().reverse()},t)
+   if(a&&a.y>yardOffset+85)startYardShow('sky',null,a,t,t)
+ }
+}
+function finishTable(fx,p){
+ const {x,y}=fx.scene,{box,r,line,e,stamp}=ground
+ if(fx.key==='mahjong'){
+   for(let j=0;j<7;j++){
+     const u=x-23+j*7,f=Math.max(0,Math.min(1,p*4-j*.17))
+     const h=10-Math.round(5*f),v=y-6-h
+     box(u,v,5,h,f<.5?jade:cream)
+     if(f>=.5){r(u,v+h-1,5,2,mint);r(u+1,v+1,3,2,j%2?jade:red)}
+     else r(u+1,v+1,3,2,mint)
+   }
+   for(let j=0;j<26;j++){
+     const u=x+(j%2?1:-1)*(26+(j*11%37)*p)
+     const v=y-14-(18+j*17%50)*Math.sin(p*Math.PI)+j%7
+     r(u,v,j%3?2:4,j%3?4:2,[gold,rose,cream,mint][j%4])
+   }
+   ctxLabel(fx.rare?'清一色！':'胡啦！',x,y-78)
+ }else{
+   const f=Math.min(1,p*3),u=x-Math.round(39*(1-f)),v=y-Math.round(19*Math.sin(f*Math.PI))
+   const smoke=Math.min(1,Math.max(0,(p-.29)*2))
+   for(let i=0;i<9;i++){
+     const a=i*Math.PI*2/9,n=Math.round(7*Math.sin(smoke*Math.PI))
+     if(n)e(x+Math.cos(a)*smoke*28,y-6+Math.sin(a)*smoke*16,n,n,'#fff6e5da')
+   }
+   if(f<1)for(let j=0;j<3;j++)line(u-15,v+j*4,u-8,v+j*4,cream)
+   box(u-5,v-12,11,15,white);stamp('rr.rr/rrrrr/rrrrr/.rrr./..r..',u-2,v-8,{r:red})
+   ctxLabel('没牌啦！',x,y-78)
+ }
+}
+function squadFinish(fx,p){
+ const {x,cast}=fx.scene,{r,e,box,star}=ground
+ if(fx.rare){
+   for(const a of cast){
+     for(let j=0;j<8;j++){
+       const angle=(j/8+p*2)*Math.PI*2
+       r(a.x-1+7*Math.cos(angle),a.y-47+6*Math.sin(angle),3,3,j<3?cream:j<6?mint:navy)
+     }
+   }
+   return
+ }
+ const v=cast[1].y-40-Math.round(5*Math.sin(Math.PI*p))
+ for(const a of cast){
+   star(a.x-14,a.y-39,gold,3)
+   star(a.x+13,a.y-35,cream,2)
+ }
+ for(const side of [-1,1]){
+   e(x+side*10,v-8,6,6,ink);e(x+side*10,v-8,5,5,gold);e(x+side*10,v-8,3,3,ochre)
+   star(x+side*23,v-7,cream,4)
+ }
+ box(x-2,v,5,6,gold);box(x-8,v+5,17,3,ochre)
+ for(let j=0;j<13;j++){
+   const w=10-Math.floor(j*j/22)
+   r(x-w-1,v-13+j,2*w+3,1,ink);r(x-w,v-13+j,2*w+1,1,gold)
+ }
+ r(x-11,v-13,23,2,cream);r(x-7,v-10,2,6,white);star(x+2,v-6,ochre,3)
+}
+let steamSprite
+function potSteam(c,p){
+ const {ctx,e}=ground
+ if(!steamSprite){
+   // 沿用普通羊正面原稿，让浅色蒸汽保留眼睛和笑口。
+   const sheepArt=sheep(catalog[0])
+   steamSprite=surface(sheepArt.width,sheepArt.height)
+   const g=steamSprite.getContext('2d')
+   g.drawImage(sheepArt,0,0);g.globalCompositeOperation='source-atop'
+   g.fillStyle='#e1faff55';g.fillRect(0,0,steamSprite.width,steamSprite.height)
+ }
+ const x=c.x+Math.round(6*Math.sin(p*Math.PI*2)),y=c.y-53-Math.round(25*p)
+ ctx.save()
+ for(let j=0;j<12;j++){
+   const f=(p*1.6+j/12)%1
+   ctx.globalAlpha=(1-f)*.7
+   e(c.x+Math.sin(j*3+f*6)*8,c.y+5-f*62,3,4,white)
+ }
+ ctx.globalAlpha=Math.max(0,Math.min(.94,(p-.14)*4,(1-p)*4))
+ ctx.drawImage(steamSprite,x-17,y-29,34,32)
+ for(let j=0;j<9;j++){
+   const u=Math.max(0,p-.64)*85
+   ctx.globalAlpha=Math.sin(Math.PI*p)*.65
+   e(x+Math.sin(j*5)*(10+u),y-12+Math.cos(j*5)*(9+u),3,3,white)
+ }
+ ctx.restore()
+}
+function starHiccup(x,y,p,size=1){
+ const {ctx,e,line,star}=ground
+ ctx.save();ctx.translate(x,y);ctx.scale(size,size)
+ const back=p>.53,f=back?(p-.53)/.47:1-Math.min(1,p/.48),dist=38*f
+ e(0,0,12,10,'#a678e7');e(0,0,10,9,'#191333')
+ line(-17,4,17,-4,cream);line(-10,4,10,-1,gold)
+ if(dist>4)for(let i=0;i<6;i++){
+   const a=i*Math.PI/3+(back?-.7:.8)*f
+   const u=Math.cos(a)*dist,v=Math.sin(a)*dist*.48
+   star(u,v,ink,4);star(u,v,i%2?gold:cream,3)
+ }
+ ctx.restore()
+ if(back&&p<.88)ctxLabel('嗝！',x+22*size,y-13*size)
+}
+function drawYardShow(fx,p){
+ if(fx.key==='mahjong'||fx.key==='cards')finishTable(fx,p)
+ else if(fx.key==='team')squadFinish(fx,p)
+ else if(fx.key==='pot')potSteam(fx.scene,p)
+ else if(fx.key==='sky')starHiccup(clampYard(fx.actor.x+fx.shift,44,276),fx.actor.y-63,p)
 }
 
 ;
@@ -7700,7 +8016,7 @@ function playSurface(c,t,turn,progress){
      const x=Math.round(27*Math.cos(ang)*u),y=Math.round(14*Math.sin(ang)*u)
      box(x-3,y-5,6,9,cream);r(x-2,y-4,4,7,blue)
    }
- }else if(c.game&&t>1250){
+ }else if(c.game&&t>1250&&yardEffect?.scene!==c){
    const [x,y]=chair(c,turn%n),f=1-Math.min(1,progress*2.6)
    const a=Math.round(6+(x-c.x)*f*.54),b=Math.round(-9+(y-c.y)*f*.38)
    box(a,b,tiles?5:7,tiles?7:10,cream)
@@ -7718,7 +8034,7 @@ function drawGame(c,t,p=null){
  const fetch=c.phase==='fetch',leave=c.phase==='leave'
  const n=c.cast.length+(c.passer?1:0),duo=!tiles&&n<4
  const round=Math.floor(Math.max(0,age)/1360),turn=round%n,f=age/1360%1
- const highlight=age%43000>39800
+ const cadence=yardTiming[c.kind],highlight=age%cadence.cycle>cadence.finish
  const changing=c.change&&age<1550
  const vacancy=c.phase==='wait'||fetch
  const group=c.passer?[...c.cast,c.passer]:c.cast
@@ -7769,7 +8085,7 @@ function drawGame(c,t,p=null){
    }else if(c.game){
      face=highlight?(i===turn?'happy':'panic'):i===turn?['wink','open','stern'][round%3]:'stern'
      if(!reduced&&i===turn)y-=Math.round(4*Math.sin(f*Math.PI))
-     if(i===turn&&highlight)speak(tiles?(round%2?'碰！':'胡了！'):(round%2?'轮到我啦':'接上了！'),x,y-53,t)
+     if(i===turn&&highlight&&yardEffect?.scene!==c)speak(tiles?'碰！':(round%2?'轮到我啦':'接上了！'),x,y-53,t)
    }
    if(p!=null){
      face=p<.28?'sleepy':p<.52?'open':p<.76?'stern':i===3?'happy':i===1?'panic':'wink'
@@ -7803,7 +8119,7 @@ function drawCircle(c,t){
  else drawGame(c,t,p)
 }
 function drawSpeech(){
- if(speech&&!showcase&&!spotlight&&!arrivals.length)ctxLabel(speech.text,clampYard(speech.x,40,280),speech.y)
+ if(speech&&!yardEffect&&!showcase&&!spotlight&&!arrivals.length)ctxLabel(speech.text,clampYard(speech.x,40,280),speech.y)
 }
 
 ;
@@ -8003,28 +8319,30 @@ function actSheep(c,i,x,y,face,pose=0,left=x>c.x){
 }
 function squadPlay(c){
  const {r,box,star,line}=ground
- const ms=c.age%15400,cycle=Math.floor(c.age/15400)
- const incident=c.egg||c.age%39000>35000
+ const cadence=yardTiming.team,ms=c.age%cadence.cycle,cycle=Math.floor(c.age/cadence.cycle)
+ const finish=yardEffect?.scene===c
+ const incident=c.egg||!finish&&c.age%39000>35000
  const who=[211,256,sheepId('带路羊')].filter(id=>seated(c).some(a=>a.id===id))
  const lead=c.egg&&who.includes(211)?211:who[Math.floor(c.age/39000)%who.length]??seated(c)[0].id
  const index=c.cast.findIndex(a=>a?.id===lead)
- const black=incident&&(lead===211||!who.length)&&(!c.egg||c.p>.23&&c.p<.79)
+ const black=finish?yardEffect.rare:incident&&(lead===211||!who.length)&&(!c.egg||c.p>.23&&c.p<.79)
  const short=c.cast.includes(null)
- const win=c.egg?c.p>=.79:!short&&ms>11500&&cycle%2===0
+ const win=finish?!black:c.egg?c.p>=.79:!short&&ms>cadence.finish&&cycle%2===0
  const spots=c.cast.length===2?[[-26,0],[26,0]]:[[-43,-9],[0,-18],[43,-9],[-24,27],[24,27]]
  for(let i=0;i<c.cast.length;i++){
    if(!c.cast[i])continue
    const [u,v]=spots[i],x=c.x+u
    let y=c.y+v,pose=0,face=ms<2500?'sleepy':ms<7400?'calm':'stern'
    if(black)face=i===index?'blank':'panic'
-   else if(win){face='happy';y-=Math.round(7*Math.abs(Math.sin(c.age/210+i)))}
-   else if(!c.egg&&!short&&ms>11500){face='dizzy';y+=5;pose=5}
+   else if(win){face='happy';if(!reduced)y-=Math.round(7*Math.abs(Math.sin(c.age/210+(finish?0:i))))}
+   else if(!c.egg&&!short&&ms>cadence.finish){face='dizzy';y+=5;pose=5}
    if(incident&&i===index&&!black&&!c.egg){
      if(lead===256)speak('妈，我吃过啦',x,y-49,c.now)
      else if(lead!==211){line(x-16,y-31,x+16,y-31,gold,2);line(x-16,y-31,x-10,y-36,gold,2);line(x-16,y-31,x-10,y-26,gold,2)}
    }
    if(!actSheep(c,i,x,y,face,pose,black?u>spots[index][0]:u>0))continue
    const dark=black&&i===index
+   if(finish&&win)continue
    if(!dark){r(x-8,y-20,16,9,'#8afffc44');r(x-6,y-16,12,6,'#64f7ff50')}
    box(x-8,y-11,16,8,navy)
    r(x-6,y-10,12,6,dark?ink:ms<2500?'#75a2ea':'#39c8d3')
@@ -8053,7 +8371,7 @@ function lionPlay(c){
      r(x+8+Math.cos(a)*d,y-6+Math.sin(a)*d,2,3,i%2?red:gold)
    }
  }
- actSheep(c,0,u,v-Math.abs(Math.sin(angle*3))*6,'happy',p%0.18<.09?1:4,false)
+ actSheep(c,0,u,v+lionDip(c.cast[0],c.now)-Math.abs(Math.sin(angle*3))*6,'happy',p%0.18<.09?1:4,false)
  actSheep(c,1,right,y+16,bang?'sleepy':p>.78?'wink':'panic',run>0&&run<1?1:0,true)
  if(bang){
    for(const dir of [-1,1]){
@@ -8079,7 +8397,7 @@ function potPlay(c){
  for(const z of [0,3])line(x+dx*29+z,y-2,x+dx*8+z,y+11-h,ink)
  r(x+dx*8,y+10-h,5,3,dodge?mint:cream)
  for(let i=-1;i<=1;i++)r(x+i*10,y-2-Math.floor((c.age/200+i*3)%9),2,5,'#ffffffbf')
- if(c.age%44000>41000)speak(herb?'谁放的香菜？':'最后一片！',x,y-61,c.now)
+ if(c.age%yardTiming.pot.cycle>41000)speak(herb?'谁放的香菜？':'最后一片！',x,y-61,c.now)
 }
 function dancePlay(c){
  const {box,o,r,star}=ground,x=c.x,y=c.y
@@ -10245,23 +10563,34 @@ function save(){
  catch{volatile=true;toast('浏览器无法保存，请在帮助中导出进度')}
 }
 // 到点的包自己进来，不用领。锁里先读最新存档，两个页面不会各加一次。
-function claimPacks(){
+function claimPacks(away=false){
  return settle(()=>{
-   const {year,theme}=delivery(state.treat),had={year:state.treat.stock.year,theme:state.treat.left}
-   if(takeDelivery(state.treat)){
+   const now=Date.now(),{year,theme}=delivery(state.treat,now),had={year:state.treat.stock.year,theme:state.treat.left}
+   // 先补到上限，再放额外送的年包。
+   const delivered=takeDelivery(state.treat,now)
+   const earned=layer.hidden&&!document.hidden?takeYardIncome(now):null
+   if(delivered||earned?.changed){
      save()
-     if(layer.hidden)for(const [kind,n] of [['year',year],['theme',theme]])if(n)rollCount(kind,had[kind],n)
+     if(earned?.rows.length)showYardIncome(earned,away)
+     if(layer.hidden)for(const [kind,n] of [['year',year+(earned?.years||0)],['theme',theme]])if(n)rollCount(kind,had[kind],n)
    }
    supply()
  })
 }
-let collecting=false
+let collecting=false,lastYardCheck=0
+document.addEventListener('visibilitychange',()=>{
+ lastYardCheck=0
+ if(!document.hidden)collectPacks()
+})
 function collectPacks(){
  if(collecting||!layer.hidden&&activeView!=='bag')return
  const d=delivery(state.treat),now=Date.now()
- if(!d.year&&!d.theme&&state.treat.stock.yearAt<=now&&state.treat.stock.themeAt<=now)return
+ const homeOpen=layer.hidden&&!document.hidden
+ const away=!lastYardCheck||now-lastYardCheck>5000
+ lastYardCheck=homeOpen?now:0
+ if(!d.year&&!d.theme&&state.treat.stock.yearAt<=now&&state.treat.stock.themeAt<=now&&!(homeOpen&&yardDue(now)))return
  collecting=true
- Promise.resolve(claimPacks()).finally(()=>collecting=false)
+ Promise.resolve(claimPacks(away)).finally(()=>collecting=false)
 }
 function countdown(wait){
  const n=Math.ceil(wait/1000)
