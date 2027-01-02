@@ -974,12 +974,24 @@ footer button.plain{font-size:12px}
 .sparkles i{position:absolute;width:var(--size);height:var(--size);opacity:.84;filter:drop-shadow(0 0 .52cqw var(--edge))}
 .sparkles i:before{content:"";position:absolute;inset:0;background:var(--dust);clip-path:polygon(39% 0,61% 0,61% 30%,70% 30%,70% 40%,100% 40%,100% 60%,70% 60%,70% 70%,60% 70%,60% 100%,40% 100%,40% 70%,30% 70%,30% 60%,0 60%,0 40%,30% 40%,30% 30%,39% 30%)}
 .collect .sparkles i{z-index:1}
-.reveal:is(.tier2,.tier3,.tier4) .stack:before{content:"";position:absolute;inset:-20% -35%;z-index:-1;background:radial-gradient(ellipse,var(--aura),transparent 67%);opacity:.5;pointer-events:none}
-.reveal.tier2{--aura:#cb87ee}.reveal.tier3{--aura:#f9b737}.reveal.tier4{--aura:#ffc454}
+/* 只在翻牌页铺底。猜谜结束即揭晓，卡片和按钮始终在像素光之上。 */
+#layer:has(#screen .reveal.tier4 .unveiling){background:#0e0917}
+#screen:has(>.revealLight){isolation:isolate}
+.revealLight{position:fixed;inset:0;pointer-events:none;z-index:-1}
+.revealLight canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.tier2+.revealLight:empty{background:#381962}
+.tier3+.revealLight:empty{background:#654120}
+.tier4+.revealLight:empty{background:#571026}
+.reveal:has(+.revealLight) :is(.rail b,.prompt){text-shadow:0 1px 2px #180c22,0 0 4px #180c22}
+.revealLight .lightFlash{animation:lightFade .46s ease-in both}
+.revealLight .lightSweep{animation:lightFade .4s .46s ease-out both}
+@media(max-height:760px),(orientation:landscape){
+ .reveal:has(+.revealLight) :is(.rail b,.prompt){background:#1a1024bf;box-shadow:0 0 0 3px #1a1024bf}
+}
+@keyframes lightFade{0%,30%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:no-preference){
  .sparkles i{animation:flicker 2.35s steps(10) var(--delay) infinite backwards}
  .sparkles:before{animation:bloom 1.55s ease-out both}
- .reveal.special .stack:before{animation:haloPulse 1.46s ease-out both}
  .reveal.opened .power:is(.power3,.power4):after,.grade4 .printArt:after,.grade3 .printArt:after{
   content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(116deg,transparent 38%,#fff6c382 49%,transparent 60%);background-size:330% 100%;
@@ -989,7 +1001,6 @@ footer button.plain{font-size:12px}
  @keyframes leaf{from{background-position:100% 0}to{background-position:0 0}}
  @keyframes flicker{0%,90%,100%{translate:0 1cqw;scale:.2;opacity:0}23%{scale:1.24;opacity:1}55%{opacity:.92;scale:.85}89%{translate:0 -7cqw;scale:.4;opacity:0}}
  @keyframes bloom{0%{opacity:0}32%{opacity:.92}100%{opacity:.25}}
- @keyframes haloPulse{0%{opacity:0;scale:.68}38%{opacity:.88;scale:1.15}100%{opacity:.42;scale:1}}
 }
 #layer:not([hidden])~#toast{bottom:auto;top:14%}
 
@@ -4832,7 +4843,7 @@ const packs=[
  // 基础小羊只从年包和别的主题包里来，不再单独出包。位置留着：存档里的奖励编号、相框和旧记录都按它算。
  {name:'牧场包',page:'基础小羊',cover:0,hue:148,desc:'偏爱草原和山间的小羊',groups:[0,1]},
  {name:'年夜饭包',cover:61,hue:26,desc:'偏爱饭桌、大院和年货',groups:[3,4,14]},
- {name:'上班包',cover:101,hue:232,desc:'偏爱小镇、上班和代码搭子',groups:[2,5,15]},
+ {name:'上班包',cover:101,foil:{id:106,mood:'blank'},hue:232,desc:'偏爱小镇、上班和代码搭子',groups:[2,5,15]},
  {name:'山羊队包',cover:201,hue:151,desc:'SSR 和 UR 都是山羊队',groups:[10],stars:true},
  {name:'开黑包',cover:memeTeam[0].id,hue:235,desc:'偏爱开黑搭子和像素小羊',groups:[11,16]},
  {name:'街坊包',cover:231,hue:350,desc:'偏爱村口和街坊邻居',groups:[12,13,17]},
@@ -5319,7 +5330,12 @@ function packet(theme=0){
    ctx.save();ctx.translate(52,51);ctx.scale(2,2)
    pen(c).stamp('..kkkkk../.kyyyyyk./kyywwwyyk/kyykkkyyk/.kk..kyyk/....kyyk./...kyyk../...kyyk../....kk.../...kyyk../...kyyk../....kk...',0,0,{k:ink,y:gold,w:cream})
    ctx.restore()
- }else ctx.drawImage(sheep(catalog[packs[theme].cover]),14,21,88,84)
+ }else{
+   // 包面可单独选羊和表情，保留相框预览用的原图。
+   const {cover,foil}=packs[theme]
+   const model=foil?{...catalog[foil.id],...foil}:catalog[cover]
+   ctx.drawImage(sheep(model),14,21,88,84)
+ }
  if(!theme)for(let [x,y] of [[18,83],[89,80],[82,92],[23,91]]){e(x,y,9,3,cream);e(x+2,y-2,4,4,cream)}
  if(theme===0||theme===1)for(let [x,y] of [[25,51],[91,44],[83,72],[32,74],[53,22],[93,103],[36,105]])star(x,y,white,3)
  const title=packTitle(theme)
@@ -10078,6 +10094,122 @@ function entryHint(s,f){
  if(s.id===241)return f<.55?'刚才还好好的':'回到上一版'
  return teamHints[s.mark]||({217:'饺子再来一盘',218:'五小时后见',219:'口袋里鼓鼓的'})[s.id]||'谁来拜年了？'
 }
+// 翻牌页独用。底图随当前卡离开屏幕，缓存只保留各品级的几张像素画。
+const lightFrames=new Map()
+const lightStride=navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4?2:1
+function lightFrame(rank,step){
+ const key=rank*10+step
+ if(lightFrames.has(key))return lightFrames.get(key)
+ const stride=lightStride,c=surface(130/stride,282/stride),ctx=c.getContext('2d')
+ c.className=['','lightFlash','lightSweep','lightStill'][step]
+ function r(x,y,w,h,color){
+   ctx.fillStyle=color
+   ctx.fillRect(Math.floor(x/stride),Math.floor(y/stride),Math.ceil(w/stride),Math.ceil(h/stride))
+ }
+ let seed=6281+rank*971
+ function rand(n){seed=seed*16807%2147483647;return Math.floor(n*seed/2147483647)}
+ function spark(x,y,h,a,b){
+   r(x-h,y,2*h+1,1,a);r(x,y-h-1,1,2*h+3,a)
+   if(h>1)r(x-1,y-1,3,3,a)
+   r(x,y,1,1,b)
+ }
+ const purple=rank===2,red=rank===4
+ const colors=purple?
+ ['#24163d','#381962','#492481','#703aae','#9752d8','#c082fc','#eed3ff']:
+ red?['#350e24','#571026','#891528','#bd1a2c','#ed3828','#ff842c','#ffdb69']:
+ ['#2d1927','#492126','#703021','#a7511d','#d68423','#ffbd3b','#ffeb93']
+ const steady=step===3
+ if(steady&&!red)colors.splice(0,5,'#281f2a','#452932','#71462d','#c98230','#ffd368')
+ const cx=65,cy=120,n=red?26:17
+ const phase=step===1?0:step===2?.52:.85
+ const power=purple?.94:red?[0,1,.86,.71][step]:[0,1,.75,.41][step]
+ const palette=colors.map(color=>parseInt(color.slice(1),16))
+ const pixels=ctx.createImageData(c.width,c.height)
+ let offset=0
+ // 阶梯状光带。金光先聚在卡缘，再向两边展开，最亮的几级只落在卡外沿。
+ for(let y=0;y<282;y+=stride){
+   for(let x=0;x<130;x+=stride){
+     const u=x-cx,v=y-cy,dx=Math.max(0,Math.abs(u)-53),dy=Math.max(0,Math.abs(v)-75)
+     const d=dy+dx*1.52
+     const ray=purple?0:((Math.atan2(v*.61,u)/Math.PI+1)*n+phase)%1
+     const stripe=ray<.09?2:ray<.32?1:0
+     let index
+     if(purple){
+       const beam=Math.abs((x+7)%19-9)
+       const level=d+Math.max(0,Math.abs(u)-43)*.26
+       index=level<6?5:level<12?4:level<18?3:level<23?2:level<28?1:0
+       if(beam<2&&level<29-beam*5)index+=1
+       if(y<18||y>204)index=0
+       if(y>237&&y<256&&beam===0)index=1
+     }else if(!red){
+       // 同心弧的亮边在半秒内从四角推到屏幕的外沿。
+       const radius=Math.hypot(u*.8,v*.65)
+       const band=Math.abs(radius-(step===1?58:77))
+       const arc=band<1.1?3:band<2.6?2:band<5?1:0
+       index=steady?Math.max(1,4-Math.floor(d/10)):Math.max(0,4-Math.floor(d/12))+arc+(stripe===2?1:0)
+       if(y<18||y>204&&y<236||y>256)index=steady?1:Math.min(1,index)
+       if(y>235&&y<257)index=steady?1:step===1?stripe:Math.min(4,arc+stripe)
+     }else{
+       let b=d>35?0:5-Math.floor((d+4)/8)
+       if(steady)b=Math.max(1,Math.min(3,b-1))
+       else if(step===2)b=Math.min(4,b)
+       index=b+(steady?(ray<.12?1:0):stripe)
+       if(step===1&&d<=7&&stripe)index=6
+       if(step===2&&d>=16&&d<=21)index+=1
+       if(y<18||y>203&&y<238||y>255)index=Math.min(index,2)
+       if(y>238&&y<=255)index=Math.min(index,3)
+     }
+     if(y<18&&x>=40||y>224&&y<236&&x>16&&x<114)index=Math.min(1,index)
+     const rgb=palette[Math.max(0,Math.min(6,index))]
+     pixels.data[offset++]=rgb>>16
+     pixels.data[offset++]=rgb>>8&255
+     pixels.data[offset++]=rgb&255
+     pixels.data[offset++]=255*power
+   }
+ }
+ ctx.putImageData(pixels,0,0)
+ // 金箔和星芒分布在卡片的上下沿及两侧，给文字留安全区。
+ function safe(x,y){
+   return !(y<21&&x>37||y>204&&y<225&&x>1&&x<129||y>=225&&y<236&&x>13&&x<117||y>=256&&x>4&&x<126)
+ }
+ const pale=purple?'#f8eaff':'#fff3ac',bright=purple?'#ce90ff':'#ffcb3f'
+ const flakes=red?[0,337,258,156][step]:purple?74:[0,112,65,20][step]
+ for(let j=0;j<flakes;j++){
+   let x=rand(130),y=rand(282)
+   if(x>8&&x<122&&y>41&&y<205){if(j%3===1)x=x<63?rand(7):123+rand(7);else y=j%2?rand(40):236+rand(20)}
+   y=(y+[0,0,8,15][step])%282
+   if(!safe(x,y))continue
+   const color=[pale,bright,red?'#ff8e32':bright][rand(3)]
+   if(red&&j%7===0){r(x,y,2,2,bright);r(x+1,y+1,2,1,pale)}
+   else r(x,y,j%3?1:2,j%4===0?2:1,color)
+ }
+ const glints=[[10,26],[27,35],[96,26],[118,32],[4,67],[125,102],[3,155],[125,183],[23,246],[78,240],[111,249],[5,223],[37,7],[124,231]]
+ glints.slice(0,steady&&!red?2:purple?8:14).forEach(([x,y],j)=>{
+   const k=step===2?2:steady?1:0
+   if(!safe(x,y)||j===12)return
+   spark(x+(j%2?k:-k),y+k,steady?1:j%3?2:3,bright,pale)
+ })
+ lightFrames.set(key,c)
+ return c
+}
+function revealLight(stage,rank,first){
+ if(rank<2||rank===2&&!first&&!reduced)return
+ const light=document.createElement('div')
+ light.className='revealLight'
+ light.setAttribute('aria-hidden','true')
+ stage.after(light)
+ if(reduced)return
+ if(rank>=3)light.append(lightFrame(rank,3))
+ if(first){
+   if(rank>=3&&lightStride===1)light.append(lightFrame(rank,2))
+   light.append(lightFrame(rank,1))
+   light.onanimationend=e=>{
+     if(rank===2)light.remove()
+     else e.target.remove()
+   }
+ }
+}
+
 let finishEntrance=null
 function stagedEntrance(c,done,preview=null){
  const s=catalog[c.id],first=!!preview||!c.shown
@@ -10426,6 +10558,7 @@ motionPreference.addEventListener?.('change',event=>{
  reduced=event.matches
  if(!reduced)return
  finishEntrance?.()
+ $('.revealLight')?.replaceChildren()
  document.querySelectorAll('.entryArt,.skillArt,.hopArt,.vignette').forEach(layer=>layer.remove())
  $('#actor')?.getAnimations?.().forEach(animation=>animation.cancel())
 })
@@ -10826,6 +10959,7 @@ function reveal(){
 }
 function showFace(c,stage,rarity,surprise,first){
  const rank=catalog[c.id].rank
+ revealLight(stage,rank,first)
  if(first&&rank>=3)rareUntil=performance.now()+680
  animateCard(c)
  const panel=stage.querySelector('.flip .printArt')
